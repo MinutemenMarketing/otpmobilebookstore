@@ -4,7 +4,6 @@ import { commerce } from "@/lib/commerce";
 import { ShopCatalog } from "@/components/ShopCatalog";
 import { RouteLine } from "@/components/RouteLine";
 import { BookCoverPlaceholder } from "@/components/BookCoverPlaceholder";
-import { formatCents } from "@/lib/money";
 
 export default async function ShopPage() {
   const [books, genres] = await Promise.all([commerce.listBooks(), commerce.listGenres()]);
@@ -21,8 +20,8 @@ export default async function ShopPage() {
             Your next chapter starts here.
           </h1>
           <p className="max-w-[46ch] font-body text-base text-ink-soft md:text-lg">
-            Off the Page brings a curated shelf of books on the road — this is the demo storefront
-            for what we&apos;ll be selling in person and online.
+            Off the Page brings a curated shelf of books on the road — built to roll up wherever
+            readers are.
           </p>
           <div className="flex items-center gap-4 pt-1">
             <a
@@ -64,16 +63,6 @@ export default async function ShopPage() {
           </Link>
         )}
       </section>
-
-      <p className="pb-6 font-body text-xs text-ink-soft">
-        This catalog is a starting demo — prices, formats, and availability shown are sample values
-        the client will confirm as the real inventory comes online.{" "}
-        {featured && (
-          <span className="tabular">
-            Current demo price: {formatCents(featured.formats[0].priceCents)}.
-          </span>
-        )}
-      </p>
 
       <ShopCatalog books={books} genres={genres} />
 

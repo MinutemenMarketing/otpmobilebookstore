@@ -114,8 +114,9 @@ localStorage (cart contents only — never checkout form data).
 - Social handles `offthepagebook_club` (Instagram + TikTok) — supplied directly by the client.
 - Intended domain `otpmobilebookstore.com` — stated by client as a future/intended domain, not
   confirmed live; not linked anywhere as if active.
-- `TODO(client):` confirmed book price, ISBN, publisher, publication date, page count, format/edition;
-  confirmed founder story and founding year; confirmed contact email; service area and schedule
-  (where the trailer will be); apparel price, sizes, and fabric details; POS/payment provider
-  selection. All of the above are marked as demo/sample values in the code and UI, centrally defined
-  in `lib/catalog.ts`, so the client can replace them without touching layout code.
+- The Lion Women of Tehran's price, ISBN, and stock were confirmed by the client on 2026-12-04
+  (paperback, $18.99) and are no longer demo/sample data.
+- `TODO(client):` confirmed founder story and founding year; confirmed contact email; service area
+  and schedule (where the trailer will be); apparel price, sizes, and fabric details; POS/payment
+  provider selection. All of the above are marked as demo/sample values in the code and UI,
+  centrally defined in `lib/catalog.ts`, so the client can replace them without touching layout code.

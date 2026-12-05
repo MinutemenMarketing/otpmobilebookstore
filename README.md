@@ -21,11 +21,9 @@ Everything under **Shop / About / Merch** is live, working code — search, filt
 checkout flow, persistence. What's *sample data*, clearly marked in the UI with a "Demo pricing"
 badge and called out in [`DESIGN.md`](./DESIGN.md#facts-of-record):
 
-- The Lion Women of Tehran's price ($28.00), format (Hardcover), and availability.
 - The Off the Page tee's price ($28.00) and size run (S–XXL).
-- ISBN, publisher, publication date, and page count are **not shown** for the current book — they
-  were never supplied, so rather than invent them the product page just omits that section. Add
-  real values to `lib/catalog.ts` and the "Publication details" panel will appear automatically.
+- The Lion Women of Tehran now uses a real, client-confirmed paperback price/ISBN/stock (from the
+  2026-12-04 order) and is no longer sample data.
 
 Everything else on the site — the business concept copy, the trailer images (labeled as concept
 renders, not finished photos), the social handles, and the logo/artwork — comes directly from what

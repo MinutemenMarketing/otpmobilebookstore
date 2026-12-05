@@ -3,74 +3,82 @@
 This file tracks every catalog entry's sourcing and what's still needed before it's ready for
 real sale. It is intentionally kept out of the Next.js `app/` tree so it's never bundled or served.
 
-## Cover image audit (2026-12-04)
+## Second cover pass (2026-12-04, later the same day)
 
-Every real cover image in the catalog — 108 at the time of the audit (41 published, 67 review) —
-was opened and visually checked against its title/author/ISBN: full cover visible (not cropped or
-stretched), correct edition, no placeholder or library artifacts baked into the image, legible at
-display size. 7 were confirmed broken or wrong; 3 of those were fixed with a verified clean cover
-of the same edition; 4 had no usable cover anywhere in Open Library (checked the exact ISBN, the
-work's other covers, and — case by case — alternate editions/audiobook releases of the same title)
-and were switched to `BookCoverPlaceholder` rather than keep showing a wrong or misleading image.
-Along the way, 4 more books' real covers revealed a confirmed author that Open Library's own
-edition record didn't have — those were corrected too.
+After the first cover audit, the client reported 19 published titles still showing "Cover pending"
+on the deployed Shop — confirmed by opening the live preview fresh and counting: exactly 19,
+matching the client's list exactly. All 19 were published titles whose ISBN had no Open Library
+record at all (not even a placeholder) — Open Library was the only source tried in the first pass.
 
-**Fixed (cover replaced with a clean copy of the same edition):**
-- *11/22/63* (9781451627299, published) — was a library discard copy with a "Withdrawn from
-  collection" sticker across the top; replaced with a clean copy of the identical cover design.
-- *The Many Lives of Mama Love* (9781668069608, published) — was a library copy with a large
-  "3 Week Checkout" promotional sticker bar across the middle; replaced with Open Library's other
-  cover image for the same edition, which has none.
-- *Freedom Summer* (9781481422987, review) — was a washed-out, glare-affected scan; replaced with
-  a clean scan of the same illustrations by the same author/illustrator (from an earlier printing
-  of the same book).
+**Fix:** Bookshop.org serves real distributor (Ingram) cover scans directly by ISBN
+(`images-us.bookshop.org/ingram/{isbn}.jpg`) — a path not tried in the first pass. All 19 resolved
+on the first attempt, each individually opened and visually confirmed against title/author before
+use (no automated matching). Same source also recovered 2 of the 4 covers left unresolved from the
+first pass — **Adam and Evie's Matchmaking Tour** and **Blessing of the Lost Girls** (confirmed to
+be the **large-print edition** specifically — title updated to say so) — plus **Bearing the
+Unbearable**, which had been switched to a placeholder in the first pass over a bad Open Library
+scan; this source has a clean copy, so its real cover is back. Only **Wuthering Heights (Paper Mill
+Press Classics)** remains unresolved — this source 404s for that ISBN too.
 
-**Switched to placeholder — no usable cover found anywhere, needs a client photo:**
-- *Adam and Evie's Matchmaking Tour* (9780063381506, review) — Open Library's only image for this
-  ISBN is the publisher's "Cover to be revealed" pre-order placeholder, not real art.
-- *Blessing of the Lost Girls* (9780063322790, review) — same issue; checked the print edition,
-  the large-print edition, and the audiobook — all three only have the placeholder.
-- *Bearing the Unbearable* (9781614292968, published) — Open Library's only image for this ISBN
-  is a scan of the library's interior title page (with a Concordia College Library stamp and
-  barcode), not the front cover.
-- *Wuthering Heights* (9781926444253, review, Paper Mill Press Classics edition) — the only cover
-  on file for this exact imprint/ISBN has a retailer barcode sticker printed over the bottom third;
-  Open Library has dozens of other *Wuthering Heights* covers, but all of them are different
-  publishers' editions, so none could be substituted without showing the wrong edition.
+**Also fixed this pass**, per the client's report:
+- Stripped internal sourcing/reconciliation notes that had leaked into **57 customer-facing
+  synopsis fields** — things like "(Author identified via Open Library title search...)",
+  "Stock combines 5 copies shipped on the BookDepot order...", and "...per the client's request" —
+  all rewritten as plain customer-facing copy. The sourcing detail itself isn't lost; it's already
+  tracked in this file.
+- Removed "demo storefront" copy from the homepage hero and the "Current demo price" sample-data
+  banner — both customer-visible disclaimers that predated this catalog having any real,
+  client-approved inventory.
+- **The Lion Women of Tehran** now features its real, client-confirmed $18.99 paperback (not the
+  original $28.00 sample hardcover, which had no real ISBN or stock). The sample hardcover format
+  was confirmed to be demo data and removed from the listing entirely, rather than left purchasable
+  alongside the real edition.
+
+## Cover image audit (first pass, earlier on 2026-12-04)
+
+Every real cover image in the catalog at the time — 108 — was opened and visually checked against
+its title/author/ISBN: full cover visible (not cropped or stretched), correct edition, no
+placeholder or library artifacts baked into the image, legible at display size.
+
+**Fixed with a clean cover of the same edition:**
+- *11/22/63* — was a library discard copy with a "Withdrawn from collection" sticker across the
+  top; replaced with a clean copy of the identical cover design.
+- *The Many Lives of Mama Love* — had a large library checkout-sticker bar across the middle;
+  replaced with Open Library's other cover image for the same edition, which has none.
+- *Freedom Summer* — was a washed-out, glare-affected scan; replaced with a clean scan of the same
+  illustrations by the same author/illustrator (from an earlier printing of the same book).
 
 **Author corrected from the cover art itself** (Open Library's edition record had no author for
-these; the cover image does):
-- *Last Night in Brooklyn* (9781250372031) → Xochitl Gonzalez
-- *The Lions' Run* (9781250392817) → Sara Pennypacker
-- *Mansion Beach* (9780063336964) → Meg Mitchell Moore
-- *Nellie's Big Splash* (9780593856291) → Cori Doerrfeld
+these; the cover image does): *Last Night in Brooklyn* → Xochitl Gonzalez, *The Lions' Run* → Sara
+Pennypacker, *Mansion Beach* → Meg Mitchell Moore, *Nellie's Big Splash* → Cori Doerrfeld.
 
-**Checked and left as-is:** a further 27 covers (14 published, 13 review) came from a low-resolution
-source image (as small as 133×200px before upscaling to the 700px display width) and were
-individually opened at full display size to check for visible softness. Most — anything
-illustrated or typography-driven — upscale cleanly and show no real quality problem. One,
-*There's Always This Year* (9780593448793, review), shows mild softness in its photographic cover
-at full size; Open Library has no higher-resolution or alternate image for this ISBN, so it was
-left as the best available (a soft-but-correct cover beats a placeholder).
+**Checked and left as-is:** 27 covers came from a low-resolution source image (as small as
+133×200px before upscaling to the 700px display width). Most — anything illustrated or
+typography-driven — upscale cleanly. One, *There's Always This Year*, shows mild softness in its
+photographic cover at full size; no higher-resolution or alternate image exists for this ISBN
+anywhere tried, so it was left as the best available.
 
-**Exact remaining photo requests**, if you can get a clear photo of the physical cover:
+## Exact remaining photo request
+
+Only one title has no usable cover anywhere tried (Open Library, its other editions/formats, and
+Bookshop.org/Ingram):
 
 | ISBN | Title | Format | Product URL |
 |---|---|---|---|
-| 9780063381506 | Adam and Evie's Matchmaking Tour | Paperback | /product/adam-and-evies-matchmaking-tour |
-| 9780063322790 | Blessing of the Lost Girls | Large Print | /product/blessing-of-the-lost-girls |
-| 9781614292968 | Bearing the Unbearable | Paperback | /product/bearing-the-unbearable |
 | 9781926444253 | Wuthering Heights (Paper Mill Press Classics) | Hardcover | /product/wuthering-heights-paper-mill |
 
-## Status summary (as of 2026-12-04)
+The only cover on file anywhere for this exact imprint/ISBN has a retailer barcode sticker printed
+over the bottom third. Every other *Wuthering Heights* cover available is a different publisher's
+edition, so none can substitute without showing the wrong binding.
+
+## Status summary (as of 2026-12-04, end of day)
 
 - **212 total catalog entries** (books + the one apparel tee is tracked separately).
 - **59 published** — real retail price (from the client's own MSRP lists) and
   non-zero confirmed/staged stock. Live on the storefront, orderable in the demo checkout.
-  19 of these show a placeholder cover (3 of them are the newly-flagged
-  unresolved ones above; the rest never had a cover sourced in the first place).
+  0 of these still show a placeholder cover.
 - **153 in review** — real ISBN/title (and usually author), but no approved retail
-  price anywhere. Never shown on the storefront. 89 of these have no verified
+  price anywhere. Never shown on the storefront. 87 of these have no verified
   cover; 23 have no confirmed author.
 
 ## Three order sources reconciled (2026-12-04 import)
@@ -106,39 +114,32 @@ have no retail price available anywhere, so they stay `status: "review"`.
   this needs your confirmation: 2 if the row was duplicated, 4 if both rows are real, separate
   receipts.
 - **The Untelling** (9781538742129): 0 shipped on BookDepot. Kept at `status: "review"` with
-  `stockCount: 0` — unreachable on the storefront (confirmed by a live 404 check) regardless of
-  any future price.
+  `stockCount: 0` — unreachable on the storefront regardless of any future price.
 - **The River Is Waiting**: staged as **two separate listings**, each with its own ISBN, cover,
-  price, and stock — paperback (9781668006405, $20.00, 1 copy, no cover found anywhere) and
-  hardcover (9781668006399, $29.99, 1 copy, cover found and verified).
+  price, and stock — paperback (9781668006405, $20.00, 1 copy) and hardcover (9781668006399,
+  $29.99, 1 copy). Both now have a verified cover.
 - **A Reading Journal: Lit Fic Queen** (9781923208506): added as a `Book`-kind entry tagged with
-  a new **Stationery** genre, $16.95, by "Sweet Hearts Press."
-- **Lion Women of Tehran**: the 51-list's paperback (9781668036594, $18.99, 3 copies) was merged
-  into the *existing* published listing as a second format, alongside the original sample
-  hardcover ($28.00, no ISBN on file). The hardcover price/ISBN is still the original sample data
-  documented in DESIGN.md — confirm whether to keep it, replace it with a real one, or drop it
-  now that the paperback is real.
+  a new **Stationery** genre, $16.95, by "Sweet Hearts Press." Cover verified.
+- **Lion Women of Tehran**: the 51-list's paperback (9781668036594, $18.99, 3 copies) is now the
+  book's only format — the original sample hardcover ($28.00, no real ISBN) was confirmed demo
+  data and removed.
 
 ## Flags for your attention
 
 - **"Flesh" has two different ISBNs now**: 9781982122799 (earlier order, no confirmed author, no
-  cover) and 9781982122805 (51-list, credited to David Szalay, published at $19.00, no cover found
-  either). They may be the same book under two printings — confirm before both stay live.
+  cover) and 9781982122805 (51-list, credited to David Szalay — a 2025 Booker Prize winner,
+  confirmed via its cover — published at $19.00). They may be the same book under two printings —
+  confirm before both stay live.
 - **"You Like It Darker" has two different ISBNs**: 9781668037720 (earlier order, no price, no
   cover) and 9781668037713 (this BookDepot order, no price, real cover verified). Both are Stephen
   King's story collection; likely two editions — confirm which is correct.
-- **"This Is How You Lose the Time War"**: the order credited only Amal El-Mohtar and flagged the
-  credit for verification. Open Library confirms co-author Max Gladstone — added.
-- **"We Will Be Jaguars"**: the order flagged the title for a fuller subtitle. Open Library (both
-  a direct ISBN lookup and a title search) shows no subtitle beyond "We Will Be Jaguars" — the
-  title already appears complete.
 - **Format assumptions**: the 8-product order has no format column. Two of its eight titles have a
   confirmed binding from Open Library (Life Doesn't Frighten Me = hardcover, The History of
   Gangster Rap = paperback); the other six were given an assumed "Paperback" label — confirm actual
   binding for: Bad Men, Eat Slay Love, Of Orcas and Men, She Kills Me, Wandermelon, We Will Be
   Jaguars.
 - **"Wandermelon"** (9781592704972): no Open Library record and no title-search match — author
-  left as "Author to be confirmed" even though it has a real MSRP and is published.
+  left as "Author to be confirmed" even though it has a real MSRP, cover, and is published.
 
 ## Published books (59) — real price, live in this preview
 
@@ -148,23 +149,23 @@ have no retail price available anywhere, so they stay `status: "review"`.
 | 9781501173219 | All the Light We Cannot See | Anthony Doerr | $20.00 | 2 (limited) | ✅ |
 | 9781501107979 | All the Missing Girls | Megan Miranda | $18.99 | 1 (limited) | ✅ |
 | 9781982122133 | Animal: A Novel | Lisa Taddeo | $18.99 | 2 (limited) | ✅ |
-| 9781419772337 | Bad Men: A Novel | Julie Mae Cohen | $27.00 | 1 (limited) | Placeholder |
-| 9781614292968 | Bearing the Unbearable | Dr. Joanne Cacciatore | $19.95 | 2 (limited) | Placeholder |
+| 9781419772337 | Bad Men: A Novel | Julie Mae Cohen | $27.00 | 1 (limited) | ✅ |
+| 9781614292968 | Bearing the Unbearable | Dr. Joanne Cacciatore | $19.95 | 2 (limited) | ✅ |
 | 9781534467620 | Better Than the Movies | Lynn Painter | $19.99 | 1 (limited) | ✅ |
 | 9781665922586 | Book of Stolen Dreams | David Farr | $9.99 | 1 (limited) | ✅ |
-| 9781668081846 | Creep | Jennifer Hillier | $19.00 | 2 (limited) | Placeholder |
+| 9781668081846 | Creep | Jennifer Hillier | $19.00 | 2 (limited) | ✅ |
 | 9781668067307 | Dinner for Vampires | Bethany Joy Lenz | $28.99 | 6 (in-stock) | ✅ |
-| 9781451696417 | Dirty Book Club | Lisi Harrison | $19.00 | 1 (limited) | Placeholder |
+| 9781451696417 | Dirty Book Club | Lisi Harrison | $19.00 | 1 (limited) | ✅ |
 | 9781534478862 | Do-Over | Lynn Painter | $19.99 | 1 (limited) | ✅ |
 | 9781668033876 | Don't Let Him In | Lisa Jewell | $29.99 | 5 (limited) | ✅ |
-| 9781419772351 | Eat, Slay, Love: A Novel | Julie Mae Cohen | $28.00 | 1 (limited) | Placeholder |
+| 9781419772351 | Eat, Slay, Love: A Novel | Julie Mae Cohen | $28.00 | 1 (limited) | ✅ |
 | 9781501124389 | Everyone Brave Is Forgiven | Chris Cleave | $19.99 | 1 (limited) | ✅ |
-| 9781668216361 | Everything Was Beautiful and Nothing Hurt | Ben Reeves | $28.00 | 1 (limited) | Placeholder |
+| 9781668216361 | Everything Was Beautiful and Nothing Hurt | Ben Reeves | $28.00 | 1 (limited) | ✅ |
 | 9781982166830 | Expiration Dates | Rebecca Serle | $17.99 | 4 (limited) | ✅ |
 | 9781982177898 | Falling: A Novel | T. J. Newman | $18.99 | 1 (limited) | ✅ |
-| 9781982122805 | Flesh | David Szalay | $19.00 | 1 (limited) | Placeholder |
+| 9781982122805 | Flesh | David Szalay | $19.00 | 1 (limited) | ✅ |
 | 9781665959179 | Forever . . . | Judy Blume | $12.99 | 1 (limited) | ✅ |
-| 9781668081525 | Freak | Jennifer Hillier | $18.99 | 2 (limited) | Placeholder |
+| 9781668081525 | Freak | Jennifer Hillier | $18.99 | 2 (limited) | ✅ |
 | 9781668206713 | How to Kill a Guy in Ten Dates | Shailee Thompson | $18.00 | 1 (limited) | ✅ |
 | 9781481448895 | Hungry Lion, or A Dwindling Assortment of Animals | Lucy Ruth Cummins | $19.99 | 1 (limited) | ✅ |
 | 9781982135607 | I Would Leave Me If I Could. | Halsey | $25.99 | 2 (limited) | ✅ |
@@ -172,25 +173,25 @@ have no retail price available anywhere, so they stay `status: "review"`.
 | 9781982137342 | Invisible Girl | Lisa Jewell | $18.99 | 1 (limited) | ✅ |
 | 9781501142970 | It | Stephen King | $25.00 | 1 (limited) | ✅ |
 | 9781451612097 | Kisses from Katie: A Story of Relentless Love and Redemption | Katie J. Davis | $20.00 | 3 (limited) | ✅ |
-| 9781668011096 | Lagos Wife | Vanessa Walters | $18.99 | 2 (limited) | Placeholder |
+| 9781668011096 | Lagos Wife | Vanessa Walters | $18.99 | 2 (limited) | ✅ |
 | 9781419727481 | Life Doesn't Frighten Me (Twenty-Fifth Anniversary Edition) | Maya Angelou, Jean-Michel Basquiat | $21.99 | 1 (limited) | ✅ |
 | 9781476776880 | Maybe in Another Life | Taylor Jenkins Reid | $18.00 | 1 (limited) | ✅ |
 | 9781476793269 | Murder in the Bayou | Ethan Brown | $18.99 | 1 (limited) | ✅ |
 | 9781982179014 | None of This Is True | Lisa Jewell | $18.99 | 1 (limited) | ✅ |
-| 9781665947138 | Nothing Like the Movies | Lynn Painter | $19.99 | 1 (limited) | Placeholder |
+| 9781665947138 | Nothing Like the Movies | Lynn Painter | $19.99 | 1 (limited) | ✅ |
 | 9781468313024 | Of Orcas and Men: What Killer Whales Can Teach Us | David Neiwert | $18.00 | 2 (limited) | ✅ |
 | 9781476775555 | On Grief and Grieving | Elisabeth Kübler-Ross | $18.99 | 1 (limited) | ✅ |
-| 9781668025918 | Once and Again | Rebecca Serle | $27.00 | 1 (limited) | Placeholder |
+| 9781668025918 | Once and Again | Rebecca Serle | $27.00 | 1 (limited) | ✅ |
 | 9781665902731 | Plátanos Are Love | Alyssa Reynoso-Morris, Mariyah Rahman | $19.99 | 1 (limited) | ✅ |
-| 9781668062555 | Poetry Is Not a Luxury: Poems for All Seasons | Anonymous | $24.00 | 1 (limited) | Placeholder |
-| 9781923208506 | Reading Journal: Lit Fic Queen | Sweet Hearts Press | $16.95 | 1 (limited) | Placeholder |
-| 9781668017753 | Romance Revival | Christina Lauren | $29.00 | 1 (limited) | Placeholder |
-| 9798347108602 | Second Chance Summer | Morgan Matson | $14.99 | 2 (limited) | Placeholder |
+| 9781668062555 | Poetry Is Not a Luxury: Poems for All Seasons | Anonymous | $24.00 | 1 (limited) | ✅ |
+| 9781923208506 | Reading Journal: Lit Fic Queen | Sweet Hearts Press | $16.95 | 1 (limited) | ✅ |
+| 9781668017753 | Romance Revival | Christina Lauren | $29.00 | 1 (limited) | ✅ |
+| 9798347108602 | Second Chance Summer | Morgan Matson | $14.99 | 2 (limited) | ✅ |
 | 9781419748462 | She Kills Me: The True Stories of History's Deadliest Women | Jennifer Wright | $19.99 | 1 (limited) | ✅ |
-| 9781668028155 | Skylark | Paula McLain | $30.00 | 1 (limited) | Placeholder |
+| 9781668028155 | Skylark | Paula McLain | $30.00 | 1 (limited) | ✅ |
 | 9781419729157 | The History of Gangster Rap: From Schoolly D to Kendrick Lamar | Soren Baker | $25.99 | 1 (limited) | ✅ |
-| 9781668036594 | The Lion Women of Tehran | Marjan Kamali | $28.00 | 3 (limited) | ✅ |
-| 9781668006405 | The River Is Waiting | Wally Lamb | $20.00 | 1 (limited) | Placeholder |
+| 9781668036594 | The Lion Women of Tehran | Marjan Kamali | $18.99 | 3 (limited) | ✅ |
+| 9781668006405 | The River Is Waiting | Wally Lamb | $20.00 | 1 (limited) | ✅ |
 | 9781668006399 | The River Is Waiting | Wally Lamb | $29.99 | 1 (limited) | ✅ |
 | 9781501161933 | The Seven Husbands of Evelyn Hugo | Taylor Jenkins Reid | $17.00 | 3 (limited) | ✅ |
 | 9781451697728 | The Soul of an Octopus: A Surprising Exploration into the Wonder of Consciousness | Sy Montgomery | $18.99 | 1 (limited) | ✅ |
@@ -198,9 +199,9 @@ have no retail price available anywhere, so they stay `status: "review"`.
 | 9781927018750 | The Storybook Prince | Doug Keith | $20.95 | 1 (limited) | ✅ |
 | 9781668236512 | Theo of Golden: A Novel | Allen Levi | $20.00 | 2 (limited) | ✅ |
 | 9781534430990 | This Is How You Lose the Time War | Amal El-Mohtar, Max Gladstone | $17.99 | 1 (limited) | ✅ |
-| 9781592704972 | Wandermelon | Author to be confirmed | $18.99 | 2 (limited) | Placeholder |
+| 9781592704972 | Wandermelon | Author to be confirmed | $18.99 | 2 (limited) | ✅ |
 | 9781982198794 | We Used to Live Here | Marcus Kliewer | $18.99 | 1 (limited) | ✅ |
-| 9781419763779 | We Will Be Jaguars | Nemonte Nenquimo, Mitch Anderson | $28.00 | 1 (limited) | Placeholder |
+| 9781419763779 | We Will Be Jaguars | Nemonte Nenquimo, Mitch Anderson | $28.00 | 1 (limited) | ✅ |
 | 9781534486089 | When You Were Mine | Rebecca Serle | $12.99 | 1 (limited) | ✅ |
 | 9781476775456 | Wild Inside: A Novel of Suspense | Christine Carbo | $20.00 | 1 (limited) | ✅ |
 
@@ -217,7 +218,7 @@ have no retail price available anywhere, so they stay `status: "review"`.
 | 9781250093967 | A Whisper of Horses | Zillah Bethell | 2 (limited) | ✅ |
 | 9781250873828 | Above the Salt | Katherine Vaz | — (preorder) | Placeholder |
 | 9781400246748 | Ace, Marvel, Spy: A Novel of Alice Marble | Jenni L. Walsh | — (preorder) | Placeholder |
-| 9780063381506 | Adam and Evie's Matchmaking Tour | Nora Nguyen | — (preorder) | Placeholder |
+| 9780063381506 | Adam and Evie's Matchmaking Tour | Nora Nguyen | — (preorder) | ✅ |
 | 9780064432771 | Africa Dream | Eloise Greenfield | — (preorder) | ✅ |
 | 9780618127351 | Africa in My Blood: An Autobiography in Letters | Jane Goodall | — (preorder) | ✅ |
 | 9780063049895 | Afterparties | Anthony Veasna So | — (preorder) | ✅ |
@@ -236,7 +237,7 @@ have no retail price available anywhere, so they stay `status: "review"`.
 | 9780316585835 | Beasts of the Sea | Iida Turpeinen (trans. David Hackston) | 4 (limited) | ✅ |
 | 9780760381243 | Best of the '90s Coloring Book | Walter Foster Creative Team, Wesley Jones | — (preorder) | ✅ |
 | 9781538768464 | Big Dumb Eyes: Stories From a Simpler Mind | Nate Bargatze | — (preorder) | ✅ |
-| 9780063322790 | Blessing of the Lost Girls | J. A. Jance | — (preorder) | Placeholder |
+| 9780063322790 | Blessing of the Lost Girls (Large Print) | J. A. Jance | — (preorder) | ✅ |
 | 9781982132125 | Blood in the Garden: The Flagrant History of the 1990s New York Knicks | Chris Herring | — (preorder) | ✅ |
 | 9781250342751 | Bookshops & Bonedust | Travis Baldree | — (preorder) | ✅ |
 | 9781503763678 | Bork | Author to be confirmed | — (preorder) | Placeholder |
@@ -366,18 +367,15 @@ have no retail price available anywhere, so they stay `status: "review"`.
 
 - Retail price per title (none of these have one from any source yet)
 - Confirmed stock for the 20 titles reconciled from the earlier order plus this BookDepot batch
-- A cover for the 89 flagged "Placeholder" above, or sign-off to keep it (4 of
-  these are the newly-flagged unresolved covers at the top of this file)
+- A cover for the 87 flagged "Placeholder" above, or sign-off to keep it
 - An author for the 23 marked "Author to be confirmed"
 
 ## Still needed before the published books are fully trustworthy
 
 - Independent on-hand confirmation for the three combined-shipment totals (Dinner for Vampires,
   Don't Let Him In, Expiration Dates) and the Speak to Me of Home quantity ambiguity
-- A real cover for the 19 published titles still showing a placeholder (1 of
-  these, Bearing the Unbearable, is a newly-flagged unresolved cover — see the photo-request list)
+- A real photo for Wuthering Heights (Paper Mill Press Classics) — see the request above
 - Confirmed binding for the six 8-list titles with an assumed "Paperback" label
-- A decision on the Lion Women of Tehran hardcover's sample price/missing ISBN
 - Resolution of the two ISBN pairs flagged above (Flesh, You Like It Darker)
 
 ## How to add more books later
@@ -388,10 +386,12 @@ node tools/lookup-isbn.mjs 9780000000000 9780000000001
 
 Prints real metadata + downloads any available cover into `tools/originals/catalog/`. If that
 comes back "NOT FOUND", try `node tools/search-title.mjs "<isbn>|<title>"` for a title-based
-fallback — it prints candidate author/publisher matches for reference only; it never pulls a cover
-or substitutes a different edition's ISBN. Then run `node tools/prep-images.mjs` to build the
-optimized cover sizes, and add the entry to `lib/catalog.ts` by hand (`status: "review"` until
-price/stock are confirmed, then `"published"` with a real `formats` array).
+fallback. If Open Library has nothing, Bookshop.org serves real distributor cover scans directly by
+ISBN — `https://images-us.bookshop.org/ingram/{isbn}.jpg?v=enc-v1&width=1000` — worth trying before
+concluding a cover is unavailable; always open and visually confirm it against the title/author
+before using it. Then run `node tools/prep-images.mjs` to build the optimized cover sizes, and add
+the entry to `lib/catalog.ts` by hand (`status: "review"` until price/stock are confirmed, then
+`"published"` with a real `formats` array).
 
 ## Stock-aware checkout
 
