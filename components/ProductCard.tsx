@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Book } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
 import { formatCents } from "@/lib/money";
+import { remainingStock } from "@/lib/stock";
 import { AddToCartButton } from "./AddToCartButton";
 import { BookCoverPlaceholder } from "./BookCoverPlaceholder";
 
@@ -13,10 +14,13 @@ import { BookCoverPlaceholder } from "./BookCoverPlaceholder";
 const PLACEHOLDER_CART_IMAGE = { src: "/icon.png", width: 512, height: 512, alt: "" };
 
 export function ProductCard({ book }: { book: Book }) {
-  const { addLine } = useCart();
+  const { addLine, lines } = useCart();
   const defaultFormat = book.formats[0];
   const href = `/product/${book.slug}`;
-  const outOfStock = book.availability === "out-of-stock";
+  const lineId = `book:${book.slug}:${defaultFormat.id}`;
+  const alreadyInCart = lines.find((l) => l.lineId === lineId)?.quantity ?? 0;
+  const outOfStock =
+    book.availability === "out-of-stock" || remainingStock(book.stockCount, alreadyInCart) <= 0;
 
   return (
     <article className="group flex flex-col border border-line bg-cream-high transition-colors hover:border-ink">
@@ -49,6 +53,11 @@ export function ProductCard({ book }: { book: Book }) {
         </Link>
         <p className="font-body text-sm text-ink-soft">{book.author}</p>
         <p className="line-clamp-2 font-body text-sm text-ink-soft">{book.synopsis}</p>
+        {book.availability === "limited" && (
+          <span className="font-body text-xs font-semibold text-tomato-red">
+            Only {book.stockCount ?? "a few"} left
+          </span>
+        )}
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-3">
           <div className="flex flex-col">

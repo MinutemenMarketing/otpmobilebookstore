@@ -23,7 +23,11 @@ export function ShopCatalog({ books, genres }: { books: Book[]; genres: string[]
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = books.filter((b) => {
-      const matchesQuery = q === "" || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+      const matchesQuery =
+        q === "" ||
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        (b.isbn ?? "").toLowerCase().includes(q);
       const matchesGenre = activeGenres.length === 0 || b.genres.some((g) => activeGenres.includes(g));
       return matchesQuery && matchesGenre;
     });
@@ -64,13 +68,13 @@ export function ShopCatalog({ books, genres }: { books: Book[]; genres: string[]
     <div id="catalog" className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 border-y border-line py-5 md:flex-row md:items-center md:justify-between">
         <label className="relative flex-1 md:max-w-[340px]">
-          <span className="sr-only">Search by title or author</span>
+          <span className="sr-only">Search by title, author, or ISBN</span>
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title or author"
+            placeholder="Search by title, author, or ISBN"
             className="h-11 w-full border border-line bg-cream pl-9 pr-3 font-body text-sm text-ink placeholder:text-ink-soft focus:border-ink"
           />
         </label>

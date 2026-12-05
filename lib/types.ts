@@ -42,6 +42,10 @@ export interface Book {
   pageCount?: number;
   language?: string;
   availability: Availability;
+  /** Confirmed physical units on hand. Undefined = stock not tracked for this entry (e.g. the
+   * original demo book). See `lib/stock.ts` for how this derives `availability` and caps cart
+   * quantity. Never a supplier's "quantity ordered" — only what was actually received. */
+  stockCount?: number;
   demoPricing: boolean;
   status: CatalogStatus;
 }

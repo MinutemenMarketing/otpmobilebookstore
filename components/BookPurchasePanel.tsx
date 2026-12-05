@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Book } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
 import { formatCents } from "@/lib/money";
+import { remainingStock } from "@/lib/stock";
 import { QuantityStepper } from "./QuantityStepper";
 import { AddToCartButton } from "./AddToCartButton";
 import { DemoBadge } from "./DemoBadge";
@@ -16,13 +17,19 @@ const AVAILABILITY_LABEL: Record<Book["availability"], string> = {
 };
 
 export function BookPurchasePanel({ book }: { book: Book }) {
-  const { addLine } = useCart();
+  const { addLine, lines } = useCart();
   const [formatId, setFormatId] = useState(book.formats[0].id);
   const [quantity, setQuantity] = useState(1);
 
   const format = book.formats.find((f) => f.id === formatId) ?? book.formats[0];
-  const outOfStock = book.availability === "out-of-stock";
+  const lineId = `book:${book.slug}:${format.id}`;
+  const alreadyInCart = lines.find((l) => l.lineId === lineId)?.quantity ?? 0;
+  const available = remainingStock(book.stockCount, alreadyInCart);
+  const outOfStock = book.availability === "out-of-stock" || available <= 0;
   const href = `/product/${book.slug}`;
+  // Clamp at use-time rather than syncing via an effect — `available` can shrink out from
+  // under a stale `quantity` whenever the cart drawer changes it for this same line.
+  const effectiveQuantity = Number.isFinite(available) ? Math.min(quantity, Math.max(available, 1)) : quantity;
 
   return (
     <div className="flex flex-col gap-5">
@@ -35,7 +42,9 @@ export function BookPurchasePanel({ book }: { book: Book }) {
 
       <p className="font-body text-sm font-semibold text-ink-soft">
         <span className={outOfStock ? "text-tomato-red" : "text-teal"}>
-          {AVAILABILITY_LABEL[book.availability]}
+          {book.stockCount !== undefined && book.availability === "limited" && available > 0
+            ? `Only ${available} left`
+            : AVAILABILITY_LABEL[book.availability]}
         </span>
         {book.demoPricing && " — demo inventory"}
       </p>
@@ -70,7 +79,12 @@ export function BookPurchasePanel({ book }: { book: Book }) {
         <span className="font-body text-xs font-semibold uppercase tracking-wide text-ink-soft">
           Quantity
         </span>
-        <QuantityStepper value={quantity} onChange={setQuantity} label={book.title} />
+        <QuantityStepper
+          value={effectiveQuantity}
+          onChange={setQuantity}
+          max={Number.isFinite(available) ? available : 99}
+          label={book.title}
+        />
       </div>
 
       <AddToCartButton
@@ -84,7 +98,7 @@ export function BookPurchasePanel({ book }: { book: Book }) {
             title: book.title,
             variantLabel: format.label,
             unitPriceCents: format.priceCents,
-            quantity,
+            quantity: effectiveQuantity,
             image: book.cover ?? { src: "/icon.png", width: 512, height: 512, alt: "" },
             href,
           })

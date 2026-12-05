@@ -70,13 +70,17 @@ directions link) and it appears on `/events` automatically, in date order.
 
 ## Book catalog: what's published vs. what's pending review
 
-See `CATALOG_REVIEW.md` for the full sourcing notes on all 106 books reconciled from the
-client's supplier screenshots (the complete ISBN/title order, across six screenshots). Short
-version: real title/author/ISBN data for all 106 (42 with verified covers, 64 with a styled
-placeholder; 87 with a confirmed author, 19 marked "Author to be confirmed"), but **no confirmed
-retail price or stock for any of them**, so they're all `status: "review"` in `lib/catalog.ts` —
-present in the codebase, excluded from the live shop. Flip to `"published"` with a real `formats`
-price once confirmed.
+See `CATALOG_REVIEW.md` for the full sourcing notes on all 212 catalog entries, reconciled from
+three order sources (a BookDepot shipment plus two client-supplied price lists). 59 have a real
+client-approved retail price and are `status: "published"` — live in the shop and orderable in
+the demo checkout. The other 153 have real ISBN/title data but no approved retail price from any
+source, so they stay `status: "review"` — present in the codebase, excluded from the live shop.
+Flip a review entry to `"published"` with a real `formats` price once one is confirmed.
+
+`Book.stockCount` (see `lib/stock.ts`) caps how many of a title a shopper can add to their cart —
+the shop grid, product page, and cart all read the same number, so a shopper can never reserve
+more than what's confirmed in stock within their own session. See "Known demo limitations" below
+for what this does and doesn't guarantee across sessions/customers.
 
 ## What's needed before this takes real orders
 
@@ -92,8 +96,9 @@ price once confirmed.
    marking an order fulfilled.
 6. Confirm and publish: founder/about story, contact email, service area & schedule, and connect
    `otpmobilebookstore.com`.
-7. Confirm retail prices (and stock) for the 106 `status: "review"` books so they can publish —
-   see `CATALOG_REVIEW.md`.
+7. Confirm retail prices (and stock) for the 153 `status: "review"` books so they can publish,
+   and independently confirm on-hand stock for the combined-shipment totals and the published
+   placeholder covers/bindings flagged in `CATALOG_REVIEW.md`.
 8. Set the three `MAILCHIMP_*` env vars above to turn on real newsletter signups.
 9. Confirm the first event date/venue to replace the Events empty state.
 
@@ -105,3 +110,8 @@ price once confirmed.
 - There's no admin UI — the client manages the catalog by editing `lib/catalog.ts` until a real
   commerce backend is connected, consistent with "ready for the client to add inventory," not "has
   inventory management already."
+- Stock caps are enforced per browser session only — a shopper can't add more of a book to their
+  cart than `stockCount`, but completing a demo checkout doesn't persist a decrement anywhere (the
+  whole flow is explicitly simulated — see the "no payment collected, no order placed" banner), so
+  two different shoppers (or the same shopper in a new session) can each "buy" the last copy. Real
+  cross-session/cross-customer inventory sync needs the commerce/POS backend above.
