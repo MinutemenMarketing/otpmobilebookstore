@@ -7,7 +7,6 @@ import { formatCents } from "@/lib/money";
 import { remainingStock } from "@/lib/stock";
 import { QuantityStepper } from "./QuantityStepper";
 import { AddToCartButton } from "./AddToCartButton";
-import { DemoBadge } from "./DemoBadge";
 
 const AVAILABILITY_LABEL: Record<Book["availability"], string> = {
   "in-stock": "In stock",
@@ -37,7 +36,6 @@ export function BookPurchasePanel({ book }: { book: Book }) {
         <span className="tabular font-display text-3xl font-bold text-ink">
           {formatCents(format.priceCents)}
         </span>
-        {book.demoPricing && <DemoBadge />}
       </div>
 
       <p className="font-body text-sm font-semibold text-ink-soft">
@@ -46,7 +44,6 @@ export function BookPurchasePanel({ book }: { book: Book }) {
             ? `Only ${available} left`
             : AVAILABILITY_LABEL[book.availability]}
         </span>
-        {book.demoPricing && " — demo inventory"}
       </p>
 
       {book.formats.length > 1 && (

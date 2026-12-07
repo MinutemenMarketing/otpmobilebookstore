@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s — Off the Page Mobile Bookstore",
   },
   description:
-    "Off the Page is a mobile bookstore bringing a curated catalog of books — and branded merch — on the road. Shop the demo storefront.",
+    "Off the Page is a mobile bookstore bringing a curated catalog of books — and branded merch — on the road.",
   openGraph: {
     type: "website",
     siteName: "Off the Page Mobile Bookstore",

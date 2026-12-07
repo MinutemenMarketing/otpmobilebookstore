@@ -7,7 +7,6 @@ import { useCart } from "@/lib/cart-context";
 import { formatCents } from "@/lib/money";
 import { QuantityStepper } from "./QuantityStepper";
 import { AddToCartButton } from "./AddToCartButton";
-import { DemoBadge } from "./DemoBadge";
 
 export function TeeProduct({ tee }: { tee: ApparelProduct }) {
   const { addLine } = useCart();
@@ -85,21 +84,15 @@ export function TeeProduct({ tee }: { tee: ApparelProduct }) {
             <span className="tabular font-display text-3xl font-bold text-ink">
               {formatCents(tee.priceCents)}
             </span>
-            {tee.demoPricing && <DemoBadge />}
           </div>
         </div>
 
         <p className="font-body text-[15px] leading-relaxed text-ink-soft">{tee.description}</p>
 
         <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between">
-            <span className="font-body text-xs font-semibold uppercase tracking-wide text-ink-soft">
-              Size
-            </span>
-            {tee.demoPricing && (
-              <span className="font-body text-xs text-ink-soft">Sample size run</span>
-            )}
-          </div>
+          <span className="font-body text-xs font-semibold uppercase tracking-wide text-ink-soft">
+            Size
+          </span>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Size" aria-describedby={sizeError ? errorId : undefined}>
             {tee.variants.map((v) => (
               <button
