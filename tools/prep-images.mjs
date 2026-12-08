@@ -1,6 +1,7 @@
 // Builds public/images from tools/originals. Run with: node tools/prep-images.mjs
 import sharp from "sharp";
 import toIco from "to-ico";
+import { buildCatalogCover } from "./catalog-cover.mjs";
 import { mkdir, writeFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -142,15 +143,8 @@ async function run() {
     // no catalog covers yet
   }
   if (catalogFiles.length > 0) {
-    await mkdir(path.join(OUT, "catalog"), { recursive: true });
     for (const file of catalogFiles) {
-      const isbn = file.replace(/\.jpg$/, "");
-      for (const w of [350, 525, 700]) {
-        await sharp(path.join(catalogDir, file))
-          .resize({ width: w })
-          .webp({ quality: 88 })
-          .toFile(path.join(OUT, "catalog", `${isbn}-${w}.webp`));
-      }
+      await buildCatalogCover(path.join(catalogDir, file), file.replace(/\.jpg$/, ""), OUT);
     }
     console.log(`Processed ${catalogFiles.length} catalog cover(s).`);
   }

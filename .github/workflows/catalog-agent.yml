@@ -1,0 +1,91 @@
+# Off the Page catalog agent: Drive uploads -> review sheet -> catalog-updates PR with a Vercel preview.
+# It never merges anything. Publishing stays a human click: merging the PR into the live branch.
+#
+# SCHEDULE IS OFF. To turn it on, uncomment `schedule:` below after the timezone and frequency
+# are confirmed. GitHub cron runs in UTC; write the times in UTC.
+# Pause at any time: Settings -> Secrets and variables -> Actions -> Variables -> CATALOG_AGENT_PAUSED = true
+name: Catalog agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to run
+        type: choice
+        default: run
+        options: [run, checkup, descriptions, setup-sheet, retry, status]
+      ref:
+        description: "For retry: one Ref from the sheet (leave blank for all)"
+        required: false
+        default: ""
+      dry_run:
+        description: Dry run (reads Drive, changes nothing)
+        type: boolean
+        default: false
+  # schedule:
+  #   - cron: "0 14,22 * * *"   # example only: twice a day. Not active until uncommented.
+
+# One run at a time; a second trigger waits instead of racing the first.
+concurrency:
+  group: catalog-agent
+  cancel-in-progress: false
+
+permissions:
+  contents: write       # push the catalog-updates branch
+  pull-requests: write  # open / update / close its PR
+  deployments: read     # read the Vercel preview + production deploy status
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the live branch
+        uses: actions/checkout@v4
+        with:
+          ref: preview
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            catalog-agent/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix catalog-agent
+
+      - name: Book-lookup cache
+        uses: actions/cache@v4
+        with:
+          path: catalog-agent/.cache
+          key: catalog-agent-cache-${{ github.run_id }}
+          restore-keys: catalog-agent-cache-
+
+      - name: Git identity
+        run: |
+          git config user.name "otp-catalog-agent"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run
+        working-directory: catalog-agent
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OTP_SHEET_ID: ${{ vars.OTP_SHEET_ID }}
+          OTP_UPLOADS_FOLDER_ID: ${{ vars.OTP_UPLOADS_FOLDER_ID }}
+          OTP_CHECKUP_FOLDER_ID: ${{ vars.OTP_CHECKUP_FOLDER_ID }}
+          CATALOG_AGENT_PAUSED: ${{ vars.CATALOG_AGENT_PAUSED }}
+          # Inputs go through env (never pasted into the script) so odd text can't become a command.
+          CMD: ${{ inputs.command || 'run' }}
+          REF: ${{ inputs.ref }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          case "$CMD" in run|checkup|descriptions|setup-sheet|retry|status) ;; *) echo "unknown command"; exit 1;; esac
+          if [ "$CMD" = "retry" ] && [ -n "$REF" ]; then node src/cli.mjs retry "$REF"; else node src/cli.mjs "$CMD" $DRY; fi

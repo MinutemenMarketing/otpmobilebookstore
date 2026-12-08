@@ -380,6 +380,9 @@ have no retail price available anywhere, so they stay `status: "review"`.
 
 ## How to add more books later
 
+The normal path is now the catalog agent (`catalog-agent/README.md`): upload the order to Drive,
+approve in the review sheet, merge the PR. The manual steps below still work for one-offs.
+
 ```bash
 node tools/lookup-isbn.mjs 9780000000000 9780000000001
 ```
@@ -390,7 +393,7 @@ fallback. If Open Library has nothing, Bookshop.org serves real distributor cove
 ISBN — `https://images-us.bookshop.org/ingram/{isbn}.jpg?v=enc-v1&width=1000` — worth trying before
 concluding a cover is unavailable; always open and visually confirm it against the title/author
 before using it. Then run `node tools/prep-images.mjs` to build the optimized cover sizes, and add
-the entry to `lib/catalog.ts` by hand (`status: "review"` until price/stock are confirmed, then
+the entry to `data/books.json` by hand (`status: "review"` until price/stock are confirmed, then
 `"published"` with a real `formats` array).
 
 ## Stock-aware checkout

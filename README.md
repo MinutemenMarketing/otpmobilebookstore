@@ -31,14 +31,15 @@ the client supplied.
 
 ## Content model
 
-`lib/catalog.ts` is the single source of truth for the demo catalog (books + the one apparel
-product). No component reads it directly — everything goes through `lib/commerce` (see
+`data/books.json` (loaded by `lib/catalog.ts`) is the single source of truth for the books; the one apparel
+product stays in `lib/catalog.ts`. No component reads it directly — everything goes through `lib/commerce` (see
 `lib/commerce/types.ts`), so swapping in a real commerce provider later doesn't touch any page or
 component, only `lib/commerce/index.ts`.
 
-**To add a book today:** add an entry to the `books` array in `lib/catalog.ts` (cover image dropped
-in `tools/originals/`, run the prep script, point `cover.src` at the built file) — it appears in the
-shop grid, search, filters, and gets its own `/product/[slug]` page automatically.
+**To add or restock books:** Mandy uploads the order to the shared Drive folder and approves rows in
+the review sheet; the catalog agent (`catalog-agent/`, see its README) opens a pull request against
+`data/books.json` with a Vercel preview, and merging it publishes. Every applied change is recorded in
+`data/catalog-changes.jsonl` and can be undone exactly. Hand edits to `data/books.json` still work.
 
 ## Newsletter signup
 
@@ -105,7 +106,7 @@ for what this does and doesn't guarantee across sessions/customers.
 - Checkout never contacts a network — "Complete demo checkout" only simulates a result locally.
 - No customer-entered checkout data is ever written to `localStorage` or logged; only cart
   contents (product + variant + quantity) persist across a refresh.
-- There's no admin UI — the client manages the catalog by editing `lib/catalog.ts` until a real
+- There's no admin UI — the catalog is managed through the catalog agent's review sheet + PR (or by editing `data/books.json`) until a real
   commerce backend is connected, consistent with "ready for the client to add inventory," not "has
   inventory management already."
 - Stock caps are enforced per browser session only — a shopper can't add more of a book to their

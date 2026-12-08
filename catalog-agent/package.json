@@ -1,0 +1,16 @@
+{
+  "name": "otp-catalog-agent",
+  "private": true,
+  "type": "module",
+  "description": "Turns uploaded book orders into reviewed catalog updates for the Off the Page storefront.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
+    "agent": "node src/cli.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "read-excel-file": "^9.3.25",
+    "unpdf": "^3.0.0"
+  }
+}

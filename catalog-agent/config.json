@@ -1,0 +1,18 @@
+{
+  "paused": false,
+  "baseBranch": "preview",
+  "workBranch": "catalog-updates",
+  "liveUrl": "https://otpmobilebookstore.vercel.app",
+  "previewUrl": "https://otpmobilebookstore-git-catalog-updates-minutemen-marketing.vercel.app",
+  "google": {
+    "uploadsFolderId": "",
+    "checkupFolderId": "",
+    "spreadsheetId": ""
+  },
+  "pricing": {
+    "useSuggestedRetail": false
+  },
+  "maxEnrichPerRun": 40,
+  "backfillDescriptions": false,
+  "backfillLimit": 15
+}
