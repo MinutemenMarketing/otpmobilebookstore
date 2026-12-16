@@ -109,7 +109,7 @@ export const books: Book[] = [
     author: "Eloise Greenfield",
     genres: ["Children's"],
     synopsis:
-      "A picture book about a Black child whose dreams carry her back through time to the people and places of Africa.",
+      "A picture book by Eloise Greenfield about a Black child whose dreams carry her back through the people, places, and history of Africa. Night after night, her imagination turns bedtime into a journey across a continent she has never seen but somehow already loves.",
     cover: {
       src: "/images/catalog/9780064432771-700.webp",
       width: 700,
@@ -134,7 +134,7 @@ export const books: Book[] = [
     author: "Jane Goodall",
     genres: ["Nonfiction"],
     synopsis:
-      "A self-portrait in letters tracing Jane Goodall's early years, from a childhood studying animals to the publication of In the Shadow of Man.",
+      "A self-portrait in letters tracing Jane Goodall's early years, from a childhood cataloging birds and animals in England to the research in Tanzania that became In the Shadow of Man. Assembled from her own correspondence, it shows the makings of a scientist years before the world knew her name.",
     cover: {
       src: "/images/catalog/9780618127351-700.webp",
       width: 700,
@@ -158,7 +158,8 @@ export const books: Book[] = [
     title: "Afterparties",
     author: "Anthony Veasna So",
     genres: ["Fiction", "Short Stories"],
-    synopsis: "A debut story collection by Anthony Veasna So.",
+    synopsis:
+      "A debut story collection by Anthony Veasna So, following the children of Cambodian refugees navigating doughnut shops, karaoke bars, and family expectations across California's Central Valley. So died shortly before the book's publication, and its stories carry both the weight of inherited trauma and a sharp, specific sense of humor about growing up between two worlds.",
     cover: {
       src: "/images/catalog/9780063049895-700.webp",
       width: 700,
@@ -200,7 +201,7 @@ export const books: Book[] = [
     author: "Jami Attenberg",
     genres: ["Fiction"],
     synopsis:
-      "A novel following Andrea Bern as she reckons with her family, her choices, and what “having it all” really means.",
+      "A novel by Jami Attenberg following Andrea Bern, a single, childless woman in her late thirties who has spent years deflecting everyone's assumptions about what her life should look like. When her brother's newborn daughter is diagnosed with a serious illness, Andrea is pulled back into her family's orbit and forced to reckon with the choices — and avoidances — that got her here.",
     formats: [],
     isbn: "9781328915320",
     publisher: "Mariner Books",
@@ -217,7 +218,8 @@ export const books: Book[] = [
     title: "All Signs Point to Malibu",
     author: "Jennifer Snow",
     genres: ["Fiction", "Romance"],
-    synopsis: "A romance novel from Harlequin author Jennifer Snow.",
+    synopsis:
+      "A romance novel by Jennifer Snow about Hailey Harris, a life coach who can glimpse the future for her clients but has used that same gift to keep her own heart carefully guarded. When her ex, Liam Jensen, reenters her life, Hailey has to decide whether to trust a future she can't actually see coming.",
     formats: [],
     isbn: "9781335993953",
     stockCount: 5,
@@ -236,7 +238,8 @@ export const books: Book[] = [
     title: "All the Dangerous Things",
     author: "Stacy Willingham",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Stacy Willingham, author of A Flicker in the Dark.",
+    synopsis:
+      "A thriller by Stacy Willingham, author of A Flicker in the Dark, about a mother who hasn't slept through the night since her toddler son vanished from his crib a year earlier. Desperate and unraveling from chronic insomnia, she turns to a true-crime podcaster for help — even as her own grip on what really happened that night grows shakier.",
     cover: {
       src: "/images/catalog/9781250803856-700.webp",
       width: 700,
@@ -260,7 +263,8 @@ export const books: Book[] = [
     title: "All the Other Mothers Hate Me",
     author: "Sarah Harman",
     genres: ["Fiction"],
-    synopsis: "A novel by Sarah Harman, published in 2025.",
+    synopsis:
+      "A comic thriller by Sarah Harman about a washed-up pop star turned reluctant school mom, whose son becomes the prime suspect when a classmate goes missing on a field trip. Convinced of his innocence and distrusted by every other parent at the school gates, she sets out to find the real story herself.",
     formats: [],
     isbn: "9798217067527",
     publisher: "Diversified Publishing",
@@ -279,7 +283,7 @@ export const books: Book[] = [
     author: "Eiren Caffall",
     genres: ["Fiction"],
     synopsis:
-      "A literary thriller narrated by a girl with an intuitive feel for water, set in a flooded future New York.",
+      "A literary thriller by Eiren Caffall narrated by Nonie, a girl with an uncanny intuitive feel for water, living with her family and a small community of researchers on the roof of New York's Museum of Natural History after rising seas have flooded the city. Part survival story and part elegy, it follows what Nonie's family risks to stay together once the world they knew is underwater.",
     cover: {
       src: "/images/catalog/9781250353528-700.webp",
       width: 700,
@@ -301,7 +305,8 @@ export const books: Book[] = [
     title: "The American Daughters",
     author: "Maurice Carlos Ruffin",
     genres: ["Fiction", "Historical Fiction"],
-    synopsis: "A novel by Maurice Carlos Ruffin, author of We Cast a Shadow.",
+    synopsis:
+      "A novel by Maurice Carlos Ruffin, author of We Cast a Shadow, following a woman enslaved in Civil War–era New Orleans who joins a real underground network of Black women who gathered and passed along intelligence for the Union cause. It's a reimagining of history's untold spies, built around women whose resistance rarely made it into the record.",
     cover: {
       src: "/images/catalog/9780593729397-700.webp",
       width: 700,
@@ -428,7 +433,8 @@ export const books: Book[] = [
     title: "Big Dumb Eyes: Stories From a Simpler Mind",
     author: "Nate Bargatze",
     genres: ["Nonfiction"],
-    synopsis: "A memoir-in-essays by comedian Nate Bargatze.",
+    synopsis:
+      "A memoir-in-essays by comedian Nate Bargatze, built from the same deadpan, self-deprecating voice as his stand-up. He writes about touring, fatherhood, and a lifetime of being underestimated — turning stories that sound small into some of his best material.",
     cover: {
       src: "/images/catalog/9781538768464-700.webp",
       width: 700,
@@ -556,9 +562,10 @@ export const books: Book[] = [
     id: "book-bork",
     slug: "bork",
     title: "Bork",
-    author: "Author to be confirmed",
+    author: "Rhys Kitson",
     genres: ["Fiction"],
-    synopsis: "A title now in stock at Off the Page.",
+    synopsis:
+      "A picture book by Rhys Kitson about a dog who insists the only correct way to bark is to say 'bork' — no matter what every other dog in the neighborhood thinks. A funny, dog-eared argument about how many ways there really are to say the same thing.",
     formats: [],
     isbn: "9781503763678",
     availability: "preorder",
@@ -572,7 +579,8 @@ export const books: Book[] = [
     title: "Brave Enough",
     author: "Cheryl Strayed",
     genres: ["Nonfiction"],
-    synopsis: "A gift-sized collection of quotes drawn from Cheryl Strayed's writing, by the author of Wild.",
+    synopsis:
+      "A gift-sized collection of quotes by Cheryl Strayed, author of Wild, drawn from across her essays, letters, and books. Arranged to be opened at random, it distills her voice on resilience, heartbreak, and courage into passages short enough to sit with for a single morning.",
     cover: {
       src: "/images/catalog/9781101946909-700.webp",
       width: 700,
@@ -610,7 +618,8 @@ export const books: Book[] = [
     title: "The Business Trip",
     author: "Jessie Garcia",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller following two women, strangers to each other, whose lives intersect on the same flight.",
+    synopsis:
+      "A thriller following Stephanie and Jasmine, two strangers seated together on the same flight — one on a business trip, the other fleeing an abusive relationship. What starts as an unlikely friendship turns dangerous once they realize how far someone is willing to go to make sure neither of them gets home.",
     cover: {
       src: "/images/catalog/9781250364418-700.webp",
       width: 700,
@@ -633,7 +642,8 @@ export const books: Book[] = [
     title: "The Call of the Wild (Paper Mill Press Classics)",
     author: "Jack London",
     genres: ["Fiction"],
-    synopsis: "A Paper Mill Press Classics edition of Jack London's The Call of the Wild.",
+    synopsis:
+      "A Paper Mill Press Classics edition of Jack London's The Call of the Wild, following Buck, a domesticated dog stolen from his California home and sold into brutal service as a sled dog in the Klondike Gold Rush. As he's passed from owner to owner, Buck sheds civilization's hold on him and answers an older, wilder instinct.",
     formats: [],
     isbn: "9781926444185",
     stockCount: 3,
@@ -670,9 +680,10 @@ export const books: Book[] = [
     id: "book-the-coven",
     slug: "the-coven",
     title: "The Coven",
-    author: "Author to be confirmed",
+    author: "Harper L. Woods",
     genres: ["Fiction"],
-    synopsis: "A novel in the Coven of Bones series.",
+    synopsis:
+      "A dark paranormal romance by Harper L. Woods, first in the Coven of Bones series, about Willow Madizza, who was raised and trained as a weapon against the very coven that stole her family's birthright. She enrolls at that coven's secret school under a false identity, determined to destroy it from the inside.",
     formats: [],
     isbn: "9781250344267",
     availability: "preorder",
@@ -748,7 +759,8 @@ export const books: Book[] = [
     title: "Death Valley",
     author: "Melissa Broder",
     genres: ["Fiction"],
-    synopsis: "A novel by Melissa Broder, author of Milk Fed, following a woman who retreats into the California desert.",
+    synopsis:
+      "A novel by Melissa Broder, author of Milk Fed, about a woman who checks into a Best Western near Death Valley to escape her father's hospital room and her husband's chronic illness at home. Wandering into the desert, she finds — and enters — an impossibly enormous cactus, in a strange, darkly funny reckoning with grief and mortality.",
     formats: [],
     isbn: "9781668024843",
     publisher: "Scribner",
@@ -788,7 +800,8 @@ export const books: Book[] = [
     title: "Didion and Babitz",
     author: "Lili Anolik",
     genres: ["Nonfiction"],
-    synopsis: "A dual biography of writers Joan Didion and Eve Babitz, by Lili Anolik.",
+    synopsis:
+      "A dual biography by Lili Anolik of writers Joan Didion and Eve Babitz, who moved in the same 1960s and '70s Los Angeles circles as rivals, friends, and foils to each other. Built partly from a cache of Babitz's own letters and journals discovered after her death, it reconstructs a literary rivalry that shaped how both women wrote about their city.",
     formats: [],
     isbn: "9781668065488",
     publisher: "Scribner",
@@ -804,7 +817,8 @@ export const books: Book[] = [
     title: "Dinner for Vampires",
     author: "Bethany Joy Lenz",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by actress Bethany Joy Lenz about her years in a high-control group.",
+    synopsis:
+      "A memoir by actress Bethany Joy Lenz, known for her role on One Tree Hill, about the decade she spent inside a secretive, high-control faith community while her career flourished in public. She traces how persuasive leadership and her own longing for belonging kept her inside the group, and what it took to finally leave.",
     cover: {
       src: "/images/catalog/9781668067307-700.webp",
       width: 700,
@@ -845,7 +859,8 @@ export const books: Book[] = [
     title: "The Doctor's Wife",
     author: "Daniel Hurst",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A domestic thriller by Daniel Hurst about a seemingly respectable doctor and the wife who knows better.",
+    synopsis:
+      "A domestic thriller by Daniel Hurst narrated by the wife of Dr. Drew Devlin, a charming and well-respected physician everyone in town trusts completely — except her. Behind the picture-perfect marriage and the beautiful old property they share, she's the only one who knows exactly what he's capable of.",
     cover: {
       src: "/images/catalog/9781538774960-700.webp",
       width: 700,
@@ -889,9 +904,10 @@ export const books: Book[] = [
     id: "book-elsewhere",
     slug: "elsewhere",
     title: "Elsewhere",
-    author: "Author to be confirmed",
+    author: "Gabrielle Zevin",
     genres: ["Fiction"],
-    synopsis: "A novel now in stock at Off the Page.",
+    synopsis:
+      "A deluxe edition of Gabrielle Zevin's novel Elsewhere, following fifteen-year-old Liz after her sudden death, as she arrives in an afterlife that looks remarkably like Earth — except everyone there ages backward. Liz has to learn to build a life again in a place where growing up means something entirely different.",
     formats: [],
     isbn: "9781250408495",
     availability: "preorder",
@@ -948,7 +964,8 @@ export const books: Book[] = [
     title: "Friends, Lovers, and the Big Terrible Thing",
     author: "Matthew Perry",
     genres: ["Nonfiction"],
-    synopsis: "Actor Matthew Perry's memoir of fame, addiction, and recovery.",
+    synopsis:
+      "Actor Matthew Perry's memoir tracing his path from childhood ambition to the fame of Friends to decades of addiction, near-fatal health crises, and recovery. Candid about relapse as much as progress, it's an account of what survival actually looked like behind the sitcom smile.",
     cover: {
       src: "/images/catalog/9781250866448-700.webp",
       width: 700,
@@ -989,7 +1006,8 @@ export const books: Book[] = [
     title: "Gone Before Goodbye",
     author: "Reese Witherspoon, Harlan Coben",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller co-written by Reese Witherspoon and Harlan Coben, following an Army combat surgeon whose life unravels after a series of tragedies.",
+    synopsis:
+      "A thriller co-written by Reese Witherspoon and Harlan Coben, following Maggie McCabe, a celebrated Army combat surgeon whose medical license is revoked after a devastating string of tragedies. Stripped of the purpose that defined her, Maggie is pulled into a mystery that forces her to use the same instincts that made her exceptional in the field.",
     cover: {
       src: "/images/catalog/9781538774700-700.webp",
       width: 700,
@@ -1010,9 +1028,10 @@ export const books: Book[] = [
     id: "book-a-harvest-of-hearts",
     slug: "a-harvest-of-hearts",
     title: "A Harvest of Hearts (Deluxe Stenciled Edges)",
-    author: "Author to be confirmed",
+    author: "Andrea Eames",
     genres: ["Fiction"],
-    synopsis: "A deluxe stenciled-edge fantasy novel from Erewhon Books.",
+    synopsis:
+      "A deluxe stenciled-edge fantasy novel by Andrea Eames, published by Erewhon Books, about Foss, a butcher's daughter in a village where residents' hearts are harvested for magic. When a sorcerer accidentally takes a piece of her own heart, Foss sets out to confront him and get it back.",
     cover: {
       src: "/images/catalog/9781645661900-700.webp",
       width: 700,
@@ -1034,7 +1053,8 @@ export const books: Book[] = [
     title: "Husbands & Lovers",
     author: "Beatriz Williams",
     genres: ["Fiction"],
-    synopsis: "A novel by Beatriz Williams about a single mother searching for her son's kidney donor.",
+    synopsis:
+      "A novel by Beatriz Williams about Mallory Dunne, a single mother whose son survived a near-fatal poisoning that left him needing a kidney transplant. Years later, as she searches for the stranger whose donated kidney saved her son's life, Mallory's own past starts surfacing alongside his.",
     cover: {
       src: "/images/catalog/9780593724224-700.webp",
       width: 700,
@@ -1057,7 +1077,8 @@ export const books: Book[] = [
     title: "I Fell in Love With Hope",
     author: "Lancali",
     genres: ["Fiction"],
-    synopsis: "A novel by Lancali set in a children's hospital.",
+    synopsis:
+      "A novel by Lancali, set almost entirely within the walls of a children's hospital, narrated by a young patient who falls for a fellow patient before losing him to suicide. Determined never to love that way again, she still can't help forming bonds with the three friends left around her, each confronting their own fragile hold on time.",
     cover: {
       src: "/images/catalog/9781668034538-700.webp",
       width: 700,
@@ -1078,9 +1099,10 @@ export const books: Book[] = [
     id: "book-if-we-never-end",
     slug: "if-we-never-end",
     title: "If We Never End (Deluxe Limited Edition)",
-    author: "Author to be confirmed",
+    author: "Laura Taylor Namey",
     genres: ["Fiction"],
-    synopsis: "A deluxe limited edition novel from Allen & Unwin.",
+    synopsis:
+      "A deluxe limited edition novel by Laura Taylor Namey, published by Allen & Unwin.",
     formats: [],
     isbn: "9781547618057",
     publisher: "Allen & Unwin",
@@ -1093,9 +1115,10 @@ export const books: Book[] = [
     id: "book-jack",
     slug: "jack",
     title: "Jack",
-    author: "Author to be confirmed",
+    author: "Marilynne Robinson",
     genres: ["Fiction"],
-    synopsis: "A novel from Picador.",
+    synopsis:
+      "A novel by Marilynne Robinson, part of her Gilead series and an Oprah's Book Club pick, centered on John Ames 'Jack' Boughton — the troubled, perpetually disappointing son of a Presbyterian minister. The book follows Jack's interracial relationship with a Black schoolteacher in 1950s St. Louis, in a world that makes no room for the life they're trying to build.",
     formats: [],
     isbn: "9781250832917",
     publisher: "Picador",
@@ -1160,7 +1183,8 @@ export const books: Book[] = [
     title: "Last Night in Brooklyn",
     author: "Xochitl Gonzalez",
     genres: ["Fiction"],
-    synopsis: "A novel by Xochitl Gonzalez, published by Flatiron Books.",
+    synopsis:
+      "A novel by Xochitl Gonzalez following Alicia Canales Forten, a twenty-six-year-old who feels boxed into her future — a long-distance relationship, a fiancé on track to be a doctor, a life mapped out by her mother's expectations. One night out in Fort Greene, Brooklyn pulls her toward a different, riskier version of herself she isn't sure she's ready to let go of.",
     cover: {
       src: "/images/catalog/9781250372031-700.webp",
       width: 700,
@@ -1239,7 +1263,8 @@ export const books: Book[] = [
     title: "Love Warrior: A Memoir",
     author: "Glennon Doyle Melton",
     genres: ["Nonfiction"],
-    synopsis: "A memoir of self-discovery after the end of a marriage, by Glennon Doyle Melton.",
+    synopsis:
+      "A memoir of self-discovery by Glennon Doyle Melton, written in the aftermath of her marriage's collapse after years of addiction, infidelity, and a carefully maintained public image of having it all together. It traces how she rebuilt a sense of self once the version of her life everyone admired finally fell apart.",
     cover: {
       src: "/images/catalog/9781250075734-700.webp",
       width: 700,
@@ -1261,9 +1286,10 @@ export const books: Book[] = [
     id: "book-married-to-the-mafia",
     slug: "married-to-the-mafia",
     title: "Married to the Mafia",
-    author: "Author to be confirmed",
-    genres: ["Nonfiction"],
-    synopsis: "A nonfiction title now in stock at Off the Page.",
+    author: "Lucy Smoke",
+    genres: ["Romance"],
+    synopsis:
+      "A dark romantic comedy by Lucy Smoke, pairing mafia-world danger with humor as two very different lives collide.",
     formats: [],
     isbn: "9781538774977",
     stockCount: 4,
@@ -1313,7 +1339,8 @@ export const books: Book[] = [
     title: "A Most Beautiful Thing: The True Story of America's First All-Black High School Rowing Team",
     author: "Arshay Cooper",
     genres: ["Nonfiction"],
-    synopsis: "The true story of the first all-Black high school rowing team in the US, by team member Arshay Cooper.",
+    synopsis:
+      "The true story of the first all-Black high school rowing team in the US, told by team member Arshay Cooper. Growing up amid gang violence on Chicago's West Side, Cooper and his teammates found an unlikely outlet in competitive rowing — a sport that reshaped both their lives and the neighborhood around them.",
     cover: {
       src: "/images/catalog/9781250754776-700.webp",
       width: 700,
@@ -1334,9 +1361,10 @@ export const books: Book[] = [
     id: "book-a-murder-in-paris",
     slug: "a-murder-in-paris",
     title: "A Murder in Paris",
-    author: "Author to be confirmed",
+    author: "Matthew Blake",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A novel now in stock at Off the Page.",
+    synopsis:
+      "A thriller by Matthew Blake about a memory expert in London who travels to Paris after her grandmother claims to have committed a wartime killing decades earlier. As people connected to that old story start dying in the present day, she races to uncover what actually happened — and who is still protecting the truth.",
     formats: [],
     isbn: "9781443470209",
     availability: "preorder",
@@ -1416,7 +1444,8 @@ export const books: Book[] = [
     title: "Our Infinite Fates (Deluxe Limited Edition)",
     author: "Laura Steven",
     genres: ["Fiction"],
-    synopsis: "A romantasy novel by Laura Steven about two souls bound across lifetimes.",
+    synopsis:
+      "A romantasy novel by Laura Steven about Evelyn, who remembers every one of her past lives — and remembers being murdered in each of them, before her eighteenth birthday, by the same supernatural being. This time, with her eighteenth birthday approaching again, Evelyn has to decide whether the cycle is really fate, or something she can finally break.",
     cover: {
       src: "/images/catalog/9781250333889-700.webp",
       width: 700,
@@ -1437,9 +1466,10 @@ export const books: Book[] = [
     id: "book-park-avenue",
     slug: "park-avenue",
     title: "Park Avenue",
-    author: "Author to be confirmed",
+    author: "Renée Ahdieh",
     genres: ["Fiction"],
-    synopsis: "A title now in stock at Off the Page.",
+    synopsis:
+      "A novel by Renée Ahdieh, her adult debut, about Jia Song, a young lawyer pulled into crisis when a client family's billion-dollar Korean beauty empire starts cracking open. Chasing the truth across continents, Jia uncovers just how much the family's glossy public image is hiding.",
     formats: [],
     isbn: "9781250897954",
     availability: "preorder",
@@ -1486,7 +1516,8 @@ export const books: Book[] = [
     title: "Pride and Prejudice (Paper Mill Press Classics)",
     author: "Jane Austen",
     genres: ["Fiction"],
-    synopsis: "A Paper Mill Press Classics edition of Jane Austen's Pride and Prejudice.",
+    synopsis:
+      "A Paper Mill Press Classics edition of Jane Austen's Pride and Prejudice, following Elizabeth Bennet as she navigates her mother's relentless campaign to marry off her five daughters — and her own prickly, slow-burning attraction to the proud, wealthy Mr. Darcy. Beneath the manners and misunderstandings is one of literature's sharpest takes on class, pride, and first impressions.",
     formats: [],
     isbn: "9781926444239",
     publisher: "Paper Mill Press",
@@ -1501,7 +1532,8 @@ export const books: Book[] = [
     title: "Radiance of Tomorrow",
     author: "Ishmael Beah",
     genres: ["Fiction"],
-    synopsis: "A novel by Ishmael Beah, author of A Long Way Gone, about two friends rebuilding their village after Sierra Leone's civil war.",
+    synopsis:
+      "A novel by Ishmael Beah, author of A Long Way Gone, about Benjamin and Bockarie, two friends who return to their ruined hometown of Imperi after Sierra Leone's civil war. As more survivors trickle back, the two take up their old posts as teachers and try to rebuild a working community from a village stripped of food, order, and nearly everyone they once knew.",
     formats: [],
     isbn: "9780374535032",
     publisher: "Farrar, Straus and Giroux",
@@ -1605,7 +1637,8 @@ export const books: Book[] = [
     title: "Say You'll Remember Me (Bk. 1)",
     author: "Author to be confirmed",
     genres: ["Fiction", "Romance"],
-    synopsis: "A romance novel, first in the Say You'll Remember Me series.",
+    synopsis:
+      "A romance novel and the first in the Say You'll Remember Me series, about veterinarian Xavier Rush — gorgeous, kind to animals, and prone to saying exactly the wrong thing at exactly the wrong moment. The book follows his lopsided courtship of Samantha, whose patience for his charm keeps running up against his talent for ruining it.",
     formats: [],
     isbn: "9781538759196",
     publisher: "Forever (Grand Central Publishing)",
@@ -1621,7 +1654,8 @@ export const books: Book[] = [
     title: "The Secret Garden (Paper Mill Press Classics)",
     author: "Frances Hodgson Burnett",
     genres: ["Fiction", "Children's"],
-    synopsis: "A Paper Mill Press Classics edition of Frances Hodgson Burnett's The Secret Garden.",
+    synopsis:
+      "A Paper Mill Press Classics edition of Frances Hodgson Burnett's The Secret Garden, following Mary Lennox, a sickly, friendless orphan sent to live in her uncle's isolated house on the Yorkshire moors. There she discovers a locked, forgotten garden and an invalid cousin hidden away in the house — and begins to bring both back to life.",
     formats: [],
     isbn: "9781774021767",
     publisher: "Paper Mill Press",
@@ -1636,9 +1670,10 @@ export const books: Book[] = [
     id: "book-secrets-of-malta",
     slug: "secrets-of-malta",
     title: "Secrets of Malta",
-    author: "Author to be confirmed",
+    author: "Cecily Blench",
     genres: ["Fiction"],
-    synopsis: "A title now in stock at Off the Page.",
+    synopsis:
+      "A historical novel by Cecily Blench, alternating between 1943 Malta and 1926 Syria, following nightclub singer Margarita and archaeologist Vera as they team up after the man they both loved goes missing. Their search for him leads them into a hunt for a spy operating under the codename Nero.",
     formats: [],
     isbn: "9781804181782",
     availability: "preorder",
@@ -1652,7 +1687,8 @@ export const books: Book[] = [
     title: "Sense and Sensibility (Paper Mill Press Classics)",
     author: "Jane Austen",
     genres: ["Fiction"],
-    synopsis: "A Paper Mill Press Classics edition of Jane Austen's Sense and Sensibility.",
+    synopsis:
+      "A Paper Mill Press Classics edition of Jane Austen's Sense and Sensibility, following sisters Elinor and Marianne Dashwood after their father's death leaves them with little money and fewer prospects. Elinor's careful restraint and Marianne's unguarded passion lead them toward very different heartbreaks — and very different lessons about how to survive them.",
     formats: [],
     isbn: "9781926444192",
     publisher: "Paper Mill Press",
@@ -1665,9 +1701,10 @@ export const books: Book[] = [
     id: "book-shark-at-sister-tea",
     slug: "shark-at-sister-tea",
     title: "Shark at Sister Tea",
-    author: "Author to be confirmed",
+    author: "Barbara Joosse",
     genres: ["Children's"],
-    synopsis: "A picture book now in stock at Off the Page.",
+    synopsis:
+      "A picture book by Barbara Joosse about sisters Sadie and Flora, who throw a pretend tea party while their parents are out — only to find their mysterious guest might not be who, or what, he claims to be. It's a gentle, funny story about sibling loyalty standing up to real danger.",
     formats: [],
     isbn: "9780593646946",
     availability: "preorder",
@@ -1681,7 +1718,8 @@ export const books: Book[] = [
     title: "Shawn Loves Sharks",
     author: "Curtis Manley",
     genres: ["Children's"],
-    synopsis: "A picture book by Curtis Manley about a boy whose love of sharks collides with a school project rivalry.",
+    synopsis:
+      "A picture book by Curtis Manley about Shawn, who loves sharks more than anything — until his classroom rival Stacy gets assigned 'sharks' for the big class project he'd been counting on for himself. Shawn has to figure out how to keep loving something that someone else just claimed first.",
     formats: [],
     isbn: "9781626721340",
     publicationDate: "2017",
@@ -1921,9 +1959,10 @@ export const books: Book[] = [
     id: "book-where-the-deer-slip-through",
     slug: "where-the-deer-slip-through",
     title: "Where the Deer Slip Through",
-    author: "Author to be confirmed",
+    author: "Katey Howes",
     genres: ["Fiction"],
-    synopsis: "A title now in stock at Off the Page.",
+    synopsis:
+      "A picture book by the late Katey Howes, published posthumously, following the animals that pass through a gap in a farm's hedge over the course of one summer day, from sunrise to moonrise. Its cumulative, rhythmic text builds a quiet portrait of a single place shared by many creatures.",
     formats: [],
     isbn: "9781665918275",
     availability: "preorder",
@@ -1960,7 +1999,8 @@ export const books: Book[] = [
     title: "The Wizard of Oz (Paper Mill Press Classics)",
     author: "L. Frank Baum",
     genres: ["Fiction", "Children's"],
-    synopsis: "A Paper Mill Press Classics edition of L. Frank Baum's The Wonderful Wizard of Oz.",
+    synopsis:
+      "A Paper Mill Press Classics edition of L. Frank Baum's The Wonderful Wizard of Oz, following Dorothy Gale after a Kansas cyclone drops her house — and her — in the magical land of Oz. With a scarecrow, a tin man, and a cowardly lion in tow, she follows the yellow brick road to find the one wizard who might be able to send her home.",
     formats: [],
     isbn: "9781774022818",
     publisher: "Paper Mill Press",
@@ -1975,7 +2015,8 @@ export const books: Book[] = [
     title: "The Woman in Me",
     author: "Britney Spears",
     genres: ["Nonfiction"],
-    synopsis: "Britney Spears's memoir of fame, conservatorship, and reclaiming her voice.",
+    synopsis:
+      "Britney Spears's memoir of the fame that consumed her childhood, the thirteen-year conservatorship that controlled her adult life, and the 2021 courtroom testimony that finally began to end it. Spears writes in her own voice, for the first time, about the cost of having that voice taken away for so long.",
     cover: {
       src: "/images/catalog/9781668009048-700.webp",
       width: 700,
@@ -1998,7 +2039,8 @@ export const books: Book[] = [
     title: "Wuthering Heights (Paper Mill Press Classics)",
     author: "Emily Brontë",
     genres: ["Fiction"],
-    synopsis: "A Paper Mill Press Classics edition of Emily Brontë's Wuthering Heights.",
+    synopsis:
+      "A Paper Mill Press Classics edition of Emily Brontë's Wuthering Heights, the story of Heathcliff, an orphan taken in by the Earnshaw family, and his consuming, destructive love for Catherine Earnshaw. Spanning two generations on the Yorkshire moors, it follows how that one unresolved love poisons both families long after Catherine herself is gone.",
     formats: [],
     isbn: "9781926444253",
     publisher: "Paper Mill Press",
@@ -2013,9 +2055,10 @@ export const books: Book[] = [
     id: "book-you-belong-with-me",
     slug: "you-belong-with-me",
     title: "You Belong With Me",
-    author: "Author to be confirmed",
+    author: "Mhairi McFarlane",
     genres: ["Fiction", "Romance"],
-    synopsis: "A romance novel featuring Edie Thorpe.",
+    synopsis:
+      "A romance novel by Mhairi McFarlane and sequel to Who's That Girl?, following marketing manager Edie and the Hollywood actor who shows up on Christmas Day to tell her he can't live without her. Their relationship survives the grand gesture only to run into its hardest test yet: figuring out how to trust each other once the tabloids get involved.",
     formats: [],
     isbn: "9780063417250",
     availability: "preorder",
@@ -2029,7 +2072,8 @@ export const books: Book[] = [
     title: "You Like It Darker: Stories",
     author: "Stephen King",
     genres: ["Fiction", "Short Stories"],
-    synopsis: "A short story collection by Stephen King.",
+    synopsis:
+      "A short story collection by Stephen King exploring the darker edges of ordinary life, from psychic premonitions to the quiet horror of mortality itself. King's own afterword admits the title is a dare to himself as much as to readers — each story pushes further into unease than the last.",
     formats: [],
     isbn: "9781668037720",
     publisher: "Scribner",
@@ -2043,9 +2087,10 @@ export const books: Book[] = [
     id: "book-you-with-the-sad-eyes",
     slug: "you-with-the-sad-eyes",
     title: "You With the Sad Eyes: A Memoir",
-    author: "Author to be confirmed",
+    author: "Christina Applegate",
     genres: ["Nonfiction"],
-    synopsis: "A memoir now in stock at Off the Page.",
+    synopsis:
+      "A memoir by actress Christina Applegate, tracing her path from a childhood acting career through later health struggles, including her 2021 multiple sclerosis diagnosis. She writes candidly about abuse, body image, and what it has taken to keep working and living with a disease that keeps changing the rules.",
     formats: [],
     isbn: "9780316594929",
     availability: "preorder",
@@ -2079,7 +2124,8 @@ export const books: Book[] = [
     title: "At Home in a Faraway Place",
     author: "Author to be confirmed",
     genres: ["Nonfiction"],
-    synopsis: "A title now in stock at Off the Page.",
+    synopsis:
+      "A picture book following Lissie as she travels to Guatemala with her dad and grandmother, meeting new places, foods, and family along the way. Her trip becomes a gentle lesson in embracing the unfamiliar rather than fearing it.",
     formats: [],
     isbn: "9780063378421",
     stockCount: 5,
@@ -2145,7 +2191,8 @@ export const books: Book[] = [
     title: "Docile: Memoirs of a Not-So-Perfect Asian Girl",
     author: "Hyeseung Song",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by Hyeseung Song.",
+    synopsis:
+      "A memoir by Hyeseung Song about growing up as the 'model minority' daughter of Korean immigrants while privately struggling with undiagnosed bipolar disorder. She traces how much of her life was shaped by performing composure, and what it finally took to be honest about what she was actually living with.",
     formats: [],
     isbn: "9781668003671",
     stockCount: 2,
@@ -2245,7 +2292,8 @@ export const books: Book[] = [
     title: "Freedom Summer",
     author: "Deborah Wiles, Jerome Lagarrigue",
     genres: ["Children's"],
-    synopsis: "A picture book about two boys, one Black and one white, navigating segregation in 1964 Mississippi, by Deborah Wiles.",
+    synopsis:
+      "A picture book by Deborah Wiles about Joe and John Henry, best friends in 1964 Mississippi who are legally allowed, for the first time, to share the same public pool. When the town responds by filling the pool with asphalt rather than integrate it, Joe has to confront a prejudice that laws alone can't undo.",
     cover: {
       src: "/images/catalog/9781481422987-700.webp",
       width: 700,
@@ -2339,9 +2387,10 @@ export const books: Book[] = [
     id: "book-honey-in-her-veins",
     slug: "honey-in-her-veins",
     title: "Honey in Her Veins",
-    author: "Author to be confirmed",
+    author: "Ruth McKell",
     genres: ["Fiction"],
-    synopsis: "A title now in stock at Off the Page.",
+    synopsis:
+      "A cottagecore fantasy novel by Ruth McKell about Arthur Connoway, a man quietly living with a monster in his mind, who reunites with his first love, Eva, to search the Appalachian woods for a mythical honey. A ghost haunting the forest won't let them leave until they finally confront the past they've both been avoiding.",
     formats: [],
     isbn: "9780316595247",
     stockCount: 4,
@@ -2378,9 +2427,10 @@ export const books: Book[] = [
     id: "book-i-know-the-whale",
     slug: "i-know-the-whale",
     title: "I Know the Whale",
-    author: "Author to be confirmed",
+    author: "Robin Yardi",
     genres: ["Children's"],
-    synopsis: "A picture book now in stock at Off the Page.",
+    synopsis:
+      "A picture book by Robin Yardi, part of a series of social-emotional picture books for kids, that uses a child's bond with a whale to talk through grief and big feelings. It's designed to give young readers a gentle way into a hard conversation.",
     formats: [],
     isbn: "9781499816075",
     stockCount: 2,
@@ -2426,7 +2476,8 @@ export const books: Book[] = [
     title: "The Lions' Run",
     author: "Sara Pennypacker",
     genres: ["Fiction", "Historical Fiction"],
-    synopsis: "A middle-grade historical novel set in Nazi-occupied France, following an orphan determined to prove his courage.",
+    synopsis:
+      "A middle-grade historical novel by Sara Pennypacker set in Nazi-occupied France, following Lucas Dubois, an orphan tired of his reputation as the orphanage's resident coward. When he rescues a litter of kittens from cruelty and hides them in an abandoned stable, the act pulls him into a far larger test of the courage he's been waiting for his whole life.",
     cover: {
       src: "/images/catalog/9781250392817-700.webp",
       width: 700,
@@ -2522,7 +2573,8 @@ export const books: Book[] = [
     title: "The Many Lives of Mama Love: A Memoir of Lying, Stealing, Writing, and Healing",
     author: "Lara Love Hardin",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by Lara Love Hardin.",
+    synopsis:
+      "A memoir by Lara Love Hardin tracing her path from a stable suburban life into addiction, crime, and prison, and from there into an unlikely second act as a sought-after ghostwriter for other people's memoirs. It's an account of how she rebuilt a life and a voice after the one she had fell apart completely.",
     cover: {
       src: "/images/catalog/9781668069608-700.webp",
       width: 700,
@@ -2546,7 +2598,8 @@ export const books: Book[] = [
     title: "Matriarch: A Memoir",
     author: "Tina Knowles",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by Tina Knowles.",
+    synopsis:
+      "A memoir by Tina Knowles, mother of Beyoncé and Solange, tracing her family's roots in Louisiana and Texas through to building the hair salon that funded Destiny's Child's earliest costumes. She writes about the resilience, faith, and hard-won independence that shaped both her own life and her daughters'.",
     formats: [],
     isbn: "9780593597408",
     stockCount: 3,
@@ -2799,7 +2852,8 @@ export const books: Book[] = [
     title: "Sociopath: A Memoir",
     author: "Patric Gagne",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by Patric Gagne on living with a sociopathy diagnosis.",
+    synopsis:
+      "A memoir by Patric Gagne recounting her life receiving a formal sociopathy diagnosis as an adult, after years of recognizing she experienced empathy and remorse differently than the people around her. She writes candidly about functioning — and sometimes breaking the law — inside a diagnosis most people only know from crime dramas.",
     cover: {
       src: "/images/catalog/9781668003183-700.webp",
       width: 700,
@@ -2823,7 +2877,8 @@ export const books: Book[] = [
     title: "Soil: The Story of a Black Mother's Garden",
     author: "Camille T. Dungy",
     genres: ["Nonfiction"],
-    synopsis: "A memoir-in-essays about gardening, race, and ecology, by poet Camille T. Dungy.",
+    synopsis:
+      "A memoir-in-essays by poet Camille T. Dungy about the garden she spent years building in Fort Collins, Colorado — one of the only gardens on her block not planted with the standard suburban lawn. Through the work of digging, planting, and tending, she threads together questions of race, ecology, and what it means to claim space outdoors as a Black woman in a mostly white landscape.",
     cover: {
       src: "/images/catalog/9781982195311-700.webp",
       width: 700,
@@ -2847,7 +2902,8 @@ export const books: Book[] = [
     title: "Somebody's Daughter: A Memoir",
     author: "Ashley C. Ford",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by Ashley C. Ford.",
+    synopsis:
+      "A memoir by Ashley C. Ford about growing up in Indiana with a father in prison for most of her childhood and a mother who struggled to protect her from truths too painful to say out loud. Ford writes about piecing together her own history once she was finally old enough to be told, and to decide, what to do with it.",
     cover: {
       src: "/images/catalog/9781250305978-700.webp",
       width: 700,
@@ -2871,7 +2927,8 @@ export const books: Book[] = [
     title: "Speak to Me of Home",
     author: "Jeanine Cummins",
     genres: ["Fiction"],
-    synopsis: "A multigenerational novel by Jeanine Cummins, author of American Dirt.",
+    synopsis:
+      "A multigenerational novel by Jeanine Cummins, author of American Dirt, following three generations of Puerto Rican and American women as they move between San Juan, St. Louis, and the mainland. Each generation inherits a different relationship to home, language, and identity, and the novel traces how those inheritances pass — and sometimes skip — from mother to daughter.",
     cover: {
       src: "/images/catalog/9781250759368-700.webp",
       width: 700,
@@ -2895,7 +2952,8 @@ export const books: Book[] = [
     title: "The Untelling",
     author: "Tayari Jones",
     genres: ["Fiction"],
-    synopsis: "A novel by Tayari Jones about a woman confronting a hidden piece of her past.",
+    synopsis:
+      "A novel by Tayari Jones about Aria Jackson, who survived the car crash that killed her father and brother when she was nine. Now twenty-five, Aria begins unearthing long-buried secrets about her family and her own altered memory of that day, in a story about how much of the past we actually get to choose to remember.",
     cover: {
       src: "/images/catalog/9781538742129-700.webp",
       width: 700,
@@ -2967,7 +3025,8 @@ export const books: Book[] = [
     title: "A Whisper of Horses",
     author: "Zillah Bethell",
     genres: ["Fiction"],
-    synopsis: "A post-apocalyptic middle-grade novel by Zillah Bethell, following a girl and an orphan boy searching for surviving horses.",
+    synopsis:
+      "A post-apocalyptic middle-grade novel by Zillah Bethell about Serendipity, a twelve-year-old who leaves the ruins of London after her mother's death and teams up with an orphan boy named Tab. Together they set out across a broken Britain in search of horses rumored to have survived — and a reason to keep going themselves.",
     cover: {
       src: "/images/catalog/9781250093967-700.webp",
       width: 700,
@@ -3031,7 +3090,8 @@ export const books: Book[] = [
     title: "You Like It Darker: Stories",
     author: "Stephen King",
     genres: ["Fiction", "Short Stories"],
-    synopsis: "A short story collection by Stephen King.",
+    synopsis:
+      "A short story collection by Stephen King exploring the darker edges of ordinary life, from psychic premonitions to the quiet horror of mortality itself. King's own afterword admits the title is a dare to himself as much as to readers — each story pushes further into unease than the last.",
     cover: {
       src: "/images/catalog/9781668037713-700.webp",
       width: 700,
@@ -3058,7 +3118,8 @@ export const books: Book[] = [
     title: "Don't Let Him In",
     author: "Lisa Jewell",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Lisa Jewell.",
+    synopsis:
+      "A thriller by Lisa Jewell about Nicola, a recent widow who falls fast for a charming new man, and Martha, newly widowed herself, who begins digging into her late husband's past. As the two women's searches edge closer together, it becomes clear the man at the center of both their lives has used more names — and ruined more families — than either of them knows.",
     cover: {
       src: "/images/catalog/9781668033876-700.webp",
       width: 700,
@@ -3082,7 +3143,8 @@ export const books: Book[] = [
     title: "Expiration Dates",
     author: "Rebecca Serle",
     genres: ["Fiction", "Romance"],
-    synopsis: "A romance novel by Rebecca Serle, author of In Five Years and One Italian Summer.",
+    synopsis:
+      "A romance novel by Rebecca Serle in which Daphne Bell has spent her whole dating life receiving a slip of paper bearing a future partner's name and the exact number of days they'll be together. When a date arrives with no slip at all, Daphne has to decide whether to trust a love the universe never promised her.",
     cover: {
       src: "/images/catalog/9781982166830-700.webp",
       width: 700,
@@ -3105,7 +3167,8 @@ export const books: Book[] = [
     title: "Bad Men: A Novel",
     author: "Julie Mae Cohen",
     genres: ["Fiction"],
-    synopsis: "A dark comic novel by Julie Mae Cohen.",
+    synopsis:
+      "A dark comic thriller by Julie Mae Cohen about Saffy Huntley-Oliver, an unassuming true-crime superfan who happens to be a serial killer — one who only targets men she judges to deserve it. When a true-crime obsessive and a skeptical detective both start closing in on her pattern, Saffy has to out-think the very genre she loves.",
     cover: {
       src: "/images/catalog/9781419772337-700.webp",
       width: 700,
@@ -3129,7 +3192,8 @@ export const books: Book[] = [
     title: "Eat, Slay, Love: A Novel",
     author: "Julie Mae Cohen",
     genres: ["Fiction"],
-    synopsis: "A novel by Julie Mae Cohen.",
+    synopsis:
+      "A sequel to Bad Men by Julie Mae Cohen, continuing Saffy Huntley-Oliver's double life as a true-crime devotee who moonlights as a vigilante killer of men she's decided have it coming. This installment follows her into new entanglements as the people closest to her start asking harder questions about where she really goes at night.",
     cover: {
       src: "/images/catalog/9781419772351-700.webp",
       width: 700,
@@ -3153,7 +3217,8 @@ export const books: Book[] = [
     title: "Life Doesn't Frighten Me (Twenty-Fifth Anniversary Edition)",
     author: "Maya Angelou, Jean-Michel Basquiat",
     genres: ["Children's"],
-    synopsis: "Maya Angelou's poem paired with Jean-Michel Basquiat's artwork, in a 25th-anniversary picture book edition.",
+    synopsis:
+      "Maya Angelou's poem of childhood courage, paired with Jean-Michel Basquiat's artwork, in a 25th-anniversary picture book edition. Line by line, a child names every imagined fear — ghosts, lions, dragons — and refuses to be frightened by any of them.",
     cover: {
       src: "/images/catalog/9781419727481-700.webp",
       width: 700,
@@ -3177,7 +3242,8 @@ export const books: Book[] = [
     title: "Of Orcas and Men: What Killer Whales Can Teach Us",
     author: "David Neiwert",
     genres: ["Nonfiction"],
-    synopsis: "A nonfiction exploration of orca behavior and captivity, by David Neiwert.",
+    synopsis:
+      "A nonfiction account by David Neiwert of how closely orcas' intelligence, culture, and family bonds mirror our own — and how badly humans have often treated them anyway, from decades of captures for marine parks to the attacks some captive whales have carried out on their trainers. Neiwert draws on fieldwork and the SeaWorld controversies to argue for a different relationship with a species he calls genuinely our equal.",
     cover: {
       src: "/images/catalog/9781468313024-700.webp",
       width: 700,
@@ -3201,7 +3267,8 @@ export const books: Book[] = [
     title: "She Kills Me: The True Stories of History's Deadliest Women",
     author: "Jennifer Wright",
     genres: ["Nonfiction"],
-    synopsis: "A nonfiction account of history's most notorious female killers, by Jennifer Wright.",
+    synopsis:
+      "A wry nonfiction tour through history's most notorious female killers, poisoners, and black widows, by humorist Jennifer Wright. Wright digs past the tabloid legends to ask what drove each woman to kill — and why their stories were told so differently than men's.",
     cover: {
       src: "/images/catalog/9781419748462-700.webp",
       width: 700,
@@ -3225,7 +3292,8 @@ export const books: Book[] = [
     title: "The History of Gangster Rap: From Schoolly D to Kendrick Lamar",
     author: "Soren Baker",
     genres: ["Nonfiction"],
-    synopsis: "A history of gangster rap, by music journalist Soren Baker.",
+    synopsis:
+      "A history of gangster rap by music journalist Soren Baker, tracing the genre from its roots with Schoolly D and Ice-T through N.W.A, Tupac, and Biggie to its modern heirs like Kendrick Lamar. Baker draws on decades of firsthand reporting to trace how the music's politics, violence, and craft evolved alongside the neighborhoods that produced it.",
     cover: {
       src: "/images/catalog/9781419729157-700.webp",
       width: 700,
@@ -3247,9 +3315,10 @@ export const books: Book[] = [
     id: "book-wandermelon",
     slug: "wandermelon",
     title: "Wandermelon",
-    author: "Author to be confirmed",
+    author: "Jacob Kramer",
     genres: ["Children's"],
-    synopsis: "A picture book now in stock at Off the Page.",
+    synopsis:
+      "A picture book by Jacob Kramer, illustrated by Yara Bamieh, about a watermelon seed that sprouts by Farmer Brown's ditch and grows wild through town. As the vine spreads, the whole community ends up arguing over who the melon actually belongs to.",
     cover: {
       src: "/images/catalog/9781592704972-700.webp",
       width: 700,
@@ -3270,7 +3339,8 @@ export const books: Book[] = [
     title: "We Will Be Jaguars",
     author: "Nemonte Nenquimo, Mitch Anderson",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by Indigenous Waorani leader Nemonte Nenquimo, co-written with Mitch Anderson, on defending the Amazon.",
+    synopsis:
+      "A memoir by Indigenous Waorani leader Nemonte Nenquimo, co-written with Mitch Anderson, tracing her childhood in Ecuador's Amazon rainforest through her rise as an environmental activist. The book follows the legal fight she led against oil drilling on Waorani land and what it cost her to become the face of that resistance.",
     cover: {
       src: "/images/catalog/9781419763779-700.webp",
       width: 700,
@@ -3294,7 +3364,8 @@ export const books: Book[] = [
     title: "11/22/63",
     author: "Stephen King",
     genres: ["Fiction"],
-    synopsis: "A novel by Stephen King about a time traveler who tries to prevent the assassination of John F. Kennedy.",
+    synopsis:
+      "A novel by Stephen King in which Maine schoolteacher Jake Epping discovers a doorway back to 1958 and resolves to use it to stop the assassination of John F. Kennedy. The deeper Jake embeds himself in the past to get close enough to change that day, the more the era — and a woman he falls for there — start to change him instead.",
     cover: {
       src: "/images/catalog/9781451627299-700.webp",
       width: 700,
@@ -3318,7 +3389,8 @@ export const books: Book[] = [
     title: "All the Light We Cannot See",
     author: "Anthony Doerr",
     genres: ["Fiction", "Historical Fiction"],
-    synopsis: "A novel by Anthony Doerr following a blind French girl and a German boy whose paths collide during World War II.",
+    synopsis:
+      "A novel by Anthony Doerr following Marie-Laure, a blind French girl sheltering in occupied Saint-Malo with a legendary diamond her father may have smuggled out of Paris, and Werner, a German orphan whose talent for radio engineering pulls him into the Nazi war machine. Their paths quietly converge as Allied bombs fall on the city, in a novel about the small acts of light people manage to carry through war.",
     cover: {
       src: "/images/catalog/9781501173219-700.webp",
       width: 700,
@@ -3342,7 +3414,8 @@ export const books: Book[] = [
     title: "All the Missing Girls",
     author: "Megan Miranda",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Megan Miranda told in reverse chronological order.",
+    synopsis:
+      "A thriller by Megan Miranda, told backward from day fifteen to day one, in which Nicolette Farrell returns to her hometown a decade after her best friend Corinne vanished without a trace. When another young woman disappears in the same town, Nic is forced to reexamine everything she thought she knew about the night Corinne was lost.",
     cover: {
       src: "/images/catalog/9781501107979-700.webp",
       width: 700,
@@ -3366,7 +3439,8 @@ export const books: Book[] = [
     title: "Animal: A Novel",
     author: "Lisa Taddeo",
     genres: ["Fiction"],
-    synopsis: "A novel by Lisa Taddeo, author of Three Women.",
+    synopsis:
+      "A novel by Lisa Taddeo, author of Three Women, following Joan as she flees New York for Los Angeles after witnessing a shocking act of violence. Haunted by the men who have shaped and damaged her, Joan heads toward a woman from her past she believes holds the key to understanding her own history.",
     cover: {
       src: "/images/catalog/9781982122133-700.webp",
       width: 700,
@@ -3390,7 +3464,8 @@ export const books: Book[] = [
     title: "Bearing the Unbearable",
     author: "Dr. Joanne Cacciatore",
     genres: ["Nonfiction"],
-    synopsis: "A book on grief and loss, by Dr. Joanne Cacciatore.",
+    synopsis:
+      "A book on grief by Dr. Joanne Cacciatore, a researcher and bereaved mother who founded a center for traumatic loss. Drawing on both her clinical work and her own daughter's death, she makes the case for sitting with grief rather than rushing to move past it, and for what that presence can offer the people living through it.",
     cover: {
       src: "/images/catalog/9781614292968-700.webp",
       width: 700,
@@ -3414,7 +3489,8 @@ export const books: Book[] = [
     title: "Better Than the Movies",
     author: "Lynn Painter",
     genres: ["Fiction", "Romance"],
-    synopsis: "A YA rom-com by Lynn Painter.",
+    synopsis:
+      "A YA rom-com by Lynn Painter about Liz Buxbaum, a hopeless romantic who has quietly loved the same boy since childhood and is determined to land him before prom. To get there, she strikes an unlikely alliance with Wes, the charming, exasperating neighbor she's sparred with for years — and who turns out to know her crush better than anyone.",
     cover: {
       src: "/images/catalog/9781534467620-700.webp",
       width: 700,
@@ -3438,7 +3514,8 @@ export const books: Book[] = [
     title: "Book of Stolen Dreams",
     author: "David Farr",
     genres: ["Fiction", "Children's"],
-    synopsis: "A middle-grade adventure novel by David Farr.",
+    synopsis:
+      "A middle-grade adventure by David Farr, inspired by his own family's escape from Nazi Germany, about siblings Rachel and Robert Klein living under the dictator Charles Malstain in the fictional land of Krasnia. When their librarian father is arrested for hiding a book rumored to hold the secret to eternal life, the children must find its missing final page before Malstain does.",
     cover: {
       src: "/images/catalog/9781665922586-700.webp",
       width: 700,
@@ -3462,7 +3539,8 @@ export const books: Book[] = [
     title: "Creep",
     author: "Jennifer Hillier",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Jennifer Hillier.",
+    synopsis:
+      "A thriller by Jennifer Hillier about Sheila Tao, a college professor whose affair with a student years earlier quietly cost her everything. When the student reappears determined to have her back and a body connected to their past turns up, Sheila has to outrun a secret she thought she'd buried for good.",
     cover: {
       src: "/images/catalog/9781668081846-700.webp",
       width: 700,
@@ -3484,7 +3562,8 @@ export const books: Book[] = [
     title: "Falling: A Novel",
     author: "T. J. Newman",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by former flight attendant T. J. Newman, in which a pilot's family is kidnapped before a flight.",
+    synopsis:
+      "A thriller by former flight attendant T. J. Newman in which a pilot learns, thirty minutes before takeoff, that his family has been kidnapped. The kidnappers' demand is impossible: he must crash the plane, or they die — and he has the length of the flight to find a way out neither side has planned for.",
     cover: {
       src: "/images/catalog/9781982177898-700.webp",
       width: 700,
@@ -3508,7 +3587,8 @@ export const books: Book[] = [
     title: "Dirty Book Club",
     author: "Lisi Harrison",
     genres: ["Fiction"],
-    synopsis: "A novel by Lisi Harrison, author of The Clique series.",
+    synopsis:
+      "A novel by Lisi Harrison, author of The Clique series, about magazine editor M.J. Stark, whose seemingly perfect life in New York is upended when her boss betrays her. A chance encounter leads her into a secret women's book club built around racy novels — and into friendships that finally let her be honest about how lonely her 'perfect' life really was.",
     cover: {
       src: "/images/catalog/9781451696417-700.webp",
       width: 700,
@@ -3531,7 +3611,8 @@ export const books: Book[] = [
     title: "Do-Over",
     author: "Lynn Painter",
     genres: ["Fiction", "Romance"],
-    synopsis: "A YA romance by Lynn Painter about reliving the same Valentine's Day.",
+    synopsis:
+      "A YA romance by Lynn Painter about Emilie, who survives a disastrous Valentine's Day only to wake up and live through the exact same day again — and again. Trapped in the loop with her ex and the guy she's always secretly liked, she has to figure out what the day is actually trying to teach her before she can break free of it.",
     cover: {
       src: "/images/catalog/9781534478862-700.webp",
       width: 700,
@@ -3555,7 +3636,8 @@ export const books: Book[] = [
     title: "Everyone Brave Is Forgiven",
     author: "Chris Cleave",
     genres: ["Fiction", "Historical Fiction"],
-    synopsis: "A World War II novel by Chris Cleave.",
+    synopsis:
+      "A World War II novel by Chris Cleave about Mary, a newly qualified London teacher who stays behind to teach the children not evacuated during the Blitz, and Tom, the school official she falls for. Their story moves from bombed-out London to the siege of Malta, following what love and courage actually look like under years of sustained fear.",
     cover: {
       src: "/images/catalog/9781501124389-700.webp",
       width: 700,
@@ -3579,7 +3661,8 @@ export const books: Book[] = [
     title: "Everything Was Beautiful and Nothing Hurt",
     author: "Ben Reeves",
     genres: ["Fiction"],
-    synopsis: "A novel by Ben Reeves.",
+    synopsis:
+      "A debut novel by Ben Reeves narrated by Death itself, appearing in human form as a man who lives quietly in an English town and sits with people in their final hours. When he grows close to a neighboring family, he's forced to reckon with what makes life so worth living — and what is lost the moment it ends.",
     cover: {
       src: "/images/catalog/9781668216361-700.webp",
       width: 700,
@@ -3602,7 +3685,8 @@ export const books: Book[] = [
     title: "Flesh",
     author: "David Szalay",
     genres: ["Fiction"],
-    synopsis: "A novel by David Szalay, winner of the 2025 Booker Prize.",
+    synopsis:
+      "A novel by David Szalay, winner of the 2025 Booker Prize, following István from age fifteen — when an affair with an older neighbor ends in a death that derails his life — through the army, a London bouncer job, and an unexpected path into wealth and fatherhood. Told in spare, often elliptical prose, it traces a man who seems to drift through the biggest moments of his own life rather than choose them.",
     cover: {
       src: "/images/catalog/9781982122805-700.webp",
       width: 700,
@@ -3623,7 +3707,8 @@ export const books: Book[] = [
     title: "Forever . . .",
     author: "Judy Blume",
     genres: ["Fiction"],
-    synopsis: "A YA novel by Judy Blume, originally published in 1975.",
+    synopsis:
+      "A YA novel by Judy Blume, originally published in 1975, about Katherine and Michael's first serious relationship and the promises teenagers make when they're sure a love will last forever. Candid for its era about teenage sexuality, it became one of the most frequently challenged books in American libraries.",
     cover: {
       src: "/images/catalog/9781665959179-700.webp",
       width: 700,
@@ -3647,7 +3732,8 @@ export const books: Book[] = [
     title: "Freak",
     author: "Jennifer Hillier",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Jennifer Hillier.",
+    synopsis:
+      "A thriller by Jennifer Hillier and a follow-up to Creep, set about a year later as Abby Maddox awaits trial in prison. When a string of escorts who look uncannily like Abby start turning up dead with 'Free Abby Maddox' carved into their bodies, professor Sheila Tao and a retired cop turned PI race to find out who is killing in Abby's name.",
     cover: {
       src: "/images/catalog/9781668081525-700.webp",
       width: 700,
@@ -3669,7 +3755,8 @@ export const books: Book[] = [
     title: "How to Kill a Guy in Ten Dates",
     author: "Shailee Thompson",
     genres: ["Fiction", "Romance"],
-    synopsis: "A rom-com/slasher hybrid by Shailee Thompson.",
+    synopsis:
+      "A rom-com/slasher hybrid by Shailee Thompson in which film buff Jamie Prescott goes to a speed-dating event expecting mediocre matches and instead finds herself in the middle of a murder spree. Armed with an encyclopedic knowledge of horror and romance tropes, she has to figure out which genre she's actually living in before she becomes the next victim.",
     cover: {
       src: "/images/catalog/9781668206713-700.webp",
       width: 700,
@@ -3693,7 +3780,8 @@ export const books: Book[] = [
     title: "Hungry Lion, or A Dwindling Assortment of Animals",
     author: "Lucy Ruth Cummins",
     genres: ["Children's"],
-    synopsis: "A picture book by Lucy Ruth Cummins.",
+    synopsis:
+      "A picture book by Lucy Ruth Cummins about a hungry lion surrounded by a dwindling cast of adorable animals — a penguin, a kitten, a mouse, two bunnies — who all seem to vanish one by one. Dry humor and a twist ending make the mystery of where everyone went the real punchline.",
     cover: {
       src: "/images/catalog/9781481448895-700.webp",
       width: 700,
@@ -3717,7 +3805,8 @@ export const books: Book[] = [
     title: "I Would Leave Me If I Could.",
     author: "Halsey",
     genres: ["Nonfiction"],
-    synopsis: "A poetry collection by musician Halsey.",
+    synopsis:
+      "A poetry collection by musician Halsey, exploring doomed relationships, family, sexuality, and mental illness with the same raw candor as her songwriting. The poems read less like polished confessions than open wounds, unflinching about what it costs to be seen.",
     cover: {
       src: "/images/catalog/9781982135607-700.webp",
       width: 700,
@@ -3741,7 +3830,8 @@ export const books: Book[] = [
     title: "In Five Years",
     author: "Rebecca Serle",
     genres: ["Fiction"],
-    synopsis: "A novel by Rebecca Serle.",
+    synopsis:
+      "A novel by Rebecca Serle about Dannie, a woman who has her entire life mapped out, until one night she's transported five years into the future — into an apartment, and a relationship, that isn't the one she's planned. When the vision ends and she wakes back in her own present, she can't stop searching for the man and the life she saw.",
     cover: {
       src: "/images/catalog/9781982137458-700.webp",
       width: 700,
@@ -3765,7 +3855,8 @@ export const books: Book[] = [
     title: "Invisible Girl",
     author: "Lisa Jewell",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Lisa Jewell.",
+    synopsis:
+      "A thriller by Lisa Jewell centered on Owen Pick, a lonely man suddenly and anonymously accused online of being a predator, and Saffyre Maddox, a troubled teenager who vanishes outside his house the same night. Told from shifting perspectives, it asks how much anyone really knows about the people living closest to them.",
     cover: {
       src: "/images/catalog/9781982137342-700.webp",
       width: 700,
@@ -3789,7 +3880,8 @@ export const books: Book[] = [
     title: "It",
     author: "Stephen King",
     genres: ["Fiction"],
-    synopsis: "A horror novel by Stephen King.",
+    synopsis:
+      "A horror novel by Stephen King about seven childhood friends in Derry, Maine, who band together one summer to fight a shape-shifting evil that feeds on the town's children. Nearly three decades later, grown and scattered, they're drawn back to Derry to finish what they started — because the thing they fought never really left.",
     cover: {
       src: "/images/catalog/9781501142970-700.webp",
       width: 700,
@@ -3813,7 +3905,8 @@ export const books: Book[] = [
     title: "Kisses from Katie: A Story of Relentless Love and Redemption",
     author: "Katie J. Davis",
     genres: ["Nonfiction"],
-    synopsis: "A memoir by Katie Davis Majors about founding a children's home in Uganda.",
+    synopsis:
+      "A memoir by Katie Davis Majors about leaving a conventional path at eighteen to move to Uganda, where she ended up adopting thirteen daughters and founding a ministry that now runs schools, a medical clinic, and a children's home. It's an account of what she gave up, and what she found instead, by building a life entirely around other people's children.",
     cover: {
       src: "/images/catalog/9781451612097-700.webp",
       width: 700,
@@ -3837,7 +3930,8 @@ export const books: Book[] = [
     title: "Lagos Wife",
     author: "Vanessa Walters",
     genres: ["Fiction"],
-    synopsis: "A novel by Vanessa Walters.",
+    synopsis:
+      "A thriller by Vanessa Walters (published in the US as The Nigerwife) about Nicole, a British-Jamaican woman who disappears from her seemingly glamorous life in Lagos. When the investigation stalls, her estranged aunt Claudine travels to Nigeria to find her — and ends up uncovering both what really happened to Nicole and secrets from her own past.",
     cover: {
       src: "/images/catalog/9781668011096-700.webp",
       width: 700,
@@ -3861,7 +3955,8 @@ export const books: Book[] = [
     title: "Maybe in Another Life",
     author: "Taylor Jenkins Reid",
     genres: ["Fiction"],
-    synopsis: "A novel by Taylor Jenkins Reid.",
+    synopsis:
+      "A novel by Taylor Jenkins Reid that splits into two parallel storylines after one small choice: whether Hannah Martin leaves a bar with an old flame or lets her best friend drive her home instead. Both versions of her life unfold side by side, following how one decision ripples outward into two very different futures.",
     cover: {
       src: "/images/catalog/9781476776880-700.webp",
       width: 700,
@@ -3884,7 +3979,8 @@ export const books: Book[] = [
     title: "Murder in the Bayou",
     author: "Ethan Brown",
     genres: ["Nonfiction"],
-    synopsis: "A true-crime investigation into the unsolved murders of eight women in Jennings, Louisiana, by Ethan Brown.",
+    synopsis:
+      "A true-crime investigation by Ethan Brown into the unsolved murders of eight women, all of whom had engaged in sex work, found in and around Jennings, Louisiana between 2005 and 2009. What began as a hunt for a serial killer widens into an account of local police corruption, revealing why the case known as the 'Jeff Davis 8' was never properly solved.",
     cover: {
       src: "/images/catalog/9781476793269-700.webp",
       width: 700,
@@ -3908,7 +4004,8 @@ export const books: Book[] = [
     title: "None of This Is True",
     author: "Lisa Jewell",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Lisa Jewell.",
+    synopsis:
+      "A thriller by Lisa Jewell about podcaster Alix Summer, who meets a stranger named Josie sharing her exact birthday and agrees to make her the subject of a new show. As Alix gets pulled deeper into Josie's story, it becomes clear the woman has her own reasons for choosing Alix — and that the podcast isn't the one actually being recorded.",
     cover: {
       src: "/images/catalog/9781982179014-700.webp",
       width: 700,
@@ -3931,7 +4028,8 @@ export const books: Book[] = [
     title: "Nothing Like the Movies",
     author: "Lynn Painter",
     genres: ["Fiction", "Romance"],
-    synopsis: "A YA romance by Lynn Painter, a companion to Better Than the Movies.",
+    synopsis:
+      "A YA romance by Lynn Painter and companion to Better Than the Movies, picking up as Wes and Liz's relationship ends right before they're set to leave for college together — and then finds them unexpectedly reunited on the same campus. Wes knows he broke her heart once; this time, he's determined to earn it back for real.",
     cover: {
       src: "/images/catalog/9781665947138-700.webp",
       width: 700,
@@ -3955,7 +4053,8 @@ export const books: Book[] = [
     title: "On Grief and Grieving",
     author: "Elisabeth Kübler-Ross",
     genres: ["Nonfiction"],
-    synopsis: "Elisabeth Kübler-Ross's final book, completed with David Kessler, on the stages of grief.",
+    synopsis:
+      "Elisabeth Kübler-Ross's final book, completed with David Kessler after her death, extending the five stages of grief she first described in On Death and Dying to the experience of losing someone you love. It offers both a framework for understanding grief's shape and permission for how messy and nonlinear that process actually is.",
     cover: {
       src: "/images/catalog/9781476775555-700.webp",
       width: 700,
@@ -3978,7 +4077,8 @@ export const books: Book[] = [
     title: "Once and Again",
     author: "Rebecca Serle",
     genres: ["Fiction"],
-    synopsis: "A novel by Rebecca Serle.",
+    synopsis:
+      "A novel by Rebecca Serle about a family of women who each inherit one chance, once in their lives, to reverse a single past choice. When her husband's new job and her own fertility struggles send accountant Lauren Novak back to her parents' Malibu beach house for the summer, old choices — her mother's, and her own — resurface, and Lauren has to decide whether undoing the past is really the same as fixing it.",
     cover: {
       src: "/images/catalog/9781668025918-700.webp",
       width: 700,
@@ -3999,7 +4099,8 @@ export const books: Book[] = [
     title: "Plátanos Are Love",
     author: "Alyssa Reynoso-Morris, Mariyah Rahman",
     genres: ["Children's"],
-    synopsis: "A picture book by Alyssa Reynoso-Morris.",
+    synopsis:
+      "A picture book by Alyssa Reynoso-Morris, illustrated by Mariyah Rahman, following a Dominican family across generations through the many ways they cook and share plantains. Each dish becomes a way of passing down memory, culture, and love from grandparent to grandchild.",
     cover: {
       src: "/images/catalog/9781665902731-700.webp",
       width: 700,
@@ -4023,7 +4124,8 @@ export const books: Book[] = [
     title: "Poetry Is Not a Luxury: Poems for All Seasons",
     author: "Anonymous",
     genres: ["Nonfiction"],
-    synopsis: "A poetry anthology.",
+    synopsis:
+      "A poetry anthology curated anonymously by the creator of the viral Instagram account @PoetryIsNotALuxury, gathering poems old and new into four sections that move through summer, fall, winter, and spring. Its title borrows from Audre Lorde's essay of the same name, arguing that poetry is a necessity for getting through ordinary life, not a decoration on top of it.",
     cover: {
       src: "/images/catalog/9781668062555-700.webp",
       width: 700,
@@ -4047,7 +4149,8 @@ export const books: Book[] = [
     title: "Romance Revival",
     author: "Christina Lauren",
     genres: ["Fiction", "Romance"],
-    synopsis: "A novel by Christina Lauren.",
+    synopsis:
+      "A second-chance romance by the writing duo Christina Lauren about Emery Finch, a workaholic scientist whose husband Luca dies in a sudden accident — until she uses the classified research from her own lab to bring him back. He has no memory of their marriage, leaving Emery to win him over a second time while hiding how, exactly, he came back to her.",
     cover: {
       src: "/images/catalog/9781668017753-700.webp",
       width: 700,
@@ -4069,7 +4172,8 @@ export const books: Book[] = [
     title: "Second Chance Summer",
     author: "Morgan Matson",
     genres: ["Fiction"],
-    synopsis: "A YA novel by Morgan Matson.",
+    synopsis:
+      "A YA novel by Morgan Matson about Taylor Edwards, whose family returns to their old lake house for one more summer after her father is diagnosed with terminal cancer. Forced back into old friendships and an old romance she ran from years earlier, Taylor has to stop avoiding the people — and the goodbyes — she's spent her whole life dodging.",
     cover: {
       src: "/images/catalog/9798347108602-700.webp",
       width: 700,
@@ -4091,7 +4195,8 @@ export const books: Book[] = [
     title: "The Seven Husbands of Evelyn Hugo",
     author: "Taylor Jenkins Reid",
     genres: ["Fiction"],
-    synopsis: "A novel by Taylor Jenkins Reid following a reclusive Hollywood icon finally telling her life story.",
+    synopsis:
+      "A novel by Taylor Jenkins Reid in which aging Hollywood icon Evelyn Hugo finally agrees to tell the true story of her life and seven marriages — but only to Monique Grant, an unknown magazine writer with no idea why she was chosen. As Evelyn's real history unspools, Monique realizes her own life is far more tangled up in it than she ever could have guessed.",
     cover: {
       src: "/images/catalog/9781501161933-700.webp",
       width: 700,
@@ -4115,7 +4220,8 @@ export const books: Book[] = [
     title: "Skylark",
     author: "Paula McLain",
     genres: ["Fiction"],
-    synopsis: "A novel by Paula McLain, a GMA Book Club pick.",
+    synopsis:
+      "A dual-timeline historical novel by Paula McLain and a Good Morning America Book Club pick, moving between Alouette, a dyer's daughter imprisoned in 1664 Paris after trying to free her jailed father, and Kristof, a medical student in 1939 Paris racing to protect his Jewish neighbors as the Nazis occupy the city. Centuries apart, both find their way into the tunnels beneath Paris — spaces of refuge and resistance that connect their stories underground.",
     cover: {
       src: "/images/catalog/9781668028155-700.webp",
       width: 700,
@@ -4138,7 +4244,8 @@ export const books: Book[] = [
     title: "The Soul of an Octopus: A Surprising Exploration into the Wonder of Consciousness",
     author: "Sy Montgomery",
     genres: ["Nonfiction"],
-    synopsis: "A nonfiction exploration of octopus consciousness, by Sy Montgomery.",
+    synopsis:
+      "A nonfiction account by Sy Montgomery of the months she spent getting to know individual octopuses at the New England Aquarium and in the wild. Through hands-on encounters with animals that taste with their skin and problem-solve with nine separate brains, she makes the case that octopus consciousness is stranger, and more real, than most people assume.",
     cover: {
       src: "/images/catalog/9781451697728-700.webp",
       width: 700,
@@ -4162,7 +4269,8 @@ export const books: Book[] = [
     title: "The Storm We Made",
     author: "Vanessa Chan",
     genres: ["Fiction", "Historical Fiction"],
-    synopsis: "A novel by Vanessa Chan, a Good Morning America Book Club pick.",
+    synopsis:
+      "A novel by Vanessa Chan and a Good Morning America Book Club pick, following Cecily, a woman in 1930s British Malaya who is recruited to spy for Japan, believing she's helping liberate her country from colonial rule. Years later, living under the brutal Japanese occupation she helped bring about, Cecily watches the consequences of that choice close in on her own children.",
     cover: {
       src: "/images/catalog/9781668015155-700.webp",
       width: 700,
@@ -4186,7 +4294,8 @@ export const books: Book[] = [
     title: "The Storybook Prince",
     author: "Doug Keith",
     genres: ["Children's"],
-    synopsis: "A picture book by Doug Keith.",
+    synopsis:
+      "A picture book written and illustrated by Doug Keith, following a young prince who reads storybooks aloud to the dragons, fairies, and trolls who visit his castle. Die-cut pages let readers peek into each guest's favorite tale, building toward the question of which story is secretly the prince's own.",
     cover: {
       src: "/images/catalog/9781927018750-700.webp",
       width: 700,
@@ -4210,7 +4319,8 @@ export const books: Book[] = [
     title: "Theo of Golden: A Novel",
     author: "Allen Levi",
     genres: ["Fiction"],
-    synopsis: "A novel by Allen Levi about a mysterious stranger who arrives in a small Southern town.",
+    synopsis:
+      "A novel by Allen Levi about a mysterious stranger named Theo who arrives one spring morning in the small Southern town of Golden. At the local coffeehouse, he begins buying the pencil portraits of townspeople hanging on the walls and returning each one to its subject — asking only, in exchange, to hear their story.",
     cover: {
       src: "/images/catalog/9781668236512-700.webp",
       width: 700,
@@ -4234,7 +4344,8 @@ export const books: Book[] = [
     title: "This Is How You Lose the Time War",
     author: "Amal El-Mohtar, Max Gladstone",
     genres: ["Fiction"],
-    synopsis: "A time-travel epistolary novel co-written by Amal El-Mohtar and Max Gladstone.",
+    synopsis:
+      "A time-travel epistolary novel by Amal El-Mohtar and Max Gladstone about two rival agents, Red and Blue, who serve opposing factions waging war across the timeline. What starts as taunting letters left in the wreckage of altered histories slowly turns into a correspondence neither of them can stop — one that threatens to undo the futures they've both been fighting for.",
     cover: {
       src: "/images/catalog/9781534430990-700.webp",
       width: 700,
@@ -4258,7 +4369,8 @@ export const books: Book[] = [
     title: "We Used to Live Here",
     author: "Marcus Kliewer",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A horror novel by Marcus Kliewer.",
+    synopsis:
+      "A horror novel by Marcus Kliewer about Charlie and Eve, a young couple who just closed on a suspiciously good deal on an old house — until a man shows up claiming he used to live there and asks to show his family around. The longer Eve, a people-pleaser who can't bring herself to say no, lets the visit go on, the more the house itself seems to be the one in control.",
     cover: {
       src: "/images/catalog/9781982198794-700.webp",
       width: 700,
@@ -4282,7 +4394,8 @@ export const books: Book[] = [
     title: "When You Were Mine",
     author: "Rebecca Serle",
     genres: ["Fiction", "Romance"],
-    synopsis: "A YA novel by Rebecca Serle, a retelling of Romeo and Juliet from the perspective of Rosaline.",
+    synopsis:
+      "A YA retelling of Romeo and Juliet by Rebecca Serle, narrated by Rosaline — the girl Romeo loved before Juliet ever showed up. When her cousin Juliet moves to town and pursues Rosaline's now-boyfriend Rob with alarming intensity, Rosaline has to decide how far she'll go to save him from a love story that isn't supposed to end well for anyone.",
     cover: {
       src: "/images/catalog/9781534486089-700.webp",
       width: 700,
@@ -4306,7 +4419,8 @@ export const books: Book[] = [
     title: "Wild Inside: A Novel of Suspense",
     author: "Christine Carbo",
     genres: ["Fiction", "Mystery & Thriller"],
-    synopsis: "A thriller by Christine Carbo set in Glacier National Park.",
+    synopsis:
+      "A thriller by Christine Carbo about Ted Systead, a federal investigator sent to Glacier National Park to look into a murder staged to look like a grizzly bear attack. The case forces Ted back to the same park where, twenty years earlier, his own father was killed by a bear — and back into questions about that death he never let himself ask.",
     cover: {
       src: "/images/catalog/9781476775456-700.webp",
       width: 700,
@@ -4329,7 +4443,8 @@ export const books: Book[] = [
     title: "The River Is Waiting",
     author: "Wally Lamb",
     genres: ["Fiction"],
-    synopsis: "A novel by Wally Lamb, an Oprah's Book Club pick, following a father whose addiction tears his family apart. This is the paperback edition — see also the hardcover listing.",
+    synopsis:
+      "A novel by Wally Lamb and an Oprah's Book Club pick, about Corby Ledbetter, a new father whose growing addiction and sudden job loss send his marriage into crisis right before he causes a tragedy that destroys his family outright. Sentenced to prison, Corby witnesses real brutality but also unexpected kindness, and slowly starts to rebuild a sense of who he could still become. This is the paperback edition — see also the hardcover listing.",
     cover: {
       src: "/images/catalog/9781668006405-700.webp",
       width: 700,
@@ -4350,7 +4465,8 @@ export const books: Book[] = [
     title: "The River Is Waiting",
     author: "Wally Lamb",
     genres: ["Fiction"],
-    synopsis: "A novel by Wally Lamb, an Oprah's Book Club pick, following a father whose addiction tears his family apart. This is the hardcover edition — see also the paperback listing.",
+    synopsis:
+      "A novel by Wally Lamb and an Oprah's Book Club pick, about Corby Ledbetter, a new father whose growing addiction and sudden job loss send his marriage into crisis right before he causes a tragedy that destroys his family outright. Sentenced to prison, Corby witnesses real brutality but also unexpected kindness, and slowly starts to rebuild a sense of who he could still become. This is the hardcover edition — see also the paperback listing.",
     cover: {
       src: "/images/catalog/9781668006399-700.webp",
       width: 700,
@@ -4374,7 +4490,8 @@ export const books: Book[] = [
     title: "Reading Journal: Lit Fic Queen",
     author: "Sweet Hearts Press",
     genres: ["Stationery"],
-    synopsis: "A guided reading journal for tracking books read, from Sweet Hearts Press.",
+    synopsis:
+      "A guided reading journal from Sweet Hearts Press for tracking what you've read, with prompts for rating, reflecting on, and remembering each book. Designed especially for readers who love literary fiction.",
     cover: {
       src: "/images/catalog/9781923208506-700.webp",
       width: 700,
