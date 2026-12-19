@@ -24,5 +24,8 @@
     "tailwindcss": "^4",
     "to-ico": "^1.1.5",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "unrs-resolver@1.12.2": true
   }
 }
