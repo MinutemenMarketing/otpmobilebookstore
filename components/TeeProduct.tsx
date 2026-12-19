@@ -44,7 +44,10 @@ export function TeeProduct({ tee }: { tee: ApparelProduct }) {
   return (
     <div className="grid min-w-0 gap-10 md:grid-cols-12 md:gap-14">
       <div className="flex min-w-0 flex-col gap-3 md:col-span-6">
-        <div className="relative flex min-w-0 aspect-square items-center justify-center border border-line bg-cream-high p-5 sm:aspect-[4/5] sm:p-8">
+        <div
+          className="relative flex min-w-0 aspect-square items-center justify-center border border-line bg-cream-high p-5 sm:aspect-[4/5] sm:p-8"
+          data-reveal
+        >
           <Image
             key={view}
             src={image.src}
@@ -54,7 +57,6 @@ export function TeeProduct({ tee }: { tee: ApparelProduct }) {
             sizes="(min-width: 768px) 440px, 90vw"
             priority
             className="h-auto w-full min-w-0 max-w-[340px] object-contain"
-            data-reveal
           />
         </div>
         <div className="flex min-w-0 gap-2" role="tablist" aria-label="Tee view">

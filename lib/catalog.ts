@@ -4612,13 +4612,13 @@ export const apparel: ApparelProduct[] = [
       front: {
         src: "/images/tee-front-1408.webp",
         width: 704,
-        height: 982,
+        height: 933,
         alt: "Off the Page tee, front — small road-and-pages logo on the left chest of a black tee",
       },
       back: {
         src: "/images/tee-back-1408.webp",
         width: 708,
-        height: 982,
+        height: 933,
         alt: "Off the Page tee, back — full trailer illustration with checkerboard details across a black tee",
       },
     },
