@@ -4,7 +4,7 @@ import { CheckIcon } from "@/components/icons";
 import { ClearCart } from "@/components/Checkout/ClearCart";
 import { RouteLine } from "@/components/RouteLine";
 import { getCheckoutConfig } from "@/lib/checkout/config";
-import { getOrder, type Order } from "@/lib/checkout/orders";
+import { getOrder, getOrderItems, type Order } from "@/lib/checkout/orders";
 import { settleSession, stripeClient } from "@/lib/checkout/stripe";
 import { formatCents } from "@/lib/money";
 
@@ -35,6 +35,7 @@ export default async function SuccessPage({
   const { session_id } = await searchParams;
   const order = typeof session_id === "string" ? await loadOrder(session_id) : null;
   const received = order?.status === "paid" || order?.status === "needs_review";
+  const items = order && received ? await getOrderItems(order.id) : [];
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col items-center gap-6 px-4 py-16 text-center">
@@ -55,6 +56,19 @@ export default async function SuccessPage({
             </p>
           </div>
           <RouteLine width={48} />
+          <ul className="w-full max-w-[320px] border-b border-line pb-3 text-left font-body text-sm text-ink">
+            {items.map((item) => (
+              <li key={`${item.title}-${item.variant}`} className="flex justify-between gap-4 py-1.5">
+                <span>
+                  {item.title}
+                  <span className="block text-xs text-ink-soft">
+                    {item.variant ? `${item.variant}, ` : ""}qty {item.quantity}
+                  </span>
+                </span>
+                <span className="tabular">{formatCents(item.unit_price_cents * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
           <dl className="grid w-full max-w-[320px] grid-cols-2 gap-y-1.5 text-left font-body text-sm text-ink-soft">
             <dt>Order</dt>
             <dd className="tabular text-right font-semibold text-ink">{order.reference}</dd>

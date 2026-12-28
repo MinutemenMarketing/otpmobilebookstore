@@ -22,6 +22,9 @@ type FakeSession = Record<string, unknown> & { id: string; status: string; clien
 const sessions = new Map<string, FakeSession>();
 let requests: Array<{ path: string; body: URLSearchParams }> = [];
 let failCreate = false;
+let taxStatus = "active";
+let webhooksCreated = 0;
+const AUTO_SECRET = "whsec_auto_test_only";
 
 const stripeServer = createServer((req, res) => {
   let raw = "";
@@ -34,6 +37,11 @@ const stripeServer = createServer((req, res) => {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(data));
     };
+    if (path === "/v1/tax/settings") return send(200, { object: "tax.settings", status: taxStatus });
+    if (path === "/v1/webhook_endpoints") {
+      webhooksCreated++;
+      return send(200, { id: "we_1", object: "webhook_endpoint", secret: AUTO_SECRET, url: body.get("url") });
+    }
     const [, id, action] = path.match(/^\/v1\/checkout\/sessions(?:\/([^/?]+))?(?:\/(expire))?/) ?? [];
     if (!id) {
       if (failCreate) return send(400, { error: { type: "invalid_request_error", message: "nope" } });
@@ -70,10 +78,10 @@ function pay(sessionId: string, overrides: Record<string, unknown> = {}) {
   });
 }
 
-function sendWebhook(type: string, sessionId: string, secret = WEBHOOK_SECRET) {
+function sendWebhook(type: string, sessionId: string, secret = WEBHOOK_SECRET, using = config) {
   const payload = JSON.stringify({ id: `evt_${type}`, object: "event", type, data: { object: sessions.get(sessionId) } });
   const signature = new Stripe("sk_test_local").webhooks.generateTestHeaderString({ payload, secret });
-  return handleWebhook(config, payload, signature);
+  return handleWebhook(using, payload, signature);
 }
 
 const books = getAllBooks();
@@ -97,16 +105,18 @@ before(async () => {
   await new Promise<void>((done) => stripeServer.listen(0, "127.0.0.1", done));
   Object.assign(env, {
     NODE_ENV: "test", DATABASE_URL: env.TEST_DATABASE_URL, STRIPE_SECRET_KEY: "sk_test_local",
-    STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, STRIPE_SHIPPING_RATE_IDS: "shr_test_1",
+    STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     STRIPE_API_BASE: `http://127.0.0.1:${(stripeServer.address() as AddressInfo).port}`,
   });
   config = getCheckoutConfig()!;
   assert.ok(config);
 });
 beforeEach(async () => {
-  await query("TRUNCATE orders, order_items, inventory");
+  await query("TRUNCATE orders, order_items, inventory, stripe_webhooks");
   requests = [];
   failCreate = false;
+  taxStatus = "active";
+  webhooksCreated = 0;
 });
 after(async () => {
   await closeDatabase();
@@ -137,9 +147,41 @@ test("Stripe is asked for our price, tax, shipping and the right order", async (
   assert.equal(body.get("line_items[0][price_data][unit_amount]"), String(several.formats[0].priceCents));
   assert.equal(body.get("line_items[0][price_data][product_data][tax_code]"), "txcd_35010000");
   assert.equal(body.get("automatic_tax[enabled]"), "true");
-  assert.equal(body.get("shipping_options[0][shipping_rate]"), "shr_test_1");
+  assert.equal(body.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]"), "500");
+  assert.equal(body.get("shipping_options[0][shipping_rate_data][tax_code]"), "txcd_92010001");
   assert.equal(body.get("shipping_address_collection[allowed_countries][0]"), "US");
   assert.equal(body.get("success_url"), "https://shop.test/checkout/success?session_id={CHECKOUT_SESSION_ID}");
+});
+
+test("a test order skips tax until Stripe Tax is set up; a live order never does", async () => {
+  taxStatus = "pending";
+  const taxSent = () => requests.findLast((r) => r.path === "/v1/checkout/sessions")!.body.get("automatic_tax[enabled]");
+  await startCheckout(config, priced(request(several)), "https://shop.test");
+  assert.equal(taxSent(), "false");
+  await startCheckout({ ...config, mode: "live" }, priced(request(several)), "https://shop.test");
+  assert.equal(taxSent(), "true");
+});
+
+test("the site registers one webhook for itself and trusts only its signature", async () => {
+  const auto = { ...config, webhookSecret: null };
+  env.VERCEL_BRANCH_URL = "preview.shop.test";
+  try {
+    const orders = await Promise.all(
+      Array.from({ length: 4 }, () => startCheckout(auto, priced(request(several)), "https://shop.test")),
+    );
+    assert.equal(webhooksCreated, 1);
+    assert.equal(requests.find((r) => r.path === "/v1/webhook_endpoints")!.body.get("url"), "https://preview.shop.test/api/stripe/webhook");
+
+    const { orderId } = orders[0];
+    const sessionId = await sessionOf(orderId);
+    pay(sessionId);
+    await assert.rejects(sendWebhook("checkout.session.completed", sessionId, "whsec_wrong", auto), Stripe.errors.StripeSignatureVerificationError);
+    assert.equal((await getOrder(orderId))!.status, "pending");
+    await sendWebhook("checkout.session.completed", sessionId, AUTO_SECRET, auto);
+    assert.equal((await getOrder(orderId))!.status, "paid");
+  } finally {
+    delete env.VERCEL_BRANCH_URL;
+  }
 });
 
 test("canceling puts the book back and leaves the order unpaid", async () => {
@@ -272,10 +314,16 @@ test("checkout stays closed with missing or wrong-environment keys", () => {
     env.VERCEL_ENV = "preview";
     assert.equal(getCheckoutConfig(), null, "live key on a preview");
     env.STRIPE_SECRET_KEY = "sk_test_x";
-    env.STRIPE_SHIPPING_RATE_IDS = "";
-    assert.deepEqual(missingCheckoutSettings(), ["STRIPE_SHIPPING_RATE_IDS"]);
+    assert.equal(getCheckoutConfig()?.mode, "test");
+    env.STRIPE_WEBHOOK_SECRET = "";
+    assert.deepEqual(missingCheckoutSettings(), [], "the webhook registers itself");
+    env.DATABASE_URL = "";
+    env.POSTGRES_URL = "";
+    env.STRIPE_SECRET_KEY = "";
+    assert.deepEqual(missingCheckoutSettings(), ["STRIPE_SECRET_KEY", "DATABASE_URL"]);
   } finally {
     delete env.VERCEL_ENV;
+    delete env.POSTGRES_URL;
     Object.assign(env, saved);
   }
 });

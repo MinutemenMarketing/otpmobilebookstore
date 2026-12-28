@@ -163,6 +163,17 @@ export async function getOrder(orderId: string): Promise<Order | null> {
   return (await query<Order>("SELECT * FROM orders WHERE id = $1", [orderId]))[0] ?? null;
 }
 
+export interface OrderItem {
+  title: string;
+  variant: string | null;
+  unit_price_cents: number;
+  quantity: number;
+}
+
+export async function getOrderItems(orderId: string): Promise<OrderItem[]> {
+  return query<OrderItem>("SELECT title, variant, unit_price_cents, quantity FROM order_items WHERE order_id = $1 ORDER BY title", [orderId]);
+}
+
 export async function listOverdueOrders(mode: PaymentMode): Promise<Order[]> {
   return query<Order>(
     `SELECT * FROM orders WHERE mode = $1 AND status = 'pending' AND expires_at < now() - interval '1 minute'

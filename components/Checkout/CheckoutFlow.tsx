@@ -13,7 +13,15 @@ function describeIssue(issue: LineIssue): string {
   return issue.available ? `has only ${issue.available} left.` : "just sold out.";
 }
 
-export function CheckoutFlow({ open, canceled }: { open: boolean; canceled: boolean }) {
+export function CheckoutFlow({
+  open,
+  canceled,
+  setupNeeded,
+}: {
+  open: boolean;
+  canceled: boolean;
+  setupNeeded: string[];
+}) {
   const { lines, subtotalCents, hydrated, applyIssues } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -122,6 +130,9 @@ export function CheckoutFlow({ open, canceled }: { open: boolean; canceled: bool
       ) : (
         <p role="status" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">
           Online checkout isn&apos;t open yet. Your cart will stay saved on this device.
+          {setupNeeded.length > 0 && (
+            <span className="mt-1 block text-ink-soft">Preview only. Still missing: {setupNeeded.join(", ")}.</span>
+          )}
         </p>
       )}
     </div>

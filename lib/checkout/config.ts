@@ -2,19 +2,20 @@
  * Server-only checkout settings. Every value comes from environment variables set in Vercel;
  * none of them may ever be given a NEXT_PUBLIC_ prefix.
  *
- *   STRIPE_SECRET_KEY         sk_test_… on Preview, sk_live_… on Production
- *   STRIPE_WEBHOOK_SECRET     whsec_… for the /api/stripe/webhook endpoint
- *   STRIPE_SHIPPING_RATE_IDS  shr_… ids from the Stripe dashboard, comma separated (max 5)
- *   DATABASE_URL              Postgres connection string (POSTGRES_URL also works)
- *   SHIPPING_COUNTRIES        optional, two-letter codes, defaults to US
+ *   STRIPE_SECRET_KEY      sk_test_… on Preview, sk_live_… on Production
+ *   DATABASE_URL           Postgres connection string (POSTGRES_URL also works)
+ *   STRIPE_WEBHOOK_SECRET  optional, the site registers its own webhook when this is empty
+ *   SHIPPING_COUNTRIES     optional, two-letter codes, defaults to US
  */
+import { SHIPPING_RATES, TEST_SHIPPING_RATE, type ShippingRate } from "./shipping";
+
 export type PaymentMode = "test" | "live";
 
 export interface CheckoutConfig {
   mode: PaymentMode;
   secretKey: string;
-  webhookSecret: string;
-  shippingRateIds: string[];
+  webhookSecret: string | null;
+  shippingRates: ShippingRate[];
   shippingCountries: string[];
 }
 
@@ -42,9 +43,8 @@ export function missingCheckoutSettings(): string[] {
   // would charge real cards while testing. Refuse both.
   else if (isProduction && mode === "test") missing.push("STRIPE_SECRET_KEY (live key needed)");
   else if (!isProduction && mode === "live") missing.push("STRIPE_SECRET_KEY (test key needed)");
-  if (!process.env.STRIPE_WEBHOOK_SECRET) missing.push("STRIPE_WEBHOOK_SECRET");
   if (!databaseUrl()) missing.push("DATABASE_URL");
-  if (list(process.env.STRIPE_SHIPPING_RATE_IDS).length === 0) missing.push("STRIPE_SHIPPING_RATE_IDS");
+  if (mode === "live" && SHIPPING_RATES.length === 0) missing.push("shipping price (lib/checkout/shipping.ts)");
   return missing;
 }
 
@@ -56,8 +56,8 @@ export function getCheckoutConfig(): CheckoutConfig | null {
   return {
     mode,
     secretKey: process.env.STRIPE_SECRET_KEY!,
-    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
-    shippingRateIds: list(process.env.STRIPE_SHIPPING_RATE_IDS).slice(0, 5),
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || null,
+    shippingRates: SHIPPING_RATES.length > 0 ? SHIPPING_RATES : [TEST_SHIPPING_RATE],
     shippingCountries: countries.length > 0 ? countries : ["US"],
   };
 }

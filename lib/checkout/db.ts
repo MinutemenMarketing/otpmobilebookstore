@@ -47,6 +47,13 @@ const SCHEMA = `
     quantity integer NOT NULL CHECK (quantity > 0),
     PRIMARY KEY (order_id, sku)
   );
+  CREATE TABLE IF NOT EXISTS stripe_webhooks (
+    key_id text NOT NULL,
+    url text NOT NULL,
+    secret text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (key_id, url)
+  );
 `;
 
 const store = globalThis as typeof globalThis & { __otpPool?: Pool; __otpSchema?: Promise<void> };

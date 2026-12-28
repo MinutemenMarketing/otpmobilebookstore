@@ -5,13 +5,16 @@ import {
   type OrderStatus,
 } from "./orders";
 import type { PricedLine } from "./pricing";
+import { ensureWebhook, verifyEvent } from "./webhook";
+
+const TAX_SHIPPING = "txcd_92010001";
 
 /** Stripe's shortest allowed session is 30 minutes; the extra minute covers clock drift. */
 const HOLD_MINUTES = 31;
 
 export function stripeClient(config: Pick<CheckoutConfig, "secretKey">): Stripe {
-  // STRIPE_API_BASE is only for automated tests, which run against a local stand-in for Stripe.
-  const base = process.env.NODE_ENV === "test" && process.env.STRIPE_API_BASE ? new URL(process.env.STRIPE_API_BASE) : null;
+  // STRIPE_API_BASE points local tests at a stand-in for Stripe. It is ignored on Vercel.
+  const base = !process.env.VERCEL && process.env.STRIPE_API_BASE ? new URL(process.env.STRIPE_API_BASE) : null;
   return new Stripe(config.secretKey, {
     maxNetworkRetries: 2,
     timeout: 15_000,
@@ -19,10 +22,32 @@ export function stripeClient(config: Pick<CheckoutConfig, "secretKey">): Stripe 
   });
 }
 
+/**
+ * Live orders always calculate tax, and Stripe refuses the session if Stripe Tax isn't set up. A test
+ * account usually has no business address yet, so test orders go through without tax until it does.
+ */
+async function canCalculateTax(stripe: Stripe, config: CheckoutConfig): Promise<boolean> {
+  if (config.mode === "live") return true;
+  try {
+    if ((await stripe.tax.settings.retrieve()).status === "active") return true;
+  } catch (err) {
+    console.warn("[checkout] could not read Stripe Tax settings", err);
+  }
+  console.warn("[checkout] test order without tax: add the business address in Stripe Tax settings");
+  return false;
+}
+
 /** Holds the stock, then opens a Stripe-hosted payment page for exactly that order. */
 export async function startCheckout(config: CheckoutConfig, lines: PricedLine[], origin: string) {
   const stripe = stripeClient(config);
-  await settleOverdueOrders(config).catch((err) => console.error("[checkout] overdue order check failed", err));
+  const [taxEnabled] = await Promise.all([
+    canCalculateTax(stripe, config),
+    ensureWebhook(stripe, config).catch((err) => {
+      if (config.mode === "live") throw err;
+      console.error("[checkout] could not register the Stripe webhook", err);
+    }),
+    settleOverdueOrders(config).catch((err) => console.error("[checkout] overdue order check failed", err)),
+  ]);
 
   const expiresAt = new Date(Date.now() + HOLD_MINUTES * 60_000);
   const order = await reserveOrder(config.mode, lines, expiresAt);
@@ -52,12 +77,20 @@ export async function startCheckout(config: CheckoutConfig, lines: PricedLine[],
           },
         },
       })),
-      automatic_tax: { enabled: true },
+      automatic_tax: { enabled: taxEnabled },
       shipping_address_collection: {
         allowed_countries:
           config.shippingCountries as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[],
       },
-      shipping_options: config.shippingRateIds.map((id) => ({ shipping_rate: id })),
+      shipping_options: config.shippingRates.map((rate) => ({
+        shipping_rate_data: {
+          type: "fixed_amount" as const,
+          display_name: rate.label,
+          fixed_amount: { amount: rate.amountCents, currency: "usd" },
+          tax_behavior: "exclusive" as const,
+          tax_code: TAX_SHIPPING,
+        },
+      })),
       expires_at: Math.floor(expiresAt.getTime() / 1000),
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/api/checkout/cancel?order=${order.id}`,
@@ -132,7 +165,7 @@ export async function settleOverdueOrders(config: CheckoutConfig): Promise<void>
 }
 
 export async function handleWebhook(config: CheckoutConfig, body: string, signature: string): Promise<string> {
-  const event = await stripeClient(config).webhooks.constructEventAsync(body, signature, config.webhookSecret);
+  const event = await verifyEvent(stripeClient(config), config, body, signature);
   switch (event.type) {
     case "checkout.session.completed":
     case "checkout.session.expired":

@@ -71,25 +71,34 @@ it displayed. The server looks up the real price, and tells the shopper if one c
    direct check when the success page loads. A paid amount that doesn't match the order is marked
    `needs_review`.
 
-Checkout shows "isn't open yet" until all four required settings exist:
+Checkout says it "isn't open yet" until the required settings exist. Previews also name what's missing.
 
-| Variable | Value |
-|---|---|
-| `STRIPE_SECRET_KEY` | Test key (`sk_test_`) on Preview, live key on Production. The wrong kind is refused. |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_`) of the webhook below |
-| `STRIPE_SHIPPING_RATE_IDS` | One to five `shr_` ids from Stripe, separated by commas |
-| `DATABASE_URL` | Postgres connection string (`POSTGRES_URL` also works) |
-| `SHIPPING_COUNTRIES` | Optional. Two-letter codes, default `US` |
+| Variable | Needed | Value |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | Yes | Test key on Preview, live key on Production. The wrong kind is refused. |
+| `DATABASE_URL` | Yes | Postgres connection string (`POSTGRES_URL` also works) |
+| `STRIPE_WEBHOOK_SECRET` | No | Only if you make the webhook yourself (see below) |
+| `SHIPPING_COUNTRIES` | No | Two-letter codes, default `US` |
 
-In Stripe:
+**Preview.** In the Vercel Marketplace, install [Stripe](https://vercel.com/marketplace/stripe) as a new
+sandbox and [Neon](https://vercel.com/marketplace/neon) on its free plan, and connect both to this
+project. They add the two required settings. Redeploy, then test. Until Stripe Tax and
+`SHIPPING_RATES` are set, test orders use a sample shipping price and no tax.
 
-- Webhook endpoint `https://<site>/api/stripe/webhook` with the events `checkout.session.completed`
-  and `checkout.session.expired`.
-- Shipping rates (Product catalog → Shipping rates).
-- Stripe Tax: the business address and a registration for each state where tax is collected. Stripe
-  charges no tax in a state without a registration.
+**Production** also needs:
 
-Use a separate database for Preview and Production. Tables are created on first use.
+- The store's own live Stripe account, imported through the same Stripe integration.
+- Approved prices in `SHIPPING_RATES` (`lib/checkout/shipping.ts`).
+- Stripe Tax: the business address and a registration for each state where tax is collected. Without the
+  address, live checkout fails. Stripe charges no tax in a state without a registration.
+- Stripe → Settings → Customer emails → **Successful payments**, so buyers get an emailed receipt.
+  Stripe doesn't email receipts for test payments.
+
+The site registers its own Stripe webhook on the first order and keeps the signing secret in the
+database. To manage it by hand, point a webhook at `https://<site>/api/stripe/webhook` with
+`checkout.session.completed` and `checkout.session.expired`, and set `STRIPE_WEBHOOK_SECRET`.
+
+Test and live stock are counted separately, even in one database.
 
 ### Correcting stock
 
@@ -111,7 +120,7 @@ connected preview with Stripe's test card `4242 4242 4242 4242`.
 
 ## Before launch
 
-1. Connect Stripe and the databases (above), with live values on Production.
+1. Finish the Production list under "Checkout".
 2. Confirm on-hand stock. Published counts are the quantities delivered, so copies already sold in person
    still need subtracting.
 3. Settle the open questions in `CATALOG_REVIEW.md`.
@@ -121,5 +130,5 @@ connected preview with Stripe's test card `4242 4242 4242 4242`.
 ## Limits
 
 - No admin page. Orders and customer details are in Stripe and the `orders` table.
-- No order emails from this site. Turn on receipts in Stripe (Settings → Customer emails).
+- No order emails from this site. Stripe sends the receipt.
 - Refunds are made in Stripe and don't put the book back in stock.
