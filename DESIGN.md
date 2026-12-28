@@ -3,7 +3,7 @@
 Legal/working name: Off the Page Mobile Bookstore · Instagram/TikTok handle: `offthepagebook_club`
 Intended future domain: `otpmobilebookstore.com` (not yet confirmed connected)
 Sector: mobile independent bookstore (trailer-based) · Direction: vintage road-trip Americana, commercially sharp
-Conversion goals: browse catalog → add to cart → demo checkout (live payments pending POS selection)
+Conversion goals: browse catalog → add to cart → checkout on Stripe's hosted page
 
 ## Anti-default stance
 The generic AI look this brief could collapse into is: flat cream page + bold Playfair-style serif
@@ -73,8 +73,6 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
 - **Filters/sort:** flat select + pill-less toggle chips, ink border, active = ink fill.
 - **Forms:** visible labels above inputs, 48px inputs, 1.5px border, teal focus ring, inline error
   text under the field tied by `aria-describedby`.
-- **Demo badge:** small cream-on-ink pill reading "Demo pricing" / "Demo checkout" — one per context,
-  not repeated in every card.
 
 ## Motion
 - `--ease: cubic-bezier(.22,.61,.36,1)`, `--dur-fast: 150ms`, `--dur: 250ms`.
@@ -85,25 +83,20 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
 - `prefers-reduced-motion`: all reveals resolve to final state instantly; road-line never animates.
 
 ## Commerce architecture decision
-No POS/payment provider is selected yet. The app is built against a provider-agnostic
-`CommerceProvider` interface (`lib/commerce/types.ts`) covering catalog read, cart/checkout-session
-creation, and order confirmation. Today it is implemented by `lib/commerce/demo-provider.ts`, which
-reads the structured local catalog (`lib/catalog.ts`) and simulates a checkout session with no network
-calls and no payment collection. **Recommendation for the live build:** Shopify (Storefront API for
-catalog/cart + Shopify-hosted Checkout, or Shopify POS Go for in-person trailer sales) — it is the
-most common fit for a small retail business that needs synced online/in-person inventory across books
-(ISBN-based) and apparel (size variants), with no PCI burden on this codebase. Square is the practical
-alternative if the client already runs Square elsewhere. Either swaps in behind the same interface
-without touching any page component.
+Online orders use Stripe's hosted checkout with stock and orders in Postgres. The catalog stays in
+`lib/catalog.ts`, and pages read it through the `CommerceProvider` interface (`lib/commerce/types.ts`).
+Card details never reach this codebase. In-person trailer sales aren't connected, so those need a
+manual stock correction. Setup and rules are in `README.md`.
 
 ## Pages
 | Route | Purpose | Sections |
 |---|---|---|
-| `/` | Shop (home) | Compact intro + CTA, search/filter/sort, book grid, demo-pricing notice |
+| `/` | Shop (home) | Compact intro + CTA, search/filter/sort, book grid |
 | `/product/[slug]` | Book detail | Cover, price, format, qty, add to cart, synopsis, collapsible details |
 | `/merch` | Merch | Off the Page tee: front/back toggle, size, qty, add to cart |
 | `/about` | About | Concept intro, trailer concept imagery (labeled), follow-the-journey links |
-| `/checkout` | Demo checkout | Contact/shipping form → review → simulated complete state |
+| `/checkout` | Checkout | Order review → Stripe's hosted payment page |
+| `/checkout/success` | Order result | Confirmed totals and order number |
 
 Cart is a slide-in drawer reachable from the header on every page, plus state persisted to
 localStorage (cart contents only — never checkout form data).
@@ -115,8 +108,7 @@ localStorage (cart contents only — never checkout form data).
 - Intended domain `otpmobilebookstore.com` — stated by client as a future/intended domain, not
   confirmed live; not linked anywhere as if active.
 - The Lion Women of Tehran's price, ISBN, and stock were confirmed by the client on 2026-12-04
-  (paperback, $18.99) and are no longer demo/sample data.
+  (paperback, $18.99).
 - `TODO(client):` confirmed founder story and founding year; confirmed contact email; service area
-  and schedule (where the trailer will be); apparel price, sizes, and fabric details; POS/payment
-  provider selection. All of the above are marked as demo/sample values in the code and UI,
-  centrally defined in `lib/catalog.ts`, so the client can replace them without touching layout code.
+  and schedule (where the trailer will be); apparel price, sizes, and fabric details. The tee's price is a sample in
+  `lib/catalog.ts`, so the tee can't be bought until it's confirmed.

@@ -54,6 +54,8 @@ export interface ApparelVariant {
   id: string;
   size: string;
   inStock: boolean;
+  /** Confirmed units of this size. Until it is set, the size can't be sold online. */
+  stockCount?: number;
 }
 
 export interface ApparelProduct {

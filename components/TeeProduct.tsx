@@ -18,6 +18,8 @@ export function TeeProduct({ tee }: { tee: ApparelProduct }) {
 
   const image = tee.images[view];
   const outOfStock = tee.availability === "out-of-stock";
+  // A sample price can't be charged, so the tee stays off sale until the client confirms it.
+  const notOnSale = tee.demoPricing;
   const href = `/merch`;
 
   function handleAdd(): boolean {
@@ -82,11 +84,11 @@ export function TeeProduct({ tee }: { tee: ApparelProduct }) {
           <h1 className="font-display text-3xl font-extrabold leading-tight text-ink md:text-4xl">
             {tee.name}
           </h1>
-          <div className="flex items-center gap-3">
+          {!notOnSale && (
             <span className="tabular font-display text-3xl font-bold text-ink">
               {formatCents(tee.priceCents)}
             </span>
-          </div>
+          )}
         </div>
 
         <p className="font-body text-[15px] leading-relaxed text-ink-soft">{tee.description}</p>
@@ -131,8 +133,8 @@ export function TeeProduct({ tee }: { tee: ApparelProduct }) {
           <QuantityStepper value={quantity} onChange={setQuantity} label={tee.name} />
         </div>
 
-        <AddToCartButton disabled={outOfStock} className="w-full" onAdd={handleAdd}>
-          {outOfStock ? "Sold out" : "Add to cart"}
+        <AddToCartButton disabled={outOfStock || notOnSale} className="w-full" onAdd={handleAdd}>
+          {notOnSale ? "Coming soon" : outOfStock ? "Sold out" : "Add to cart"}
         </AddToCartButton>
       </div>
     </div>

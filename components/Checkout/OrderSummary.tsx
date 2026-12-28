@@ -6,11 +6,9 @@ import { RouteLine } from "../RouteLine";
 export function OrderSummary({
   lines,
   subtotalCents,
-  totalCents,
 }: {
   lines: CartLine[];
   subtotalCents: number;
-  totalCents: number;
 }) {
   return (
     <div className="border border-line bg-cream-high p-5">
@@ -36,17 +34,13 @@ export function OrderSummary({
 
       <div className="mt-4 flex flex-col gap-1.5 border-t border-line pt-4">
         <div className="flex justify-between font-body text-sm text-ink-soft">
-          <span>Subtotal</span>
-          <span className="tabular">{formatCents(subtotalCents)}</span>
-        </div>
-        <div className="flex justify-between font-body text-sm text-ink-soft">
           <span>Shipping &amp; tax</span>
-          <span>Calculated once checkout is connected</span>
+          <span>Added on the payment page</span>
         </div>
         <RouteLine width={44} className="my-2" />
         <div className="flex items-baseline justify-between">
-          <span className="font-body text-sm font-semibold uppercase tracking-wide text-ink">Total</span>
-          <span className="tabular font-display text-2xl font-bold text-ink">{formatCents(totalCents)}</span>
+          <span className="font-body text-sm font-semibold uppercase tracking-wide text-ink">Before shipping &amp; tax</span>
+          <span className="tabular font-display text-2xl font-bold text-ink">{formatCents(subtotalCents)}</span>
         </div>
       </div>
     </div>

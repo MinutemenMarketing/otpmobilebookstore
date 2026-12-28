@@ -7,6 +7,9 @@ import { BookPurchasePanel } from "@/components/BookPurchasePanel";
 import { CollapsibleDetails } from "@/components/CollapsibleDetails";
 import { BookCoverPlaceholder } from "@/components/BookCoverPlaceholder";
 
+/** Stock changes refresh this page straight away; this is the fallback. */
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const books = await commerce.listBooks();
   return books.map((b) => ({ slug: b.slug }));

@@ -1,4 +1,4 @@
-# Off the Page Mobile Bookstore — demo storefront
+# Off the Page Mobile Bookstore
 
 Next.js (App Router) + TypeScript + Tailwind v4. See [`DESIGN.md`](./DESIGN.md) for the full
 design system and the commerce architecture decision.
@@ -10,35 +10,23 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build   # production build
 npm run lint
+npm test        # checkout tests, see "Testing checkout"
 ```
 
 Images are pre-built from `tools/originals/` into `public/images/` via `node tools/prep-images.mjs`
 (only needs to be re-run if you replace a source image — already-built output is committed).
 
-## What's real vs. sample
-
-Everything under **Shop / About / Merch** is live, working code — search, filters, sort, cart,
-checkout flow, persistence. What's *sample data*, clearly marked in the UI with a "Demo pricing"
-badge and called out in [`DESIGN.md`](./DESIGN.md#facts-of-record):
-
-- The Off the Page tee's price ($28.00) and size run (S–XXL).
-- The Lion Women of Tehran now uses a real, client-confirmed paperback price/ISBN/stock (from the
-  2026-12-04 order) and is no longer sample data.
-
-Everything else on the site — the business concept copy, the trailer images (labeled as concept
-renders, not finished photos), the social handles, and the logo/artwork — comes directly from what
-the client supplied.
-
 ## Content model
 
-`lib/catalog.ts` is the single source of truth for the demo catalog (books + the one apparel
-product). No component reads it directly — everything goes through `lib/commerce` (see
-`lib/commerce/types.ts`), so swapping in a real commerce provider later doesn't touch any page or
-component, only `lib/commerce/index.ts`.
+`lib/catalog.ts` is the source of truth for titles, prices, and received stock. Pages read it through
+`lib/commerce`, which swaps in live stock counts from the database once checkout is connected.
 
-**To add a book today:** add an entry to the `books` array in `lib/catalog.ts` (cover image dropped
-in `tools/originals/`, run the prep script, point `cover.src` at the built file) — it appears in the
-shop grid, search, filters, and gets its own `/product/[slug]` page automatically.
+**To add a book:** add its cover (see "How to add more books" in `CATALOG_REVIEW.md`) and an entry in
+the `books` array. It shows in the shop only with `status: "published"`, a real retail price, and a
+confirmed `stockCount`.
+
+The Off the Page tee has a sample $28.00 price and no size counts, so it can't be bought yet. To sell
+it, set the real price, set `demoPricing: false`, and give each size a `stockCount`.
 
 ## Newsletter signup
 
@@ -66,50 +54,72 @@ Once set, signups use double opt-in (Mailchimp emails the subscriber to confirm)
 mistake can't surface it. Add an object to the `events` array (date, time, venue, address,
 directions link) and it appears on `/events` automatically, in date order.
 
-## Book catalog: what's published vs. what's pending review
+## Book catalog
 
-See `CATALOG_REVIEW.md` for the full sourcing notes on all 212 catalog entries, reconciled from
-three order sources (a BookDepot shipment plus two client-supplied price lists). 59 have a real
-client-approved retail price and are `status: "published"` — live in the shop and orderable in
-the demo checkout. The other 153 have real ISBN/title data but no approved retail price from any
-source, so they stay `status: "review"` — present in the codebase, excluded from the live shop.
-Flip a review entry to `"published"` with a real `formats` price once one is confirmed.
+384 books: 218 published, 166 in review. `CATALOG_REVIEW.md` lists every review title and what it
+still needs. Supplier costs must never go in this repository.
 
-`Book.stockCount` (see `lib/stock.ts`) caps how many of a title a shopper can add to their cart —
-the shop grid, product page, and cart all read the same number, so a shopper can never reserve
-more than what's confirmed in stock within their own session. See "Known demo limitations" below
-for what this does and doesn't guarantee across sessions/customers.
+## Checkout
 
-## What's needed before this takes real orders
+Shoppers pay on Stripe's hosted page. The browser sends only product ids, quantities, and the prices
+it displayed. The server looks up the real price, and tells the shopper if one changed.
 
-1. **Pick a commerce/POS provider.** Shopify (Storefront API + hosted Checkout, or POS Go for
-   in-trailer sales) is the recommended fit — see the "Commerce architecture decision" in
-   `DESIGN.md`. Square is the fallback if the client already uses it.
-2. Implement `CommerceProvider` (`lib/commerce/types.ts`) against that provider and swap the export
-   in `lib/commerce/index.ts` — no UI changes required.
-3. Move checkout-session creation server-side (an API route or server action calling the
-   provider's SDK with secrets kept server-only).
-4. Replace the demo checkout's simulated shipping/tax line with the provider's real quote.
-5. Verify completed payments via the provider's server-side webhook/confirmation flow before ever
-   marking an order fulfilled.
-6. Confirm and publish: founder/about story, contact email, service area & schedule, and connect
-   `otpmobilebookstore.com`.
-7. Confirm retail prices (and stock) for the 153 `status: "review"` books so they can publish,
-   and independently confirm on-hand stock for the combined-shipment totals and the published
-   placeholder covers/bindings flagged in `CATALOG_REVIEW.md`.
-8. Set the three `MAILCHIMP_*` env vars above to turn on real newsletter signups.
-9. Confirm the first event date/venue to replace the Events empty state.
+1. `POST /api/checkout` takes the stock out of the database in one step, then opens a Stripe session.
+   If two people go for the last copy, one gets it and the other sees "just sold out".
+2. The hold lasts 31 minutes. Canceling, or the session expiring, puts the stock back.
+3. An order becomes `paid` only after Stripe reports the payment, through the signed webhook or a
+   direct check when the success page loads. A paid amount that doesn't match the order is marked
+   `needs_review`.
 
-## Known demo limitations (by design, not bugs)
+Checkout shows "isn't open yet" until all four required settings exist:
 
-- Checkout never contacts a network — "Complete demo checkout" only simulates a result locally.
-- No customer-entered checkout data is ever written to `localStorage` or logged; only cart
-  contents (product + variant + quantity) persist across a refresh.
-- There's no admin UI — the client manages the catalog by editing `lib/catalog.ts` until a real
-  commerce backend is connected, consistent with "ready for the client to add inventory," not "has
-  inventory management already."
-- Stock caps are enforced per browser session only — a shopper can't add more of a book to their
-  cart than `stockCount`, but completing a demo checkout doesn't persist a decrement anywhere (the
-  whole flow is explicitly simulated — see the "no payment collected, no order placed" banner), so
-  two different shoppers (or the same shopper in a new session) can each "buy" the last copy. Real
-  cross-session/cross-customer inventory sync needs the commerce/POS backend above.
+| Variable | Value |
+|---|---|
+| `STRIPE_SECRET_KEY` | Test key (`sk_test_`) on Preview, live key on Production. The wrong kind is refused. |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_`) of the webhook below |
+| `STRIPE_SHIPPING_RATE_IDS` | One to five `shr_` ids from Stripe, separated by commas |
+| `DATABASE_URL` | Postgres connection string (`POSTGRES_URL` also works) |
+| `SHIPPING_COUNTRIES` | Optional. Two-letter codes, default `US` |
+
+In Stripe:
+
+- Webhook endpoint `https://<site>/api/stripe/webhook` with the events `checkout.session.completed`
+  and `checkout.session.expired`.
+- Shipping rates (Product catalog → Shipping rates).
+- Stripe Tax: the business address and a registration for each state where tax is collected. Stripe
+  charges no tax in a state without a registration.
+
+Use a separate database for Preview and Production. Tables are created on first use.
+
+### Correcting stock
+
+- **Restock:** raise `stockCount` in `lib/catalog.ts`. The difference is added to live stock.
+- **Sold in person, lost, or miscounted:** lowering `stockCount` does nothing once a book has a
+  database row, because the store can't tell a correction from an old count. Run this instead, with
+  the book's ISBN and the number of copies to remove:
+
+```sql
+UPDATE inventory SET available = available - 1
+WHERE mode = 'live' AND sku = '9780000000000' AND available >= 1;
+```
+
+### Testing checkout
+
+`npm test` needs an empty Postgres database in `TEST_DATABASE_URL`. **It wipes the store's tables
+there**, so never point it at a real one. It uses a local stand-in for Stripe, so also try the
+connected preview with Stripe's test card `4242 4242 4242 4242`.
+
+## Before launch
+
+1. Connect Stripe and the databases (above), with live values on Production.
+2. Confirm on-hand stock. Published counts are the quantities delivered, so copies already sold in person
+   still need subtracting.
+3. Settle the open questions in `CATALOG_REVIEW.md`.
+4. Set the three `MAILCHIMP_*` variables to turn on newsletter signups.
+5. Confirm the founder story, contact email, service area, first event, and the domain.
+
+## Limits
+
+- No admin page. Orders and customer details are in Stripe and the `orders` table.
+- No order emails from this site. Turn on receipts in Stripe (Settings → Customer emails).
+- Refunds are made in Stripe and don't put the book back in stock.

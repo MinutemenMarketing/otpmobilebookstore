@@ -5,6 +5,9 @@ import { ShopCatalog } from "@/components/ShopCatalog";
 import { RouteLine } from "@/components/RouteLine";
 import { BookCoverPlaceholder } from "@/components/BookCoverPlaceholder";
 
+/** Stock changes refresh this page straight away; this is the fallback. */
+export const revalidate = 60;
+
 export default async function ShopPage() {
   const [books, genres] = await Promise.all([commerce.listBooks(), commerce.listGenres()]);
   const featured = books.find((b) => b.cover) ?? books[0];

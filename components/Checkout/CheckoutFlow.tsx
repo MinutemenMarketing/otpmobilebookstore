@@ -3,74 +3,53 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
-import { commerce, type CheckoutContact, type CheckoutSessionResult } from "@/lib/commerce";
-import { validateContact, validateField, type ContactErrors } from "@/lib/checkout-validation";
+import type { LineIssue } from "@/lib/checkout/pricing";
 import { formatCents } from "@/lib/money";
-import { ContactForm } from "./ContactForm";
 import { OrderSummary } from "./OrderSummary";
-import { RouteLine } from "../RouteLine";
-import { CheckIcon } from "../icons";
 
-type Step = "details" | "review" | "complete";
+function describeIssue(issue: LineIssue): string {
+  if (issue.kind === "price_changed") return `is now ${formatCents(issue.unitPriceCents ?? 0)}.`;
+  if (issue.kind === "unavailable") return "can't be bought online right now.";
+  return issue.available ? `has only ${issue.available} left.` : "just sold out.";
+}
 
-const EMPTY_CONTACT: CheckoutContact = {
-  name: "",
-  email: "",
-  address1: "",
-  address2: "",
-  city: "",
-  state: "",
-  zip: "",
-};
-
-const STEP_LABELS: Record<Step, string> = {
-  details: "Details",
-  review: "Review",
-  complete: "Done",
-};
-
-export function CheckoutFlow() {
-  const { lines, subtotalCents, clear } = useCart();
-  const [step, setStep] = useState<Step>("details");
-  const [contact, setContact] = useState<CheckoutContact>(EMPTY_CONTACT);
-  const [errors, setErrors] = useState<ContactErrors>({});
+export function CheckoutFlow({ open, canceled }: { open: boolean; canceled: boolean }) {
+  const { lines, subtotalCents, hydrated, applyIssues } = useCart();
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<CheckoutSessionResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [issues, setIssues] = useState<LineIssue[]>([]);
 
-  function handleChange(field: keyof CheckoutContact, value: string) {
-    setContact((prev) => ({ ...prev, [field]: value }));
-  }
-
-  function handleBlur(field: keyof CheckoutContact) {
-    setErrors((prev) => ({ ...prev, [field]: validateField(field, contact[field] ?? "") }));
-  }
-
-  function handleDetailsSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const nextErrors = validateContact(contact);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      const firstField = Object.keys(nextErrors)[0];
-      document.getElementById(firstField)?.focus();
-      return;
-    }
-    setStep("review");
-  }
-
-  async function handlePlaceDemoOrder() {
+  async function handleCheckout() {
     setSubmitting(true);
-    const session = await commerce.createCheckoutSession({ lines, contact });
-    setResult(session);
-    clear();
+    setError(null);
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lines: lines.map(({ lineId, quantity, unitPriceCents }) => ({ lineId, quantity, unitPriceCents })),
+        }),
+      });
+      const result = (await response.json()) as { url?: string; issues?: LineIssue[] };
+      if (response.ok && result.url) {
+        window.location.assign(result.url);
+        return; // stay disabled while the browser leaves
+      }
+      if (result.issues) setIssues(result.issues);
+      else setError("We couldn't open the payment page. You haven't been charged. Please try again in a minute.");
+    } catch {
+      setError("We couldn't reach the store. You haven't been charged. Check your connection and try again.");
+    }
     setSubmitting(false);
-    setStep("complete");
   }
 
-  if (step === "details" && lines.length === 0) {
+  if (!hydrated) return <div className="py-24" aria-busy="true" />;
+
+  if (lines.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 py-24 text-center">
-        <p className="font-display text-xl font-bold text-ink">Your cart is empty.</p>
-        <p className="font-body text-sm text-ink-soft">Add a book or a tee before checking out.</p>
+        <h1 className="font-display text-xl font-bold text-ink">Your cart is empty.</h1>
+        <p className="font-body text-sm text-ink-soft">Add a book before checking out.</p>
         <Link
           href="/"
           className="inline-flex h-12 items-center bg-ink px-6 font-body text-sm font-semibold text-cream transition-colors hover:bg-burnt-orange"
@@ -81,136 +60,69 @@ export function CheckoutFlow() {
     );
   }
 
+  const changed = issues.flatMap((issue) => {
+    const line = lines.find((l) => l.lineId === issue.lineId);
+    return line ? [{ issue, title: line.title }] : [];
+  });
+
   return (
-    <div className="mx-auto max-w-[920px]">
-      <div className="mb-6 flex items-center gap-2 border border-golden-yellow/60 bg-golden-yellow/15 px-4 py-3">
-        <span className="font-body text-sm font-semibold text-burnt-orange">
-          Demo checkout — no payment will be collected and no order will be placed.
-        </span>
+    <div className="mx-auto flex max-w-[640px] flex-col gap-6">
+      <div>
+        <h1 className="mb-1 font-display text-2xl font-bold text-ink">Review your order</h1>
+        <p className="font-body text-sm text-ink-soft">
+          You&apos;ll enter your address and card on Stripe&apos;s secure payment page.
+        </p>
       </div>
 
-      <ol className="mb-10 flex items-center gap-3" aria-label="Checkout steps">
-        {(Object.keys(STEP_LABELS) as Step[]).map((s, i) => {
-          const isCurrent = s === step;
-          const isDone =
-            (s === "details" && (step === "review" || step === "complete")) ||
-            (s === "review" && step === "complete");
-          return (
-            <li key={s} className="flex items-center gap-3">
-              {i > 0 && <span className="h-px w-6 bg-line" aria-hidden="true" />}
-              <span
-                className={`font-body text-xs font-semibold uppercase tracking-wide ${
-                  isCurrent ? "text-ink" : isDone ? "text-teal" : "text-ink-soft"
-                }`}
-                aria-current={isCurrent ? "step" : undefined}
-              >
-                {i + 1}. {STEP_LABELS[s]}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-
-      {step === "details" && (
-        <form onSubmit={handleDetailsSubmit} noValidate className="flex flex-col gap-8">
-          <div>
-            <h1 className="mb-1 font-display text-2xl font-bold text-ink">Contact &amp; shipping</h1>
-            <p className="font-body text-sm text-ink-soft">
-              Used only to preview the checkout flow — nothing here is saved or sent anywhere.
-            </p>
-          </div>
-          <ContactForm contact={contact} errors={errors} onChange={handleChange} onBlur={handleBlur} />
-          <div className="flex items-center justify-between gap-4">
-            <span className="tabular font-body text-sm text-ink-soft">
-              Subtotal {formatCents(subtotalCents)}
-            </span>
-            <button
-              type="submit"
-              className="h-12 bg-ink px-8 font-body text-sm font-semibold text-cream transition-colors hover:bg-burnt-orange"
-            >
-              Review order
-            </button>
-          </div>
-        </form>
+      {canceled && (
+        <p role="status" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">
+          Checkout canceled. You weren&apos;t charged, and your cart is still here.
+        </p>
       )}
 
-      {step === "review" && (
-        <div className="flex flex-col gap-8">
-          <div>
-            <h1 className="mb-1 font-display text-2xl font-bold text-ink">Review your order</h1>
-            <p className="font-body text-sm text-ink-soft">Nothing is charged at this step.</p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-12">
-            <div className="md:col-span-7">
-              <h2 className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                Shipping to
-              </h2>
-              <address className="font-body text-sm not-italic leading-relaxed text-ink">
-                {contact.name}
-                <br />
-                {contact.address1}
-                {contact.address2 && (
-                  <>
-                    <br />
-                    {contact.address2}
-                  </>
-                )}
-                <br />
-                {contact.city}, {contact.state} {contact.zip}
-                <br />
-                {contact.email}
-              </address>
-              <button
-                type="button"
-                onClick={() => setStep("details")}
-                className="mt-3 font-body text-xs font-semibold uppercase tracking-wide text-teal underline hover:text-ink"
-              >
-                Edit details
-              </button>
-            </div>
-            <div className="md:col-span-5">
-              <OrderSummary lines={lines} subtotalCents={subtotalCents} totalCents={subtotalCents} />
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handlePlaceDemoOrder}
-              disabled={submitting}
-              className="h-12 bg-ink px-8 font-body text-sm font-semibold text-cream transition-colors hover:bg-burnt-orange disabled:opacity-60"
-            >
-              {submitting ? "Simulating…" : "Complete demo checkout"}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === "complete" && result && (
-        <div className="flex flex-col items-center gap-6 py-10 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-teal text-cream">
-            <CheckIcon className="h-7 w-7" />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-bold text-ink">Demo checkout complete</h1>
-            <p className="mx-auto mt-2 max-w-[48ch] font-body text-sm text-ink-soft">
-              This simulated a completed purchase for review only. No payment was collected and no
-              real order was placed with Off the Page.
-            </p>
-          </div>
-          <RouteLine width={48} />
-          <div className="font-body text-sm text-ink-soft">
-            Reference <span className="tabular font-semibold text-ink">{result.orderReference}</span> ·{" "}
-            <span className="tabular font-semibold text-ink">{formatCents(result.totalCents)}</span> simulated total
-          </div>
-          <Link
-            href="/"
-            className="inline-flex h-12 items-center bg-ink px-6 font-body text-sm font-semibold text-cream transition-colors hover:bg-burnt-orange"
+      {changed.length > 0 && (
+        <div role="alert" className="flex flex-col gap-3 border border-tomato-red bg-cream-high px-4 py-3">
+          <ul className="flex flex-col gap-1 font-body text-sm text-ink">
+            {changed.map(({ issue, title }) => (
+              <li key={issue.lineId}>
+                <strong>{title}</strong> {describeIssue(issue)}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => {
+              applyIssues(issues);
+              setIssues([]);
+            }}
+            className="h-11 self-start border border-ink px-5 font-body text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
           >
-            Continue shopping
-          </Link>
+            Update my cart
+          </button>
         </div>
+      )}
+
+      <OrderSummary lines={lines} subtotalCents={subtotalCents} />
+
+      {error && (
+        <p role="alert" className="font-body text-sm font-semibold text-tomato-red">
+          {error}
+        </p>
+      )}
+
+      {open ? (
+        <button
+          type="button"
+          onClick={handleCheckout}
+          disabled={submitting || changed.length > 0}
+          className="h-12 bg-ink px-8 font-body text-sm font-semibold text-cream transition-colors hover:bg-burnt-orange disabled:opacity-60"
+        >
+          {submitting ? "Opening payment page…" : "Continue to payment"}
+        </button>
+      ) : (
+        <p role="status" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">
+          Online checkout isn&apos;t open yet. Your cart will stay saved on this device.
+        </p>
       )}
     </div>
   );
