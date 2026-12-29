@@ -3,7 +3,7 @@
 Legal/working name: Off the Page Mobile Bookstore · Instagram/TikTok handle: `offthepagebook_club`
 Intended future domain: `otpmobilebookstore.com` (not yet confirmed connected)
 Sector: mobile independent bookstore (trailer-based) · Direction: vintage road-trip Americana, commercially sharp
-Conversion goals: browse catalog → add to cart → checkout on Stripe's hosted page
+Conversion goals: browse catalog → add to cart → checkout with Clover's card fields
 
 ## Anti-default stance
 The generic AI look this brief could collapse into is: flat cream page + bold Playfair-style serif
@@ -83,7 +83,7 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
 - `prefers-reduced-motion`: all reveals resolve to final state instantly; road-line never animates.
 
 ## Commerce architecture decision
-Online orders use Stripe's hosted checkout with stock and orders in Postgres. The catalog stays in
+Online orders are paid through Clover, with stock and orders in Postgres. The catalog stays in
 `lib/catalog.ts`, and pages read it through the `CommerceProvider` interface (`lib/commerce/types.ts`).
 Card details never reach this codebase. In-person trailer sales aren't connected, so those need a
 manual stock correction. Setup and rules are in `README.md`.
@@ -95,7 +95,7 @@ manual stock correction. Setup and rules are in `README.md`.
 | `/product/[slug]` | Book detail | Cover, price, format, qty, add to cart, synopsis, collapsible details |
 | `/merch` | Merch | Off the Page tee: front/back toggle, size, qty, add to cart |
 | `/about` | About | Concept intro, trailer concept imagery (labeled), follow-the-journey links |
-| `/checkout` | Checkout | Order review → Stripe's hosted payment page |
+| `/checkout` | Checkout | Order review, contact and shipping, Clover's card fields |
 | `/checkout/success` | Order result | Confirmed totals and order number |
 
 Cart is a slide-in drawer reachable from the header on every page, plus state persisted to

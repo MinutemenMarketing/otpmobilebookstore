@@ -3,9 +3,9 @@ import Link from "next/link";
 import { CheckIcon } from "@/components/icons";
 import { ClearCart } from "@/components/Checkout/ClearCart";
 import { RouteLine } from "@/components/RouteLine";
-import { getCheckoutConfig } from "@/lib/checkout/config";
+import { settleOrder } from "@/lib/checkout/checkout";
+import { databaseUrl, getCheckoutConfig } from "@/lib/checkout/config";
 import { getOrder, getOrderItems, type Order } from "@/lib/checkout/orders";
-import { settleSession, stripeClient } from "@/lib/checkout/stripe";
 import { formatCents } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -13,14 +13,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Asks Stripe directly, so the page is right even if it loads before the webhook arrives. */
-async function loadOrder(sessionId: string): Promise<Order | null> {
-  const config = getCheckoutConfig();
-  if (!config || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
+/** Order ids are random UUIDs, so a receipt can only be opened by someone who was given its link. */
+async function loadOrder(orderId: string): Promise<Order | null> {
+  if (!databaseUrl() || !/^[0-9a-f-]{36}$/.test(orderId)) return null;
   try {
-    const session = await stripeClient(config).checkout.sessions.retrieve(sessionId);
-    await settleSession(session);
-    return session.client_reference_id ? await getOrder(session.client_reference_id) : null;
+    const config = getCheckoutConfig(); // null if checkout has closed since; the receipt still opens
+    if (config) await settleOrder(config, orderId);
+    return await getOrder(orderId);
   } catch (err) {
     console.error("[checkout] could not load order", err);
     return null;
@@ -32,8 +31,8 @@ export default async function SuccessPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { session_id } = await searchParams;
-  const order = typeof session_id === "string" ? await loadOrder(session_id) : null;
+  const { order: orderId } = await searchParams;
+  const order = typeof orderId === "string" ? await loadOrder(orderId) : null;
   const received = order?.status === "paid" || order?.status === "needs_review";
   const items = order && received ? await getOrderItems(order.id) : [];
 
@@ -58,7 +57,7 @@ export default async function SuccessPage({
           <RouteLine width={48} />
           <ul className="w-full max-w-[320px] border-b border-line pb-3 text-left font-body text-sm text-ink">
             {items.map((item) => (
-              <li key={`${item.title}-${item.variant}`} className="flex justify-between gap-4 py-1.5">
+              <li key={item.sku} className="flex justify-between gap-4 py-1.5">
                 <span>
                   {item.title}
                   <span className="block text-xs text-ink-soft">

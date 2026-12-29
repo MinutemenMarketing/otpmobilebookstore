@@ -2,11 +2,14 @@ import { Pool, type PoolClient } from "pg";
 import { databaseUrl } from "./config";
 
 /**
- * `mode` keeps test purchases away from real stock even if Preview and Production are pointed at
+ * `mode` keeps sandbox purchases away from real stock even if Preview and Production are pointed at
  * the same database.
  *
  * inventory.available can never go below zero: the CHECK is a second line of defence behind the
- * conditional UPDATE in `reserveOrder`.
+ * conditional UPDATE in `takeStock`.
+ *
+ * Changes to existing tables only ever add columns. Databases made before the move to Clover keep
+ * their `stripe_*` columns and every order row.
  */
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS inventory (
@@ -22,8 +25,6 @@ const SCHEMA = `
     mode text NOT NULL CHECK (mode IN ('test', 'live')),
     reference text NOT NULL UNIQUE,
     status text NOT NULL CHECK (status IN ('pending', 'paid', 'canceled', 'expired', 'failed', 'needs_review')),
-    stripe_session_id text UNIQUE,
-    stripe_payment_intent_id text,
     currency text NOT NULL DEFAULT 'usd',
     subtotal_cents integer NOT NULL,
     shipping_cents integer,
@@ -37,7 +38,16 @@ const SCHEMA = `
     paid_at timestamptz,
     released_at timestamptz
   );
+  ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS clover_order_id text,
+    ADD COLUMN IF NOT EXISTS clover_charge_id text,
+    ADD COLUMN IF NOT EXISTS fingerprint text,
+    ADD COLUMN IF NOT EXISTS shopper_key text,
+    ADD COLUMN IF NOT EXISTS payment_tries integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS review_reason text;
+  CREATE UNIQUE INDEX IF NOT EXISTS orders_clover_order ON orders (clover_order_id);
   CREATE INDEX IF NOT EXISTS orders_pending_expiry ON orders (expires_at) WHERE status = 'pending';
+  CREATE INDEX IF NOT EXISTS orders_shopper ON orders (shopper_key, created_at);
   CREATE TABLE IF NOT EXISTS order_items (
     order_id uuid NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
     sku text NOT NULL,
@@ -46,13 +56,6 @@ const SCHEMA = `
     unit_price_cents integer NOT NULL,
     quantity integer NOT NULL CHECK (quantity > 0),
     PRIMARY KEY (order_id, sku)
-  );
-  CREATE TABLE IF NOT EXISTS stripe_webhooks (
-    key_id text NOT NULL,
-    url text NOT NULL,
-    secret text NOT NULL,
-    created_at timestamptz NOT NULL DEFAULT now(),
-    PRIMARY KEY (key_id, url)
   );
 `;
 

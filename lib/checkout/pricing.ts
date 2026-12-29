@@ -17,7 +17,6 @@ export interface PricedLine {
   quantity: number;
   /** Units ever received, from the catalog. Seeds the live count in the database. */
   received: number;
-  taxCode: string;
 }
 
 export interface LineIssue {
@@ -27,11 +26,6 @@ export interface LineIssue {
   available?: number;
   unitPriceCents?: Cents;
 }
-
-// Stripe product tax codes: https://docs.stripe.com/tax/tax-codes
-const TAX_BOOK = "txcd_35010000";
-const TAX_CLOTHING = "txcd_30011000";
-const TAX_GENERAL = "txcd_99999999";
 
 export const MAX_LINES = 50;
 
@@ -69,7 +63,6 @@ function resolveLine(lineId: string): Omit<PricedLine, "quantity"> | null {
       variant: format.label,
       unitPriceCents: format.priceCents,
       received: book.stockCount,
-      taxCode: book.genres.includes("Stationery") ? TAX_GENERAL : TAX_BOOK,
     };
   }
 
@@ -84,7 +77,6 @@ function resolveLine(lineId: string): Omit<PricedLine, "quantity"> | null {
       variant: `Size ${variant.size}`,
       unitPriceCents: tee.priceCents,
       received: variant.stockCount,
-      taxCode: TAX_CLOTHING,
     };
   }
 
