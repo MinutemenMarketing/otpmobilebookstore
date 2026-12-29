@@ -5,25 +5,48 @@ Supplier costs must never be added here.
 
 ## Status, 2026-12-28
 
-- **384 books**, one entry for every ISBN on the supplier orders, the 8-book list, and the 51-book list.
+- **384 books**, one entry for every ISBN on the supplier orders. No duplicates and none missing.
 - **218 published**, each with a confirmed retail price, delivered stock, and a checked cover.
-  159 of them went live in this round.
-- **166 in review**, never shown to customers: 64 need a price, 86 need a price and stock,
-  16 are in transit.
+- **166 in review**, never shown to customers: 64 need a price, 86 never shipped,
+  16 are on the way.
 
 Published prices come from the client's lists or the retail column of the order export. Published stock
 is the quantity delivered, not a shelf count.
 
+## Orders
+
+| Supplier | Order | Lines | Titles | Copies ordered | Copies delivered | In shop | Draft |
+|---|---|---|---|---|---|---|---|
+| Book Depot | 66FC233S8TZ36Y8 | 71 | 70 | 254 | 253 | 5 | 65 |
+| Book Depot (Oct 19) | Z9775SNW855333S | 106 | 106 | not shown | 0 | 3 | 103 |
+| Macmillan Publishers | 8A9CGBZC33 | 89 | 89 | 102 | 102 | 89 | 0 |
+| Ingram Publisher Services | 8ZJUG6F5QP | 19 | 19 | 29 | 29 | 19 | 0 |
+| Barefoot Books | 68SGJE4QPW | 51 | 51 | 51 | 51 | 51 | 0 |
+| HarperCollins Focus | SBYNNEBTUY | 16 | 16 | 34 | 0 | 0 | 16 |
+| Abrams | Y2D876UY5M | 8 | 8 | 10 | 10 | 8 | 0 |
+| Simon & Schuster | 3JX9ETV26G | 51 | 51 | 69 | 69 | 51 | 0 |
+
+- The count on a Faire order card is the number of lines, not copies.
+- A title on two orders is counted under both, so the columns add up to more than 384.
+- The October 19 Book Depot order shows 0 shipped on every line. It may have been replaced by the
+  November 1 order. Ask before using it.
+- HarperCollins Focus is still processing, estimated delivery January 2 to 11.
+
 ## Open questions
 
-- **The Off the Page tee**: Retail price (the site shows a sample $28.00) and how many you have in each size
-- **Invisible Girl** (9781982137342): Price: your list says $18.99, the newer order export says $19.00. The site uses $18.99.
-- **Flesh** (9781982122799 and 9781982122805): Two ISBNs. Are both real editions you carry? Only 9781982122805 is in the shop.
-- **You Like It Darker** (9781668037720 and 9781668037713): Two ISBNs. Which edition do you have?
-- **Binding: paperback or hardcover?** (9781419772337, 9781419772351, 9781468313024, 9781419748462, 9781592704972, 9781419763779): Check the actual book for Bad Men; Eat, Slay, Love; Of Orcas and Men; She Kills Me; Wandermelon; We Will Be Jaguars. The order didn't say.
-- **Every book in the shop**: Stock shown is what was delivered. Tell us about any copies already sold in person, lost, or set aside.
-- **Wuthering Heights (Paper Mill Press Classics)** (9781926444253): needs a clean cover photo. The only
-  one found has a barcode sticker over it.
+- **Speak to Me of Home** (9781250759368): the invoice bills two lines of 2, so 4 copies. Count them.
+- **Invisible Girl** (9781982137342): the client's list says $18.99, the newer export says $19.00. The site uses $18.99.
+- **The Off the Page tee**: retail price (the site shows a sample $28.00) and how many in each size.
+- **Every book in the shop**: any copies already sold in person, lost, or set aside.
+- **No clean cover found (7)**: Jack and the Beanstalk (Fairy Tale Pop-Up Book) (9781839236990); A Murder in Paris (9781443470209); Pride and Prejudice (Paper Mill Press Classics) (9781926444239); Sense and Sensibility (Paper Mill Press Classics) (9781926444192); The Wizard of Oz (Paper Mill Press Classics) (9781774022818); Wuthering Heights (Paper Mill Press Classics) (9781926444253); Babylonia (9781443474917).
+- **Cover is small, replace with a photo or scan**: All Day Is a Long Time (9780358572015); The Secret Garden (Paper Mill Press Classics) (9781774021767); The Call of the Wild (Paper Mill Press Classics) (9781926444185); The Jungle Book (Paper Mill Press Classics) (9781926444291).
+
+## Settled on 2026-12-28
+
+- Bad Men; Eat, Slay, Love; She Kills Me; Wandermelon; and We Will Be Jaguars are hardcovers. Of Orcas and Men is a paperback.
+- Flesh: 9781982122799 is the hardcover and 9781982122805 is the paperback.
+- You Like It Darker: 9781668037713 is the hardcover and 9781668037720 is the paperback with a bonus story.
+- All the Other Mothers Hate Me (9798217067527) is the large print edition.
 
 Titles sold in two bindings have one listing per ISBN: The River Is Waiting, The Women, The Irish
 Goodbye, Hidden Pictures, The Soulmate, The Sirens, Our World: India, Our World: Brazil.
@@ -34,7 +57,7 @@ Goodbye, Hidden Pictures, The Soulmate, The Sirens, Our World: India, Our World:
 |---|---|---|---|
 | 9781335993953 | All Signs Point to Malibu | Jennifer Snow | 5 |
 | 9780063237117 | American Negra: A Memoir | Natasha S. Alford | 5 |
-| 9780063378421 | At Home in a Faraway Place | Author to be confirmed | 5 |
+| 9780063378421 | At Home in a Faraway Place | Lynne Rae Perkins | 5 |
 | 9781443474917 | Babylonia | Costanza Casati | 5 |
 | 9780316585835 | Beasts of the Sea | Iida Turpeinen (trans. David Hackston) | 4 |
 | 9781605374765 | The Big Five | Bella Makatini, Judi Abbot | 5 |
@@ -74,7 +97,7 @@ Goodbye, Hidden Pictures, The Soulmate, The Sirens, Our World: India, Our World:
 | 9781665972888 | Our Frozen Planet | Leisa Stewart-Sharpe, Kim Smith | 5 |
 | 9781665903349 | Out of Range | Heidi Lang | 2 |
 | 9780840716880 | The Perfect Rom-Com | Melissa Ferguson | 5 |
-| 9781668050415 | Pretty Boys Are Poisonous: Poems | Author to be confirmed | 5 |
+| 9781668050415 | Pretty Boys Are Poisonous: Poems | Megan Fox | 5 |
 | 9780063050860 | The Road to the Salt Sea | Samuel Oluwatosin Kolawole | 3 |
 | 9781250825551 | Saturday Sancocho | Leyla Torres | 4 |
 | 9781668023334 | Say Hello to My Little Friend | Jennine Capó Crucet | 3 |
@@ -86,7 +109,7 @@ Goodbye, Hidden Pictures, The Soulmate, The Sirens, Our World: India, Our World:
 | 9781982195311 | Soil: The Story of a Black Mother's Garden | Camille T. Dungy | 3 |
 | 9781250305978 | Somebody's Daughter: A Memoir | Ashley C. Ford | 4 |
 | 9781509889846 | Spaghetti Hunters | Morag Hood | 3 |
-| 9781250759368 | Speak to Me of Home | Jeanine Cummins | 2 or 4 |
+| 9781250759368 | Speak to Me of Home | Jeanine Cummins | 4 |
 | 9780593569085 | Tate's Wild Rescue | Jenny Turnbull, Izzy Burton | 4 |
 | 9780593448793 | There's Always This Year: On Basketball and Ascension | Hanif Abdurraqib | 3 |
 | 9781250144638 | What Elephants and Whales Think and Feel (Beyond Words, Bk. 1) | Carl Safina | 1 |
@@ -97,9 +120,7 @@ Goodbye, Hidden Pictures, The Soulmate, The Sirens, Our World: India, Our World:
 | 9780711278493 | The World at Night: Spectacular Photographs of the Night Sky | Babak Tafreshi | 2 |
 | 9781668037713 | You Like It Darker: Stories | Stephen King | 5 |
 
-## Need a retail price and stock (86)
-
-The order these are on shows 0 shipped for every line.
+## Never shipped (86)
 
 | ISBN | Title | Author |
 |---|---|---|
@@ -112,11 +133,11 @@ The order these are on shows 0 shipped for every line.
 | 9780358572015 | All Day Is a Long Time | David Sanchez |
 | 9781328915320 | All Grown Up | Jami Attenberg |
 | 9781250803856 | All the Dangerous Things | Stacy Willingham |
-| 9798217067527 | All the Other Mothers Hate Me | Sarah Harman |
+| 9798217067527 | All the Other Mothers Hate Me (Large Print) | Sarah Harman |
 | 9781250353528 | All the Water in the World | Eiren Caffall |
 | 9780593729397 | The American Daughters | Maurice Carlos Ruffin |
 | 9780593718926 | And Then There Was You | Sophie Cousens |
-| 9781668218891 | Any Means Necessary | Author to be confirmed |
+| 9781668218891 | Any Means Necessary | Lila Herron |
 | 9781664300552 | As the World Goes By | Jonny Lambert |
 | 9780760381243 | Best of the '90s Coloring Book | Walter Foster Creative Team, Wesley Jones |
 | 9781538768464 | Big Dumb Eyes: Stories From a Simpler Mind | Nate Bargatze |
@@ -125,7 +146,7 @@ The order these are on shows 0 shipped for every line.
 | 9781400347476 | A Bookseller in Madrid | Mario Escobar |
 | 9781250342751 | Bookshops & Bonedust | Travis Baldree |
 | 9781503763678 | Bork | Rhys Kitson |
-| 9781649379801 | Bright Lights and Summer Nights | Author to be confirmed |
+| 9781649379801 | Bright Lights and Summer Nights | Kat Singleton |
 | 9781250364418 | The Business Trip | Jessie Garcia |
 | 9780446615884 | Cane River | Lalita Tademy |
 | 9781250344267 | The Coven | Harper L. Woods |
@@ -140,7 +161,7 @@ The order these are on shows 0 shipped for every line.
 | 9780762471706 | E Is for Environment: The ABCs of Conservation | Lucy Curran, Francesca Rosa |
 | 9781668219614 | A Far-Flung Life | M. L. Stedman |
 | 9781668010075 | The Fate of the Generals: MacArthur | Jonathan Horn |
-| 9781982122799 | Flesh | Author to be confirmed |
+| 9781982122799 | Flesh | David Szalay |
 | 9781250866448 | Friends, Lovers, and the Big Terrible Thing | Matthew Perry |
 | 9781538774700 | Gone Before Goodbye | Reese Witherspoon, Harlan Coben |
 | 9781645661900 | A Harvest of Hearts (Deluxe Stenciled Edges) | Andrea Eames |
@@ -168,7 +189,7 @@ The order these are on shows 0 shipped for every line.
 | 9781250275721 | The Rise: Kobe Bryant and the Pursuit of Immortality | Mike Sielski |
 | 9781797211756 | A River of Dust: The Life-Giving Link Between North Africa and the Amazon | Jilanne Hoffmann, Eugenia Mello |
 | 9781454921523 | Rocket Shoes | Sharon Skinner, Ward Jenkins |
-| 9781538759196 | Say You'll Remember Me (Bk. 1) | Author to be confirmed |
+| 9781538759196 | Say You'll Remember Me (Bk. 1) | Abby Jimenez |
 | 9781774021767 | The Secret Garden (Paper Mill Press Classics) | Frances Hodgson Burnett |
 | 9781804181782 | Secrets of Malta | Cecily Blench |
 | 9781926444192 | Sense and Sensibility (Paper Mill Press Classics) | Jane Austen |
@@ -190,28 +211,26 @@ The order these are on shows 0 shipped for every line.
 | 9781668037720 | You Like It Darker: Stories | Stephen King |
 | 9780316594929 | You With the Sad Eyes: A Memoir | Christina Applegate |
 
-## In transit (16)
+## On the way (16)
 
-Publish with the retail price below once arrival is confirmed.
-
-| ISBN | Title | Author | Retail price | Ordered |
-|---|---|---|---|---|
-| 9781400342600 | Bees in June | Elizabeth Bass Parman | $18.99 | 2 |
-| 9781400344741 | The Book Club for Troublesome Women | Marie Bostwick | $18.99 | 2 |
-| 9781400347308 | Counting Backwards | Jacqueline Friedland | $18.99 | 2 |
-| 9781400245765 | Everything Is Probably Fine | Julia London | $18.99 | 2 |
-| 9781400337019 | Ghosts of Honolulu | Mark Harmon, Leon Carroll Jr. | $29.99 | 2 |
-| 9781400248605 | Ghosts of Panama | Mark Harmon, Leon Carroll Jr. | $29.99 | 2 |
-| 9781400252985 | Ghosts of Sicily | Mark Harmon, Leon Carroll Jr. | $29.99 | 2 |
-| 9780840716941 | It's All Relative | Rachel Magee | $17.99 | 2 |
-| 9781400237258 | The Memory of Lavender and Sage | Aimie K. Runyan | $18.99 | 2 |
-| 9781401688486 | The River | Michael Neale | $18.99 | 2 |
-| 9781400347971 | The Shark House | Sara Ackerman | $18.99 | 4 |
-| 9781400351305 | The Star Society | Gabriella Saab | $18.99 | 2 |
-| 9780840713698 | The Summer of Yes | Courtney Walsh | $17.99 | 2 |
-| 9780840716972 | What Not to Do on Vacation | Rachel Magee | $17.99 | 2 |
-| 9780785253044 | When We Had Wings | Ariel Lawhon, Kristina McMorris, Susan Meissner | $18.99 | 2 |
-| 9780840716910 | Without a Clue | Melissa Ferguson | $18.99 | 2 |
+| ISBN | Title | Author |
+|---|---|---|
+| 9781400342600 | Bees in June | Elizabeth Bass Parman |
+| 9781400344741 | The Book Club for Troublesome Women | Marie Bostwick |
+| 9781400347308 | Counting Backwards | Jacqueline Friedland |
+| 9781400245765 | Everything Is Probably Fine | Julia London |
+| 9781400337019 | Ghosts of Honolulu | Mark Harmon, Leon Carroll Jr. |
+| 9781400248605 | Ghosts of Panama | Mark Harmon, Leon Carroll Jr. |
+| 9781400252985 | Ghosts of Sicily | Mark Harmon, Leon Carroll Jr. |
+| 9780840716941 | It's All Relative | Rachel Magee |
+| 9781400237258 | The Memory of Lavender and Sage | Aimie K. Runyan |
+| 9781401688486 | The River | Michael Neale |
+| 9781400347971 | The Shark House | Sara Ackerman |
+| 9781400351305 | The Star Society | Gabriella Saab |
+| 9780840713698 | The Summer of Yes | Courtney Walsh |
+| 9780840716972 | What Not to Do on Vacation | Rachel Magee |
+| 9780785253044 | When We Had Wings | Ariel Lawhon, Kristina McMorris, Susan Meissner |
+| 9780840716910 | Without a Clue | Melissa Ferguson |
 
 ## How to add more books later
 

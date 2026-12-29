@@ -18,6 +18,10 @@ type CartAction =
 
 const STORAGE_KEY = "otp-cart-v1";
 
+function capped(quantity: number, max: number | undefined): number {
+  return max === undefined ? quantity : Math.min(quantity, max);
+}
+
 function reducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "HYDRATE":
@@ -28,7 +32,11 @@ function reducer(state: CartState, action: CartAction): CartState {
         return {
           lines: state.lines.map((l) =>
             l.lineId === action.line.lineId
-              ? { ...l, quantity: l.quantity + action.line.quantity }
+              ? {
+                  ...l,
+                  maxQuantity: action.line.maxQuantity,
+                  quantity: capped(l.quantity + action.line.quantity, action.line.maxQuantity),
+                }
               : l,
           ),
         };
@@ -38,7 +46,7 @@ function reducer(state: CartState, action: CartAction): CartState {
     case "SET_QUANTITY":
       return {
         lines: state.lines
-          .map((l) => (l.lineId === action.lineId ? { ...l, quantity: action.quantity } : l))
+          .map((l) => (l.lineId === action.lineId ? { ...l, quantity: capped(action.quantity, l.maxQuantity) } : l))
           .filter((l) => l.quantity > 0),
       };
     case "REMOVE":
@@ -48,7 +56,10 @@ function reducer(state: CartState, action: CartAction): CartState {
         lines: state.lines.flatMap((line) => {
           const next = { ...line };
           for (const issue of action.issues.filter((i) => i.lineId === line.lineId)) {
-            if (issue.available !== undefined) next.quantity = Math.min(next.quantity, issue.available);
+            if (issue.available !== undefined) {
+              next.maxQuantity = issue.available;
+              next.quantity = Math.min(next.quantity, issue.available);
+            }
             if (issue.unitPriceCents !== undefined) next.unitPriceCents = issue.unitPriceCents;
           }
           return next.quantity > 0 ? [next] : [];

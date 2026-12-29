@@ -96,6 +96,7 @@ export function BookPurchasePanel({ book }: { book: Book }) {
             variantLabel: format.label,
             unitPriceCents: format.priceCents,
             quantity: effectiveQuantity,
+            maxQuantity: book.stockCount,
             image: book.cover ?? { src: "/icon.png", width: 512, height: 512, alt: "" },
             href,
           })

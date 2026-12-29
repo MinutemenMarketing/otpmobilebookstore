@@ -53,6 +53,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Katherine Vaz, drawn from the real-life story of Portuguese immigrant and Civil War veteran John Alves. Fleeing political unrest with only what they can carry, lovers John and Mary are separated and wash up at different times in a rapidly growing mid-nineteenth-century Illinois. John becomes an educator at Jacksonville's school for the deaf, while Mary works as a gardener in Springfield for a wealthy suitor, and the two eventually reconnect in the social orbit of a rising local politician named Abraham Lincoln. The Civil War then forces an impossible choice: John must decide whether to join the Union army or stay and pursue the relationship, while Mary weighs a safer marriage against the man she actually loves. Vaz follows the two across eight decades and two continents, tracing how one wartime separation echoes through the rest of both their lives.",
+    cover: {
+      src: "/images/catalog/9781250873828-700.webp",
+      width: 700,
+      height: 1064,
+      alt: "Above the Salt by Katherine Vaz",
+    },
     formats: [],
     isbn: "9781250873828",
     publisher: "Flatiron Books",
@@ -72,6 +78,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Historical Fiction"],
     synopsis:
       "A novel by Jenni L. Walsh about Alice Marble, the real-life tennis champion who became a spy during World War II. Marble's athletic career made her a national celebrity years before American intelligence recruited her, using her fame as cover to pass information in Nazi-occupied Europe. The novel follows her into dangerous territory most readers only know her for conquering on the court, reimagining the mission that put everything she'd built at risk. Walsh builds the story around the gap between Marble's public image as a champion and the secret work she carried out largely unrecognized. It's part of a run of recent novels recovering real women whose wartime contributions were left out of the official histories.",
+    cover: {
+      src: "/images/catalog/9781400246748-700.webp",
+      width: 700,
+      height: 1069,
+      alt: "Ace, Marvel, Spy: A Novel of Alice Marble by Jenni L. Walsh",
+    },
     formats: [],
     isbn: "9781400246748",
     availability: "preorder",
@@ -186,6 +198,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A 2022 debut novel by David Sanchez, set on Florida's Gulf Coast and narrated by a young man, also named David, in rapid-fire, darkly funny prose. The semi-autobiographical story follows his path through addiction, homelessness, incarceration, and an uncertain recovery, interspersing a desperate search for drugs with stretches of rehab, reflection, and reoffending. The book deliberately works against conventional plot, and several reviewers have noted it reads more like a memoir than a novel, despite Sanchez's insistence that it isn't one. A turning point comes when David takes a literature class at a community college and something within him ignites, though the novel resists tying that moment into a tidy redemption arc. Sanchez has said he'd resist any adaptation that tried to impose more plot on the story than it actually has.",
+    cover: {
+      src: "/images/catalog/9780358572015-267.webp",
+      width: 267,
+      height: 400,
+      alt: "All Day Is a Long Time by David Sanchez",
+    },
     formats: [],
     isbn: "9780358572015",
     publisher: "Houghton Mifflin Harcourt",
@@ -205,6 +223,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Jami Attenberg following Andrea Bern, a single, childless woman in her late thirties who has spent years deflecting everyone's assumptions about what her life should look like. When her brother's newborn daughter is diagnosed with a serious illness, Andrea is pulled back into her family's orbit and forced to reckon with the choices — and avoidances — that got her here. Attenberg structures the novel in short, often biting vignettes that jump between Andrea's present-day life in Brooklyn and the family history that shaped her resistance to conventional milestones. Andrea's own artistic ambitions, abandoned years earlier, resurface alongside the family crisis, complicating any easy read of her as simply unfulfilled. The novel became known for its unsparing, very funny voice, refusing to resolve Andrea's story into either triumph or cautionary tale.",
+    cover: {
+      src: "/images/catalog/9781328915320-700.webp",
+      width: 700,
+      height: 1068,
+      alt: "All Grown Up by Jami Attenberg",
+    },
     formats: [],
     isbn: "9781328915320",
     publisher: "Mariner Books",
@@ -223,6 +247,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Romance"],
     synopsis:
       "A romance novel by Jennifer Snow about Hailey Harris, a life coach who can glimpse the future for her clients but has used that same gift to keep her own heart carefully guarded. When her ex, Liam Jensen, reenters her life, Hailey has to decide whether to trust a future she can't actually see coming. Hailey's visions work for everyone but herself, a limitation that has let her avoid facing her own unresolved feelings for Liam for years. Liam's return forces old wounds back open, including whatever originally drove the two of them apart. Snow, who writes contemporary small-town romance, uses the light paranormal premise mainly as a device for exploring how much easier it is to guide other people's love lives than your own.",
+    cover: {
+      src: "/images/catalog/9781335993953-669.webp",
+      width: 669,
+      height: 1000,
+      alt: "All Signs Point to Malibu by Jennifer Snow",
+    },
     formats: [],
     isbn: "9781335993953",
     stockCount: 5,
@@ -263,11 +293,17 @@ export const books: Book[] = [
     kind: "book",
     id: "book-all-the-other-mothers-hate-me",
     slug: "all-the-other-mothers-hate-me",
-    title: "All the Other Mothers Hate Me",
+    title: "All the Other Mothers Hate Me (Large Print)",
     author: "Sarah Harman",
     genres: ["Fiction"],
     synopsis:
       "A comic thriller by Sarah Harman about a washed-up pop star turned reluctant school mom, whose son becomes the prime suspect when a classmate goes missing on a field trip. Convinced of his innocence and distrusted by every other parent at the school gates, she sets out to find the real story herself. The novel leans into the gap between the narrator's former fame and her current life of PTA politics and playground gossip, mining both for satire. Her investigation puts her at odds with the other mothers of the title, whose suspicion of her son curdles into open hostility as the case drags on. Harman balances the mystery's real stakes against a very dark sense of humor about suburban parenting and small-town social hierarchies.",
+    cover: {
+      src: "/images/catalog/9798217067527-700.webp",
+      width: 700,
+      height: 1057,
+      alt: "All the Other Mothers Hate Me (Large Print) by Sarah Harman",
+    },
     formats: [],
     isbn: "9798217067527",
     publisher: "Diversified Publishing",
@@ -335,6 +371,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Romance"],
     synopsis:
       "A sci-fi-tinged romantic comedy by Sophie Cousens in which Chloe Fairway, newly moved back in with her parents after a bad breakup, searches for a plus-one to take to her ten-year college reunion in a near-future world where AI and algorithms have reshaped dating. The man she settles on, Rob, is charming and seemingly perfect — until his batteries start running low. Cousens blends the big twist with the mechanics of a conventional will-they-won't-they romance, letting Chloe's growing attachment complicate what starts out as a purely practical arrangement. The novel uses its AI premise to needle at real anxieties about how much of modern dating already runs on algorithms and curated personas. Reviewers have noted that the book raises more questions about the technology than it fully answers, favoring the romance and the comedy over hard world-building.",
+    cover: {
+      src: "/images/catalog/9780593718926-700.webp",
+      width: 700,
+      height: 1050,
+      alt: "And Then There Was You by Sophie Cousens",
+    },
     formats: [],
     isbn: "9780593718926",
     publisher: "Penguin",
@@ -357,12 +399,20 @@ export const books: Book[] = [
     id: "book-any-means-necessary",
     slug: "any-means-necessary",
     title: "Any Means Necessary",
-    author: "Author to be confirmed",
-    genres: ["Nonfiction"],
+    author: "Lila Herron",
+    genres: ["Fiction", "Romance"],
     synopsis:
-      "A nonfiction title now in stock at Off the Page. No further verified publication details — author, publisher, or subject — were available for this title at the time of listing, so no additional description can be confirmed without risking inaccuracy.",
+      "Lexie West, a plus-size ER nurse, gets away from a bad stretch at work by house-sitting for a friend in New York City. Then Callum Russo, a fixer for powerful people, comes back and finds her in the kitchen. They agree to share the place, and Lexie's nursing skills soon pull her into Callum's dangerous world in Lila Herron's dark romance.",
+    cover: {
+      src: "/images/catalog/9781668218891-700.webp",
+      width: 700,
+      height: 1087,
+      alt: "Any Means Necessary by Lila Herron",
+    },
     formats: [],
     isbn: "9781668218891",
+    publisher: "Atria/Emily Bestler Books",
+    publicationDate: "2026",
     availability: "preorder",
     demoPricing: true,
     status: "review",
@@ -376,6 +426,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Jonny Lambert, published by Tiger Tales, following Buttons the dog and his rubber ducky as they watch the world rush past from a window. Buttons spots a flutter of blue — a small, delicate butterfly — and follows it around his local streets, in a gentle, mindful story about noticing small things. Lambert, who both writes and illustrates the book, builds the story around slowing down rather than any traditional plot conflict. The book is aimed at readers roughly three to seven, and it's part of a run of quiet, nature-focused picture books Lambert has become known for. Reviewers have described it as lyrical and thought-provoking, more interested in mood than incident.",
+    cover: {
+      src: "/images/catalog/9781664300552-700.webp",
+      width: 700,
+      height: 804,
+      alt: "As the World Goes By by Jonny Lambert",
+    },
     formats: [],
     isbn: "9781664300552",
     publisher: "Tiger Tales",
@@ -539,6 +595,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Historical Fiction"],
     synopsis:
       "A novel by Mario Escobar set during the Spanish Civil War, following Barbara Spiel, a woman who finds solace in books and is determined to realize her dream of opening a bookshop in 1930s Madrid. As war closes in on the city, her bookshop becomes both a refuge and a target, including a Falangist attack on its windows that the novel draws in deliberate parallel to attacks on Jewish bookstores happening at the same time in Germany. Escobar frames the conflict as a struggle over the soul of a nation as much as a military one, with Barbara's devotion to literature standing in direct opposition to the intolerance closing in around her. The Spanish-language edition is titled La librera de Madrid. The English edition, from Harper Muse, positions it as both a tribute to booksellers and a story of hope persisting inside intolerance.",
+    cover: {
+      src: "/images/catalog/9781400347476-700.webp",
+      width: 700,
+      height: 1062,
+      alt: "A Bookseller in Madrid by Mario Escobar",
+    },
     formats: [],
     isbn: "9781400347476",
     publicationDate: "2025",
@@ -579,6 +641,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A picture book by Rhys Kitson about a dog who insists the only correct way to bark is to say 'bork' — no matter what every other dog in the neighborhood thinks. A funny, dog-eared argument about how many ways there really are to say the same thing. The book turns a simple, silly premise — one dog's stubborn insistence on his own version of a universal sound — into a gentle lesson about tolerating different ways of expressing the same idea. Kitson builds the humor around the other dogs' increasingly exasperated attempts to correct him, none of which land. It's aimed at very young readers and leans entirely on repetition and absurdity rather than a complex plot.",
+    cover: {
+      src: "/images/catalog/9781503763678-700.webp",
+      width: 700,
+      height: 700,
+      alt: "Bork by Rhys Kitson",
+    },
     formats: [],
     isbn: "9781503763678",
     availability: "preorder",
@@ -614,13 +682,20 @@ export const books: Book[] = [
     id: "book-bright-lights-and-summer-nights",
     slug: "bright-lights-and-summer-nights",
     title: "Bright Lights and Summer Nights",
-    author: "Author to be confirmed",
-    genres: ["Fiction"],
+    author: "Kat Singleton",
+    genres: ["Fiction", "Romance"],
     synopsis:
-      "A novel now in stock at Off the Page. The catalog's ISBN for this title does not match any edition confirmed through standard book databases, including other books that share this title, so the author and publication details could not be verified without risking misattribution. This entry will be corrected once the edition can be confirmed against the physical book or its packaging.",
+      "Out of work and single, the narrator goes to the Hamptons to lie low and ends up kissing a stranger at a private party. The stranger is Preston Rhodes, quarterback of the Manhattan Mambas, who needs a fake girlfriend for the week of his sister's wedding. Kat Singleton's romance follows that week as the act gets harder to keep up.",
+    cover: {
+      src: "/images/catalog/9781649379801-700.webp",
+      width: 700,
+      height: 1049,
+      alt: "Bright Lights and Summer Nights by Kat Singleton",
+    },
     formats: [],
     isbn: "9781649379801",
-    publicationDate: "2024",
+    publisher: "Entangled Publishing",
+    publicationDate: "2026",
     availability: "preorder",
     demoPricing: true,
     status: "review",
@@ -658,6 +733,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A Paper Mill Press Classics edition of Jack London's The Call of the Wild, following Buck, a domesticated dog stolen from his California home and sold into brutal service as a sled dog in the Klondike Gold Rush. As he's passed from owner to owner, Buck sheds civilization's hold on him and answers an older, wilder instinct. London drew on his own time in the Yukon during the gold rush, and the novel's unsentimental depiction of violence and survival was unusual for its era's animal fiction. Buck's final owner, John Thornton, gives him the one relationship built on genuine affection rather than exploitation, making the dog's eventual choice to leave human society behind land as something closer to tragedy than triumph. Since its 1903 publication, the novella has remained one of the most widely read American adventure stories, as much a meditation on instinct and domestication as a survival tale.",
+    cover: {
+      src: "/images/catalog/9781926444185-322.webp",
+      width: 322,
+      height: 500,
+      alt: "The Call of the Wild (Paper Mill Press Classics) by Jack London",
+    },
     formats: [],
     isbn: "9781926444185",
     stockCount: 3,
@@ -699,6 +780,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A dark paranormal romance by Harper L. Woods, first in the Coven of Bones series, about Willow Madizza, who was raised and trained as a weapon against the very coven that stole her family's birthright. She enrolls at that coven's secret school under a false identity, determined to destroy it from the inside. Willow's mission puts her in direct contact with the coven's heirs, including a love interest whose loyalty to the institution she's sworn to bring down complicates her plan at every turn. Woods leans into enemies-to-lovers tension alongside the revenge plot, letting Willow's growing attachments threaten the single-minded resolve she arrived with. The book launched a series that found a large readership among romantasy fans drawn to its mix of dark academia setting and morally compromised protagonists.",
+    cover: {
+      src: "/images/catalog/9781250344267-700.webp",
+      width: 700,
+      height: 1026,
+      alt: "The Coven by Harper L. Woods",
+    },
     formats: [],
     isbn: "9781250344267",
     availability: "preorder",
@@ -738,6 +825,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Wade Hudson, illustrated by Don Tate, following a Black mother who votes for the first time in 1969 and brings her sons along, concluding with the family celebrating the election of Barack Obama in 2008. Hudson based the story loosely on a real memory of how excited his own mother was to vote for the first time. The book frames voting as a multigenerational inheritance, with each election the family witnesses adding another layer to what the boys understand about the right their mother once didn't have. Tate's illustrations carry the story's emotional weight across four decades of change, from the mother's nervous first ballot to the family's shared pride decades later. The book received a BCALA Best of the Best designation and was praised for making the history of voting rights legible to young readers without talking down to them.",
+    cover: {
+      src: "/images/catalog/9780593615744-700.webp",
+      width: 700,
+      height: 900,
+      alt: "The Day Madear Voted by Wade Hudson",
+    },
     formats: [],
     isbn: "9780593615744",
     publisher: "Penguin Young Readers",
@@ -779,6 +872,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Melissa Broder, author of Milk Fed, about a woman who checks into a Best Western near Death Valley to escape her father's hospital room and her husband's chronic illness at home. Wandering into the desert, she finds — and enters — an impossibly enormous cactus, in a strange, darkly funny reckoning with grief and mortality. Inside the cactus, the narrator confronts a hallucinatory, interior landscape that forces her to sit with everything she's been avoiding about her father's decline and her own marriage. Broder's prose stays caustic and very funny even as the novel pushes deeper into existential territory, refusing to let grief flatten the narrator's voice into pure solemnity. The result sits somewhere between surrealist fable and genuine portrait of a woman unable to keep outrunning two slow-motion losses at once.",
+    cover: {
+      src: "/images/catalog/9781668024843-657.webp",
+      width: 657,
+      height: 1000,
+      alt: "Death Valley by Melissa Broder",
+    },
     formats: [],
     isbn: "9781668024843",
     publisher: "Scribner",
@@ -821,6 +920,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A dual biography by Lili Anolik of writers Joan Didion and Eve Babitz, who moved in the same 1960s and '70s Los Angeles circles as rivals, friends, and foils to each other. Built partly from a cache of Babitz's own letters and journals discovered after her death, it reconstructs a literary rivalry that shaped how both women wrote about their city. Anolik argues that Babitz, long overshadowed by Didion's cooler, more canonized reputation, deserves equal credit for defining L.A.'s literary identity, and she uses the newly unearthed letters to complicate the standard story of their relationship. The book moves between biography and cultural criticism, using the two writers' competing visions of Los Angeles glamour and decay as a lens on the era itself. Anolik had previously written a biography of Babitz alone, and this book extends that project by setting her directly against the writer she's most often compared to.",
+    cover: {
+      src: "/images/catalog/9781668065488-700.webp",
+      width: 700,
+      height: 1057,
+      alt: "Didion and Babitz by Lili Anolik",
+    },
     formats: [],
     isbn: "9781668065488",
     publisher: "Scribner",
@@ -863,6 +968,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A Marvel tie-in novel by James Lovegrove, retelling the early Doctor Strange comics by Stan Lee and Steve Ditko as a single, cohesive prose narrative. When arrogant physician Stephen Strange loses the ability to wield a surgeon's knife, he embarks on a path of self-reflection that leads him to the Ancient One and a new life as a student of the mystic arts. The novel covers foundational characters who defined Doctor Strange over the years, including Wong and Clea, with his rivalry with fellow student Baron Mordo driving much of the conflict. Strange's training eventually pulls him into the Dark Dimension, ruled by the demon Dormammu, in one of the book's largest set pieces. One reviewer called it a well-executed novelization with an episodic, mini-series feel, offering longtime fans little new but giving newcomers a clean entry point into Strange's origin.",
+    cover: {
+      src: "/images/catalog/9781803362571-662.webp",
+      width: 662,
+      height: 1000,
+      alt: "Doctor Strange: Dimension War by James Lovegrove",
+    },
     formats: [],
     isbn: "9781803362571",
     publisher: "Titan Books",
@@ -951,6 +1062,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A novel by M.L. Stedman, her second after The Light Between Oceans, set in remote Western Australia in 1958, where for generations the MacBride family has worked a vast sheep station called Meredith Downs. The book opens with a moment's inattention that shatters the lives of the MacBride family, and follows the surviving members as they keep working the land while dealing with the fallout. Stedman spends the novel's second half tracking how that single accident ripples through the family across the following decades, reshaping marriages, inheritances, and the relationships between parents and children. The sheep station itself, isolated and demanding, becomes as much a character as any person in the book, its rhythms both sustaining the family and trapping them. Reviewers have called it captivating and distressing in equal measure, a sweeping family drama spanning the latter half of the twentieth century.",
+    cover: {
+      src: "/images/catalog/9781668219614-700.webp",
+      width: 700,
+      height: 1062,
+      alt: "A Far-Flung Life by M. L. Stedman",
+    },
     formats: [],
     isbn: "9781668219614",
     availability: "preorder",
@@ -966,6 +1083,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A dual biography of Generals Douglas MacArthur and Jonathan Wainwright, by Jonathan Horn, centered on the defense of the Philippines in early World War II. Both men were West Pointers with deep ties to the islands, but Horn's real focus is Wainwright, who took command after MacArthur was ordered to Australia and stayed with the American troops who couldn't escape, eventually becoming the highest-ranking American prisoner of the Japanese. Horn argues that MacArthur, by contrast, bungled the campaign and stayed relatively safe and well-fed while his men starved and surrendered, and that he later tried to quash efforts to award Wainwright the Congressional Medal of Honor. The book draws on diaries, letters, and previously unexplored papers to reconstruct both men's choices in granular detail. Critical reception split along similar lines: reviewers praised the book for bringing Wainwright out of MacArthur's shadow, while treating MacArthur's reputation in these pages with open skepticism.",
+    cover: {
+      src: "/images/catalog/9781668010075-700.webp",
+      width: 700,
+      height: 1057,
+      alt: "The Fate of the Generals: MacArthur by Jonathan Horn",
+    },
     formats: [],
     isbn: "9781668010075",
     publicationDate: "2025",
@@ -978,12 +1101,20 @@ export const books: Book[] = [
     id: "book-flesh",
     slug: "flesh",
     title: "Flesh",
-    author: "Author to be confirmed",
+    author: "David Szalay",
     genres: ["Fiction"],
     synopsis:
-      "A novel by David Szalay, winner of the 2025 Booker Prize — this listing is the hardcover edition of Flesh, a different printing of the same book carried elsewhere in the catalog under ISBN 9781982122805. It follows István from age fifteen, when an affair with an older neighbor ends in a death that derails his life, through the army, a London bouncer job, and an unexpected path into wealth and fatherhood. Told in spare, often elliptical prose, it traces a man who seems to drift through the biggest moments of his own life rather than choose them. Booker judges praised the book's singular style, in which major events are often only hinted at after the fact, making István's passivity as much the novel's subject as its method. See the paperback listing elsewhere in the catalog for the same novel under its other ISBN.",
+      "István is a shy teenager living with his mother in a Hungarian apartment complex when a series of events cuts him off from everyone around him. David Szalay follows him over several decades in short, spare scenes as other people's goodwill and self-interest carry him far from home. This is the hardcover edition of the 2025 Booker Prize winner.",
+    cover: {
+      src: "/images/catalog/9781982122799-700.webp",
+      width: 700,
+      height: 1057,
+      alt: "Flesh by David Szalay",
+    },
     formats: [],
     isbn: "9781982122799",
+    publisher: "Scribner",
+    publicationDate: "2025",
     availability: "preorder",
     demoPricing: true,
     status: "review",
@@ -1021,6 +1152,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by Lisa Marie Presley, completed by her daughter Riley Keough after Presley's death. Presley began the project in late 2022 and asked Keough for help; a month later, at 54, she was dead, and Keough took it upon herself to finish her mother's final work using hours of audio tapes Presley had left behind. The book takes its title from a lyric in 'Where No One Stands Alone,' a duet Presley recorded with archival recordings of her father, Elvis, more than fifty years after he first released the song. It's told in two alternating voices — Presley's own words from the tapes, and Keough's reflections completing the account — covering Presley's childhood at Graceland, her relationships with both her parents, and her lifelong struggles with addiction and grief. It became a bestseller and an Oprah's Book Club pick, read as much as a mother-daughter collaboration finished under tragic circumstances as for its content.",
+    cover: {
+      src: "/images/catalog/9780593733875-700.webp",
+      width: 700,
+      height: 1058,
+      alt: "From Here to the Great Unknown by Lisa Marie Presley, Riley Keough",
+    },
     formats: [],
     isbn: "9780593733875",
     stockCount: 4,
@@ -1068,7 +1205,7 @@ export const books: Book[] = [
       src: "/images/catalog/9781645661900-700.webp",
       width: 700,
       height: 1054,
-      alt: "A Harvest of Hearts (Deluxe Stenciled Edges) by Author to be confirmed",
+      alt: "A Harvest of Hearts (Deluxe Stenciled Edges) by Andrea Eames",
     },
     formats: [],
     isbn: "9781645661900",
@@ -1132,9 +1269,15 @@ export const books: Book[] = [
     slug: "if-we-never-end",
     title: "If We Never End (Deluxe Limited Edition)",
     author: "Laura Taylor Namey",
-    genres: ["Fiction"],
+    genres: ["Fiction", "Romance"],
     synopsis:
-      "A deluxe limited edition novel by Laura Taylor Namey, published by Allen & Unwin. It continues Namey's run of romance novels built around young women navigating love, grief, and cultural identity across different settings, following the structure that made her earlier books, including The Library of Lost Things and A Cuban Girl's Guide to Tea and Tomorrow, into reader favorites. This edition packages the novel with deluxe design elements aimed at collectors and longtime fans of Namey's work rather than offering a different story from the standard printing. Namey's novels typically foreground close family relationships and specific cultural detail alongside the central romance, and reviewers of her other work have praised her ability to balance both without letting either overwhelm the story. Further plot specifics for this particular title were not confirmed through reliable sources, so this description is intentionally limited to what can be verified.",
+      "Sylvie Castellano is spending another summer with her aunt Viv when she finds a vintage gold watch at a thrift store. Turning its dial summons Penn, a ghost who doesn't know how he died, and Sylvie offers to help him find out. Laura Taylor Namey's romance follows their road trips and beach bonfires as the two fall for each other.",
+    cover: {
+      src: "/images/catalog/9781547618057-700.webp",
+      width: 700,
+      height: 1059,
+      alt: "If We Never End (Deluxe Limited Edition) by Laura Taylor Namey",
+    },
     formats: [],
     isbn: "9781547618057",
     publisher: "Allen & Unwin",
@@ -1151,6 +1294,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Marilynne Robinson, part of her Gilead series and an Oprah's Book Club pick, centered on John Ames 'Jack' Boughton — the troubled, perpetually disappointing son of a Presbyterian minister. The book follows Jack's interracial relationship with Della Miles, a Black schoolteacher, in 1950s St. Louis, in a world that makes no room for the life they're trying to build. Robinson, writing in the same spare, theologically searching prose that defined the earlier Gilead novels, gives Jack — long seen only through other characters' disappointment in him — his own interior life for the first time. The relationship with Della forces Jack to confront both his own self-destructive patterns and the concrete legal and social dangers interracial couples faced in 1950s Missouri. The novel deepens the moral questions Robinson has pursued across the whole series: grace, unworthiness, and whether either is something a person can actually earn.",
+    cover: {
+      src: "/images/catalog/9781250832917-700.webp",
+      width: 700,
+      height: 1074,
+      alt: "Jack by Marilynne Robinson",
+    },
     formats: [],
     isbn: "9781250832917",
     publisher: "Picador",
@@ -1187,6 +1336,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Children's"],
     synopsis:
       "A Paper Mill Press Classics edition of Rudyard Kipling's The Jungle Book, collecting the stories of Mowgli, a human boy raised by wolves in the Indian jungle under the watchful guidance of the bear Baloo and the panther Bagheera. The stories follow Mowgli's uneasy place between two worlds, accepted by the jungle's animal society even as the tiger Shere Khan hunts him as a threat to that same order. Kipling's tales, first published in 1894, established the jungle's own code of law and conduct, a framework later adaptations have often flattened into simpler good-versus-evil terms. Beyond Mowgli, the collection includes other animal stories, including the mongoose tale 'Rikki-Tikki-Tavi,' which has become nearly as famous on its own. The book remains a foundational work of animal fantasy, still shaping how later writers imagine a self-governing world of talking beasts.",
+    cover: {
+      src: "/images/catalog/9781926444291-308.webp",
+      width: 308,
+      height: 500,
+      alt: "The Jungle Book (Paper Mill Press Classics) by Rudyard Kipling",
+    },
     formats: [],
     isbn: "9781926444291",
     publisher: "Paper Mill Press",
@@ -1203,6 +1358,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Cynthia D'Aprix Sweeney, author of The Nest, tracking the fallout of an affair in 1970s Rochester, New York across two generations. The story opens in 1977, as change comes to a city whose fortunes are tied to major employers like Eastman Kodak and Xerox, and it rotates between two families: parents Nina and Sam and their daughters Clara and Bridie, and parents Honey and Finn and their children Dune and Fern. A central betrayal — Nina and Finn's elopement — sends long-lasting effects rippling through both households, shaping the children's adult lives decades after the fact. Sweeney, who made her name with a different kind of family fracture in The Nest, applies the same eye for domestic fallout to a slower-burning, generational kind of damage. The publisher describes it as a wise and probing look at love and desire, mothers and daughters, loss and grief.",
+    cover: {
+      src: "/images/catalog/9780063377684-663.webp",
+      width: 663,
+      height: 1000,
+      alt: "Lake Effect by Cynthia D'Aprix Sweeney",
+    },
     formats: [],
     isbn: "9780063377684",
     publisher: "HarperCollins",
@@ -1224,7 +1385,7 @@ export const books: Book[] = [
       src: "/images/catalog/9781250372031-700.webp",
       width: 700,
       height: 1063,
-      alt: "Last Night in Brooklyn by Author to be confirmed",
+      alt: "Last Night in Brooklyn by Xochitl Gonzalez",
     },
     formats: [],
     isbn: "9781250372031",
@@ -1243,6 +1404,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Mystery & Thriller"],
     synopsis:
       "A debut novel by Kerryn Mayne, shortlisted for Australia's Ned Kelly debut crime award, about Lenny Marks, a structured, routine-bound woman whose carefully controlled life starts to come apart. As old memories resurface, Lenny finds herself navigating new worlds of friendship and romance while confronting fears and a past she's spent years avoiding. A childhood imaginary friend named Malcolm turns out to be more than he first appears, a revelation that reframes much of what the reader has assumed about Lenny's history. Mayne writes Lenny as a character who experiences the world differently from those around her, and reviewers have praised the novel as an affecting portrait of that difference rather than a simple quirky-heroine setup. The book is ultimately a story about loss and grief as much as its mystery-tinged title suggests, asking whether Lenny will, in fact, get away with murder.",
+    cover: {
+      src: "/images/catalog/9781250340108-700.webp",
+      width: 700,
+      height: 1064,
+      alt: "Lenny Marks Gets Away With Murder by Kerryn Mayne",
+    },
     formats: [],
     isbn: "9781250340108",
     publisher: "St. Martin's Press",
@@ -1286,6 +1453,12 @@ export const books: Book[] = [
     genres: ["Children's", "Nonfiction"],
     synopsis:
       "A nonfiction picture book by Rina Singh about wildlife conservationist Rasila Vadher and her work protecting India's Asiatic lions. Vadher grew up near the Gir Forest, the last wild home of the Asiatic lion, and the book follows her path from a childhood spent around the animals to becoming one of the few women working as a forest guard and conservationist in the region. Singh frames Vadher's story as proof that conservation work in India has historically excluded women, making her career a quiet act of defiance as much as a scientific one. The book includes real detail about the lions themselves — their shrinking habitat, the threats they face, and the community efforts keeping the population from disappearing entirely. It's aimed at young readers as both a conservation story and a portrait of a woman succeeding in a field that didn't expect her.",
+    cover: {
+      src: "/images/catalog/9781951836849-700.webp",
+      width: 700,
+      height: 879,
+      alt: "The Lion Queen by Rina Singh",
+    },
     formats: [],
     isbn: "9781951836849",
     publisher: "Cameron + Company",
@@ -1328,6 +1501,12 @@ export const books: Book[] = [
     genres: ["Romance"],
     synopsis:
       "A dark romantic comedy by Lucy Smoke, pairing mafia-world danger with humor as two very different lives collide. The novel follows a woman whose ordinary life is upended when she finds herself entangled with a mafia family, forced to navigate both the real threat they pose and an increasingly complicated attraction to one of its members. Smoke leans into the genre's established tropes — danger, possessiveness, a love interest who is also objectively terrifying — while keeping the tone light enough that the comedy and the menace coexist rather than cancel each other out. The mismatch between the protagonist's everyday expectations and the family's criminal world supplies much of the book's humor, even as the plot's stakes stay genuinely high. It's part of a crowded, popular subgenre of dark mafia romance, distinguished mainly by Smoke's comic touch.",
+    cover: {
+      src: "/images/catalog/9781538774977-700.webp",
+      width: 700,
+      height: 1066,
+      alt: "Married to the Mafia by Lucy Smoke",
+    },
     formats: [],
     isbn: "9781538774977",
     stockCount: 4,
@@ -1344,6 +1523,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Jeanette Fazzari Jones, illustrated by Jaclyn Sinquett, following young narrator Felicia and her grandparents as they cook the family's traditional spaghetti and meatballs together, hoping the process will help Grandpa's fading memory. Grandpa no longer remembers much, but he loves to help cook, and the story's quiet premise asks whether taste and smell might reach him when conversation can't. It's Jones's debut picture book, built around a sensory, food-centered approach to a subject — memory loss in the family — that's rarely tackled this directly for young children. Backmatter includes a glossary of Italian words and a real recipe for tomato sauce and meatballs, extending the book's themes of food, family, and heritage past the story itself. Kirkus called it a sweet tale about the power of food, laced with meaningful lessons, without flattening the grief underneath it.",
+    cover: {
+      src: "/images/catalog/9781662512049-700.webp",
+      width: 700,
+      height: 906,
+      alt: "Meatballs for Grandpa by Jeanette Fazzari Jones, Jaclyn Sinquett",
+    },
     formats: [],
     isbn: "9781662512049",
     stockCount: 2,
@@ -1363,6 +1548,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Historical Fiction"],
     synopsis:
       "A novel by Janet Skeslien Charles, author of The Paris Library, following a librarian who rebuilds French libraries after World War I. Charles bases the novel on the real postwar work of American librarians who traveled to France to restock and reopen libraries devastated by the fighting, part of a larger effort to rebuild civic and cultural life alongside physical infrastructure. The protagonist's work putting books back into the hands of a traumatized population becomes its own form of postwar repair, distinct from but related to the more famous reconstruction efforts historians usually foreground. Charles, who worked at the American Library in Paris herself, brings the same close attention to library history and culture that distinguished The Paris Library's World War II setting. The novel extends her interest in librarians as unlikely wartime heroes, moving the focus back a generation to the aftermath of the First World War.",
+    cover: {
+      src: "/images/catalog/9781668008997-700.webp",
+      width: 700,
+      height: 1087,
+      alt: "Miss Morgan's Book Brigade by Janet Skeslien Charles",
+    },
     formats: [],
     isbn: "9781668008997",
     stockCount: 3,
@@ -1420,6 +1611,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A biography of Edda Mussolini, by Caroline Moorehead, tracing the life of the dictator's eldest daughter and the woman the subtitle calls the most dangerous woman in Europe. Edda married Count Galeazzo Ciano, who became Mussolini's foreign minister, and she wielded real political influence of her own well beyond what her position as a dictator's daughter would normally allow. Moorehead traces her life from fascist Italy's rise through the war years, when Edda's relationship with her father curdled after Ciano voted to remove Mussolini from power — a vote for which Mussolini had Ciano executed, with Edda's desperate attempts to save her husband's life ending in failure. The biography treats Edda as both perpetrator and victim of the regime she grew up inside, neither excusing her complicity nor reducing her to a footnote in her father's story. Moorehead, known for meticulously researched histories of women under fascism, grounds the book in extensive archival work on a figure largely overshadowed by her father's infamy.",
+    cover: {
+      src: "/images/catalog/9780062967268-662.webp",
+      width: 662,
+      height: 1000,
+      alt: "Mussolini's Daughter: The Most Dangerous Woman in Europe by Caroline Moorehead",
+    },
     formats: [],
     isbn: "9780062967268",
     publisher: "HarperCollins",
@@ -1438,6 +1635,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A poetry and short-story collection for children by Michael Morpurgo, illustrated by Yuval Zommer, inspired by the woods around Morpurgo's own home and presented as his love letter to trees. The book takes its title from a Ted Hughes poem and pairs poems with short stories narrated from unusual perspectives — one piece is told by an ancient olive tree that remembers Odysseus and Penelope, another by a tiny sapling a refugee carries as a reminder of home. Each piece focuses on a different kind of tree, from the oak to the cedar to the eucalyptus, using each species' particular qualities to shape its story. Zommer's detailed illustrations run throughout, rewarding repeated browsing rather than a single read-through. Aimed at readers roughly five to twelve, the collection treats trees as living witnesses to history rather than simple scenery.",
+    cover: {
+      src: "/images/catalog/9781529094794-700.webp",
+      width: 700,
+      height: 883,
+      alt: "My Heart Was a Tree: Poems and Thoughts by Michael Morpurgo, Yuval Zommer",
+    },
     formats: [],
     isbn: "9781529094794",
     publisher: "Pan Macmillan",
@@ -1456,6 +1659,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A 2024 cocktail book tied to the Yellowstone television franchise, by Lex Taylor and Nathan Gurr, collecting 75 recipes inspired by the flagship show and its 1883 and 1923 prequels. The 208-page book pairs each drink with photographs, brief histories of the spirits favored by the show's characters, and additional context tying the recipes back to specific moments in the series. Gurr is a spirits expert specializing in American whiskeys who has worked as a beverage director for New York's Zabar family restaurants, while Taylor is a chef known for winning Esquire's 'The Next Great Burger' competition and appearing on Chopped and Beat Bobby Flay. One featured recipe, the Heartless Cowgirl, calls for white dog whiskey or moonshine, amaro, and a habanero cola syrup. TV Line called it 'the Yellowstone gift that keeps on giving,' aimed squarely at fans of the show's rugged Western aesthetic.",
+    cover: {
+      src: "/images/catalog/9781507222836-700.webp",
+      width: 700,
+      height: 933,
+      alt: "The Official Yellowstone Bar Book by Lex Taylor, Nathan Gurr",
+    },
     formats: [],
     isbn: "9781507222836",
     publicationDate: "2024",
@@ -1472,6 +1681,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A nonfiction picture book about polar regions, by Leisa Stewart-Sharpe, illustrated by Kim Smith, published as a companion to the BBC Earth Frozen Planet series narrated by Sir David Attenborough, with a foreword by Chris Packham. The 64-page book introduces young readers to the mystery, wonder, and beauty of the quarter of the world that's permanently frozen, covering animals like seal pups, a Greenland shark, and a walrus alongside environments from icebergs to frozen forests. Stewart-Sharpe, a trained journalist turned children's author, specializes in turning hard science into vivid nonfiction for young readers, while Smith is a bestselling illustrator of more than thirty picture books. The book is aimed at readers roughly four to eight, and it's a direct companion to the Frozen Planet II series rather than a tie-in to any single episode. It's part of a run of climate- and nature-focused nonfiction picture books built around major nature documentaries.",
+    cover: {
+      src: "/images/catalog/9781665972888-700.webp",
+      width: 700,
+      height: 843,
+      alt: "Our Frozen Planet by Leisa Stewart-Sharpe, Kim Smith",
+    },
     formats: [],
     isbn: "9781665972888",
     stockCount: 5,
@@ -1514,6 +1729,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Renée Ahdieh, her adult debut, about Jia Song, a young lawyer pulled into crisis when a client family's billion-dollar Korean beauty empire starts cracking open. Chasing the truth across continents, Jia uncovers just how much the family's glossy public image is hiding. Ahdieh, previously known for YA fantasy including The Wrath and the Dawn, shifts here to adult thriller territory, trading fairy-tale retellings for the specific, high-gloss world of international luxury business. Jia's legal training gives her the tools to start pulling at the family's carefully managed public narrative, but each discovery pulls her further from the safe, professional distance she started with. The beauty empire's global reach gives Ahdieh room to move the story across multiple countries, using the industry's obsession with image as a direct metaphor for the family secrets the plot keeps uncovering. It's a notable genre pivot for Ahdieh, aimed at introducing her established fan base to a very different kind of story.",
+    cover: {
+      src: "/images/catalog/9781250897954-700.webp",
+      width: 700,
+      height: 1064,
+      alt: "Park Avenue by Renée Ahdieh",
+    },
     formats: [],
     isbn: "9781250897954",
     availability: "preorder",
@@ -1529,6 +1750,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Valerie Flournoy, illustrated by Jerry Pinkney, about Tanya, a young girl who helps her grandmother and mother make a quilt from the family's old clothing. Each patch of fabric carries its own story — a worn-out shirt, a favorite dress — and piecing them together becomes a way of stitching the family's own history into something new. When Tanya's grandmother falls ill partway through the project, Tanya takes up the work herself, determined to finish the quilt even without her grandmother's guidance. Flournoy's text and Pinkney's warm, detailed illustrations work together to treat the quilt as a genuine family heirloom rather than a simple craft project, giving weight to the labor and memory stitched into it. First published in 1985, the book won a Coretta Scott King Illustrator Award and has remained a staple of multigenerational family storytelling in classrooms and libraries for decades.",
+    cover: {
+      src: "/images/catalog/9780803700970-700.webp",
+      width: 700,
+      height: 871,
+      alt: "The Patchwork Quilt by Valerie Flournoy",
+    },
     formats: [],
     isbn: "9780803700970",
     publisher: "Dial Books for Young Readers",
@@ -1546,6 +1773,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by veterinarian Dr. Amy Attas, drawn from decades running City Pets, the Manhattan house-call practice she founded in 1992 to treat animals in the homes of wealthy and famous New Yorkers. The stories are organized thematically by chapter rather than chronologically, mixing humor, compassion, and a hint of city snark as Attas moves between clients' apartments and their pets' very different personalities and problems. A personal thread runs through the book as well: Attas meets her now-husband through his dog, a detail that becomes one of the memoir's more unexpected throughlines. The book doesn't shy away from harder material either, including chapters that deal with pet illness and loss alongside its lighter anecdotes. Critics have repeatedly compared it to James Herriot's All Creatures Great and Small, recast for the specific absurdities and intimacies of practicing veterinary medicine among New York's elite.",
+    cover: {
+      src: "/images/catalog/9780593715673-700.webp",
+      width: 700,
+      height: 1050,
+      alt: "Pets and the City: True Tales of a Manhattan House Call Veterinarian by Amy Attas",
+    },
     formats: [],
     isbn: "9780593715673",
     publisher: "Penguin",
@@ -1580,6 +1813,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Ishmael Beah, author of A Long Way Gone, about Benjamin and Bockarie, two friends who return to their ruined hometown of Imperi after Sierra Leone's civil war. As more survivors trickle back, the two take up their old posts as teachers and try to rebuild a working community from a village stripped of food, order, and nearly everyone they once knew. Beah, who survived the war himself as a former child soldier, shifts from the memoir that made him famous to fiction, using the novel to imagine what comes after the fighting stops rather than the fighting itself. The town's slow reconstruction — schools reopening, markets reforming, old social roles reasserting themselves — becomes a quiet counter-narrative to the war's violence, insisting on the ordinary work of rebuilding as its own kind of heroism. Radiance of Tomorrow was praised for extending the story Beah's memoir left unfinished: not how a country falls apart, but how it tries, imperfectly, to put itself back together.",
+    cover: {
+      src: "/images/catalog/9780374535032-700.webp",
+      width: 700,
+      height: 1054,
+      alt: "Radiance of Tomorrow by Ishmael Beah",
+    },
     formats: [],
     isbn: "9780374535032",
     publisher: "Farrar, Straus and Giroux",
@@ -1598,6 +1837,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A biography of Kobe Bryant's early career, by sportswriter Mike Sielski, covering his life from Philadelphia to Italy to Lower Merion High School, through his NBA draft and acquisition by the Lakers. The book ends in the summer of 1997, after Kobe's first NBA season concludes with a loss to the Utah Jazz in the Western Conference Semifinals. Sielski had access to previously unpublished interviews conducted with Bryant during his senior season and early professional days, giving the book firsthand material not available to most earlier accounts of his rise. The book is centered specifically on Bryant's formative years rather than his full career, treating his high school dominance and the gamble of entering the NBA draft straight from Lower Merion as the foundation for everything that followed. Reviews were largely positive, with Publishers Weekly calling it a riveting chronicle of Bryant's youth, while one review noted the book loses some momentum once the focus shifts away from his exploits on the court.",
+    cover: {
+      src: "/images/catalog/9781250275721-700.webp",
+      width: 700,
+      height: 1043,
+      alt: "The Rise: Kobe Bryant and the Pursuit of Immortality by Mike Sielski",
+    },
     formats: [],
     isbn: "9781250275721",
     publisher: "St. Martin's Press",
@@ -1616,6 +1861,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A nonfiction picture book about the Sahara's dust fertilizing the Amazon, by Jilanne Hoffmann, illustrated by Eugenia Mello. The book traces the real scientific journey of mineral-rich dust that blows off the Sahara Desert, crosses the entire Atlantic Ocean, and settles into the Amazon rainforest, where it replenishes nutrients the rainforest's own soil can't retain. Hoffmann builds the science into a narrative arc that follows individual dust particles on their thousands-of-miles journey, giving an invisible atmospheric process a story young readers can actually follow. Mello's illustrations track that journey visually across the book's pages, mapping the scale of the connection between two continents that otherwise seem entirely unrelated. It's part of a growing set of nonfiction picture books that use a single surprising ecological fact as the spine for a much larger lesson about how interconnected the planet's systems really are.",
+    cover: {
+      src: "/images/catalog/9781797211756-700.webp",
+      width: 700,
+      height: 575,
+      alt: "A River of Dust: The Life-Giving Link Between North Africa and the Amazon by Jilanne Hoffmann, Eugenia Mello",
+    },
     formats: [],
     isbn: "9781797211756",
     publisher: "Chronicle Books",
@@ -1634,6 +1885,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Sharon Skinner, illustrated by Ward Jenkins, about José, a boy who dreams of flying and saves up to buy a pair of rocket-powered shoes that let him jet into the atmosphere. His aerial stunts — spins, kicks, airborne tricks — cause such a ruckus around town that the mayor bans the shoes and shuts down the factory that makes them. Written in rhyme, the book turns José's dilemma into a question about when it's okay to break the rules: will he risk defying the ban to keep doing what he loves, or to help someone else who needs him to? Skinner builds the story's momentum through its bouncing, rhyming text, matching the kinetic energy of José's flying with the language itself. The book has been used in classrooms as an adventure story that doubles as a prompt for discussing fairness and rule-breaking with early readers.",
+    cover: {
+      src: "/images/catalog/9781454921523-700.webp",
+      width: 700,
+      height: 798,
+      alt: "Rocket Shoes by Sharon Skinner, Ward Jenkins",
+    },
     formats: [],
     isbn: "9781454921523",
     publisher: "Sterling Children's Books",
@@ -1652,6 +1909,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book about a girl and her grandmother bartering at the market for a traditional Saturday sancocho, by Leyla Torres. The grandmother sends the girl out with only a few items to trade — no money — and the book follows her as she moves from stall to stall, swapping goods up the chain until she's gathered everything needed for the family's weekly stew. Each trade reflects the specific, communal rhythms of an open-air market, with vendors who know the family and barter as a form of ongoing relationship rather than a simple transaction. Torres, who has written several picture books rooted in Latin American market culture, uses the sancocho as both a culinary and social anchor, tying the dish to the neighborhood that makes it possible. The book doubles as a gentle introduction to barter economics for young readers, embedded entirely in a warm, specific family tradition.",
+    cover: {
+      src: "/images/catalog/9781250825551-700.webp",
+      width: 700,
+      height: 774,
+      alt: "Saturday Sancocho by Leyla Torres",
+    },
     formats: [],
     isbn: "9781250825551",
     stockCount: 4,
@@ -1671,6 +1934,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Jennine Capó Crucet about Izzy Reyes, a twenty-year-old Cuban Miamian who works as a Pitbull impersonator and dreams of becoming the 'King of the 305,' with all the money, power, and respect he assumes comes with it. Squeamish about the drug trade, he instead drifts with his friend Rudy into smuggling migrants into the United States, a scheme that puts him on a collision course with his own family's history. Izzy traveled by raft from Cuba to the United States in 2003 at age seven with his mother, who drowned during the crossing, and the novel builds toward the truth of that boyhood escape surfacing alongside his present-day crimes. Crucet alternates Izzy's perspective with that of Lolita, a captive killer whale at Miami's Seaquarium, using the whale's confinement as a pointed counterpoint to the human characters' own forms of captivity and exploitation. The publisher's blurb calls it a super-saturated fever dream as sprawling and surreal as the Magic City, pitched by one critic as Scarface meets Moby Dick.",
+    cover: {
+      src: "/images/catalog/9781668023334-700.webp",
+      width: 700,
+      height: 1066,
+      alt: "Say Hello to My Little Friend by Jennine Capó Crucet",
+    },
     formats: [],
     isbn: "9781668023334",
     stockCount: 3,
@@ -1686,10 +1955,16 @@ export const books: Book[] = [
     id: "book-say-youll-remember-me",
     slug: "say-youll-remember-me",
     title: "Say You'll Remember Me (Bk. 1)",
-    author: "Author to be confirmed",
+    author: "Abby Jimenez",
     genres: ["Fiction", "Romance"],
     synopsis:
       "A romance novel and the first in the Say You'll Remember Me series, about veterinarian Xavier Rush — gorgeous, kind to animals, and prone to saying exactly the wrong thing at exactly the wrong moment. The book follows his lopsided courtship of Samantha, whose patience for his charm keeps running up against his talent for ruining it. Xavier's professional competence with animals stands in constant, comic contrast to his near-total inability to read a room with the woman he's actually trying to win over. Samantha's own guardedness, shaped by past relationships that didn't survive similar missteps, gives the courtship real stakes beyond its lighter, rom-com surface. The series launch leans on classic small-town romance structure, with Xavier's repeated, well-meaning failures doing most of the comic heavy lifting.",
+    cover: {
+      src: "/images/catalog/9781538759196-700.webp",
+      width: 700,
+      height: 1066,
+      alt: "Say You'll Remember Me (Bk. 1) by Abby Jimenez",
+    },
     formats: [],
     isbn: "9781538759196",
     publisher: "Forever (Grand Central Publishing)",
@@ -1707,6 +1982,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Children's"],
     synopsis:
       "A Paper Mill Press Classics edition of Frances Hodgson Burnett's The Secret Garden, following Mary Lennox, a sickly, friendless orphan sent to live in her uncle's isolated house on the Yorkshire moors. There she discovers a locked, forgotten garden and an invalid cousin hidden away in the house — and begins to bring both back to life. Mary's own transformation runs parallel to the garden's: arriving spoiled, sickly, and friendless, she's changed by the same fresh air, physical work, and companionship she ends up offering to her cousin Colin, who has been raised to believe himself a permanent invalid. The novel, first published in 1911, treats nature and the simple act of caring for something as genuinely curative, a then-unusual argument for a children's book to make so directly. It has remained continuously in print for over a century, often cited as one of the first children's novels to center psychological and emotional healing rather than adventure or moral instruction.",
+    cover: {
+      src: "/images/catalog/9781774021767-326.webp",
+      width: 326,
+      height: 500,
+      alt: "The Secret Garden (Paper Mill Press Classics) by Frances Hodgson Burnett",
+    },
     formats: [],
     isbn: "9781774021767",
     publisher: "Paper Mill Press",
@@ -1725,6 +2006,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A historical novel by Cecily Blench, alternating between 1943 Malta and 1926 Syria, following nightclub singer Margarita and archaeologist Vera as they team up after the man they both loved goes missing. Their search for him leads them into a hunt for a spy operating under the codename Nero. The dual timeline lets Blench build the mystery from both directions: Vera's 1926 Syria sections establish exactly who the missing man was before the war, while Margarita's wartime Malta sections track the present-day consequences of secrets kept since then. Both women have their own claims on the missing man's loyalty, complicating their alliance even as they need each other to find him. Blench, who specializes in historical fiction set across the former British empire, uses the two settings to connect interwar archaeology and wartime espionage as two forms of the same hidden, high-stakes work.",
+    cover: {
+      src: "/images/catalog/9781804181782-663.webp",
+      width: 663,
+      height: 1000,
+      alt: "Secrets of Malta by Cecily Blench",
+    },
     formats: [],
     isbn: "9781804181782",
     availability: "preorder",
@@ -1756,6 +2043,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Barbara Joosse about sisters Sadie and Flora, who throw a pretend tea party while their parents are out — only to find their mysterious guest might not be who, or what, he claims to be. It's a gentle, funny story about sibling loyalty standing up to real danger. The sisters' imaginative tea party setup gives the book its light, playful tone even as the mysterious guest introduces real tension underneath the whimsy. Joosse, known for Mama, Do You Love Me?, balances the story's humor against genuine suspense, trusting young readers to track both at once. The sisters' teamwork in figuring out what's actually going on becomes the book's real subject, more than the mystery itself.",
+    cover: {
+      src: "/images/catalog/9780593646946-700.webp",
+      width: 700,
+      height: 700,
+      alt: "Shark at Sister Tea by Barbara Joosse",
+    },
     formats: [],
     isbn: "9780593646946",
     availability: "preorder",
@@ -1771,6 +2064,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Curtis Manley about Shawn, who loves sharks more than anything — until his classroom rival Stacy gets assigned 'sharks' for the big class project he'd been counting on for himself. Shawn has to figure out how to keep loving something that someone else just claimed first. The rivalry over who 'owns' the shark topic gives Manley a way into a common kid experience — the unfairness of someone else taking the thing you thought was yours — without needing any larger plot mechanism. Shawn's resolution comes less from winning the rivalry outright than from finding his own, different way back into his passion for sharks despite Stacy's claim. The book pairs its light social conflict with enough real shark facts to double as an easy nonfiction crossover for kids drawn in by the ocean-predator subject matter.",
+    cover: {
+      src: "/images/catalog/9781626721340-700.webp",
+      width: 700,
+      height: 547,
+      alt: "Shawn Loves Sharks by Curtis Manley",
+    },
     formats: [],
     isbn: "9781626721340",
     publicationDate: "2017",
@@ -1787,6 +2086,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A fantasy novel by Jen Williams, first in The Sleepless series, following Elver, a guardian of the forest, and Artair, a sleepless, on their quests for their gods in a world where gods and monsters roam the earth. The book centers on a love triangle between a monster girl, a possessed boy, and the evil spirit within him, including a character named Lucian, in a dynamic one reviewer called darkly, deliciously awkward. Williams, known for adult epic fantasy, builds a gods-and-monsters world marketed as Godkiller meets Powerless, with content that includes violence, death, and confinement among its more intense elements. Kirkus gave the book a starred review, calling it a complex and riveting tapestry, while Publishers Weekly described it as an ambitious duology opener. It's Williams's first foray into YA fantasy after an established career writing for adult readers.",
+    cover: {
+      src: "/images/catalog/9781250409256-700.webp",
+      width: 700,
+      height: 1064,
+      alt: "The Sleepless (Bk. 1) by Jen Williams",
+    },
     formats: [],
     isbn: "9781250409256",
     publisher: "St. Martin's Press",
@@ -1805,6 +2110,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Morag Hood about Duck, who can't find his spaghetti anywhere — not in his teapot, under the mat, or in a wellington boot — and Tiny Horse, a self-proclaimed spaghetti hunter who offers to help. Searching far and wide, Tiny Horse catches worms, a ball of string, even a snake, but no spaghetti, since neither of them is looking in remotely the right place with remotely the right tools. The turn comes when Duck consults a recipe book and, armed with flour, eggs, and a pasta maker, sets about making his own spaghetti from scratch — to Tiny Horse's open skepticism ('You can't just MAKE spaghetti'). Along the way, young readers pick up a little real information about how spaghetti is actually made, giving the silliness an accidental educational edge. Hood's deadpan humor and bright gouache illustrations give the characters plenty of room to be wrong before they figure things out, which is much of the book's charm.",
+    cover: {
+      src: "/images/catalog/9781509889846-700.webp",
+      width: 700,
+      height: 705,
+      alt: "Spaghetti Hunters by Morag Hood",
+    },
     formats: [],
     isbn: "9781509889846",
     stockCount: 3,
@@ -1824,6 +2135,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A coloring book by illustrator Ash Miyagawa, built around astrology and moon-magic imagery under the Starcana brand. The pages pair each coloring plate with celestial and witchy motifs — moons, stars, tarot-adjacent symbols — aimed at readers drawn to astrology and modern witchcraft aesthetics rather than traditional coloring-book subjects like animals or mandalas. Miyagawa's linework favors intricate, decorative detail suited to colored pencils or fine-tip markers over simpler designs meant for crayons. The book fits into a broader surge of astrology- and witchcraft-themed adult coloring books that emerged alongside the wider mainstream interest in tarot and astrology over the past several years. It's intended as a relaxation and self-care object as much as a straightforward coloring activity.",
+    cover: {
+      src: "/images/catalog/9781250335005-700.webp",
+      width: 700,
+      height: 700,
+      alt: "Starcana: Moon Magic: A Coloring Book by Ash Miyagawa",
+    },
     formats: [],
     isbn: "9781250335005",
     publisher: "St. Martin's Press",
@@ -1964,6 +2281,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A World War II military history by Thomas McKelvey Cleaver, covering the United States Army Air Forces' rapid growth in the Mediterranean theater, from early P-38 ferry flights through Operation Torch and the Tunisian campaign to the fighting over Sicily. The book includes the Palm Sunday Massacre, in which Luftwaffe transport planes trying to reach Tunisia from Sicily were devastated, with two dozen shot down and dozens more forced to crash-land. Cleaver draws on firsthand accounts from both Allied and Axis aircrew to reconstruct individual dogfights and missions alongside the larger strategic picture. Library Journal called it a book that fills a niche in examining the growth and development of Allied air power, and one reviewer praised it as a new benchmark in the study of aerial operations in the Mediterranean during World War II. It's part of Cleaver's broader body of detailed, pilot's-eye World War II aviation histories.",
+    cover: {
+      src: "/images/catalog/9781472860255-700.webp",
+      width: 700,
+      height: 1057,
+      alt: "Turning The Tide: The USAAF in North Africa and Sicily by Thomas McKelvey Cleaver",
+    },
     formats: [],
     isbn: "9781472860255",
     publisher: "Bloomsbury Publishing",
@@ -2031,6 +2354,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A picture book by the late Katey Howes, published posthumously, following the animals that pass through a gap in a farm's hedge over the course of one summer day, from sunrise to moonrise. Its cumulative, rhythmic text builds a quiet portrait of a single place shared by many creatures. Each animal's passage through the hedge gap adds another layer to the day's unfolding rhythm, building toward a fuller picture of the farm's ecosystem than any single creature could show alone. Howes, known for lyrical, nature-centered picture books, wrote the text with the same attention to sound and repetition that defined her earlier work. Published after her death, the book stands as one of her final contributions to a body of work built around finding wonder in small, overlooked corners of the natural world.",
+    cover: {
+      src: "/images/catalog/9781665918275-700.webp",
+      width: 700,
+      height: 733,
+      alt: "Where the Deer Slip Through by Katey Howes",
+    },
     formats: [],
     isbn: "9781665918275",
     availability: "preorder",
@@ -2128,6 +2457,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Romance"],
     synopsis:
       "A romance novel by Mhairi McFarlane and sequel to Who's That Girl?, following marketing manager Edie and the Hollywood actor who shows up on Christmas Day to tell her he can't live without her. Their relationship survives the grand gesture only to run into its hardest test yet: figuring out how to trust each other once the tabloids get involved. The very public nature of her new partner's fame forces Edie to navigate a level of scrutiny that has nothing to do with the private relationship she actually signed up for. McFarlane, known for sharp, funny British romance, uses the sequel to interrogate what happens after the grand romantic gesture that would end most books — the ordinary, unglamorous work of staying together. The tabloid pressure becomes less a plot obstacle than a genuine test of whether the characters' feelings can survive being turned into public property.",
+    cover: {
+      src: "/images/catalog/9780063417250-700.webp",
+      width: 700,
+      height: 1054,
+      alt: "You Belong With Me by Mhairi McFarlane",
+    },
     formats: [],
     isbn: "9780063417250",
     availability: "preorder",
@@ -2142,11 +2477,17 @@ export const books: Book[] = [
     author: "Stephen King",
     genres: ["Fiction", "Short Stories"],
     synopsis:
-      "A short story collection by Stephen King exploring the darker edges of ordinary life, from psychic premonitions to the quiet horror of mortality itself. King's own afterword admits the title is a dare to himself as much as to readers — each story pushes further into unease than the last. The collection mixes supernatural horror with more grounded crime and suspense stories, including a novella continuing the world of his earlier detective character Holly Gibney. King's afterword frames the collection as a deliberate late-career swing toward bleaker material, less interested in jump scares than in sustained dread about aging, death, and the limits of what people can know about their own fate. Critics noted the collection's range, from traditional horror to noir-inflected crime fiction, as evidence of King's continued range decades into his career.",
+      "Stephen King collects twelve stories about fate, mortality, luck, and the odd folds in reality where anything can happen. Some are supernatural and some stay close to ordinary life. This paperback edition adds a bonus story, \"The Music Room.\"",
+    cover: {
+      src: "/images/catalog/9781668037720-700.webp",
+      width: 700,
+      height: 1066,
+      alt: "You Like It Darker: Stories by Stephen King",
+    },
     formats: [],
     isbn: "9781668037720",
     publisher: "Scribner",
-    publicationDate: "2024",
+    publicationDate: "2025",
     availability: "preorder",
     demoPricing: true,
     status: "review",
@@ -2160,6 +2501,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by actress Christina Applegate, tracing her path from a childhood acting career through later health struggles, including her 2021 multiple sclerosis diagnosis. She writes candidly about abuse, body image, and what it has taken to keep working and living with a disease that keeps changing the rules. Applegate, who became famous as a child actor on Married... with Children, writes about the particular pressures of growing up in the public eye alongside more private struggles she kept hidden for years. Her account of receiving the MS diagnosis, and adjusting to a body that no longer behaves predictably, forms the memoir's most unguarded material, written without the polish of a typical celebrity book. The result reads less like a career retrospective than an ongoing negotiation with a body and a life that keep demanding new terms.",
+    cover: {
+      src: "/images/catalog/9780316594929-700.webp",
+      width: 700,
+      height: 1085,
+      alt: "You With the Sad Eyes: A Memoir by Christina Applegate",
+    },
     formats: [],
     isbn: "9780316594929",
     availability: "preorder",
@@ -2177,6 +2524,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by journalist Natasha S. Alford on Afro-Latina identity, drawing on her own upbringing in a working-class, multi-ethnic family in Syracuse, New York. The book is part memoir, part cultural analysis, built around a study-abroad trip to the Dominican Republic that reshaped Alford's understanding of her own Latin roots and what it means to claim an Afro-Latina identity in the United States. She writes candidly about a later visit to Puerto Rico, where she confronted feelings of shame over not speaking Spanish fluently, and about visits to Black hair salons where she was told she had 'good' hair while absorbing the opposite message about her Latina identity. Alford also folds in her parents' love story, rooted in the Bronx, giving the book's broader cultural argument a specific, personal foundation. As a journalist and media executive, she brings a reporter's structure to material that is otherwise deeply personal, moving between memoir and wider reflection on Afro-Latinidad.",
+    cover: {
+      src: "/images/catalog/9780063237117-663.webp",
+      width: 663,
+      height: 1000,
+      alt: "American Negra: A Memoir by Natasha S. Alford",
+    },
     formats: [],
     isbn: "9780063237117",
     stockCount: 5,
@@ -2192,12 +2545,20 @@ export const books: Book[] = [
     id: "book-at-home-in-a-faraway-place",
     slug: "at-home-in-a-faraway-place",
     title: "At Home in a Faraway Place",
-    author: "Author to be confirmed",
-    genres: ["Nonfiction"],
+    author: "Lynne Rae Perkins",
+    genres: ["Children's"],
     synopsis:
       "A short illustrated middle-grade novel written and illustrated by Lynne Rae Perkins, the Newbery Medal–winning author of Criss Cross, following Lissie as she travels to Guatemala with her father and grandmother to visit a family friend named Raúl. Over the two-week trip, Lissie's main challenge is picking up enough Spanish to actually connect with the people and places around her rather than just observing them. Perkins's black-and-white artwork runs throughout, giving the book a quieter, more intimate feel than a typical travel narrative. Reviews were mixed: School Library Journal called it a simple, charmingly written vacation story that lacks cultural depth, while the Cooperative Children's Book Center praised it as quietly captivating and full-hearted. Either way, the book's real subject is less the trip's events than Lissie's gradual, halting process of learning to communicate in an unfamiliar language.",
+    cover: {
+      src: "/images/catalog/9780063378421-700.webp",
+      width: 700,
+      height: 924,
+      alt: "At Home in a Faraway Place by Lynne Rae Perkins",
+    },
     formats: [],
     isbn: "9780063378421",
+    publisher: "Greenwillow Books",
+    publicationDate: "2025",
     stockCount: 5,
     availability: "limited",
     demoPricing: true,
@@ -2229,6 +2590,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Jennifer Weiner about Abby Stern, a woman unsure about her life, who leads a group bike trip from New York City to Niagara Falls to help decide whether to marry her boyfriend. The trip is complicated by two surprise cyclists: Sebastian, a one-night stand who still haunts her dreams, and Eileen, Abby's judgmental mother. Weiner centers the novel on body image and self-acceptance, following Abby, a plus-size woman mostly at peace with her own body, as she contends with how much other people's rules and expectations still shape that peace. The route itself becomes meaningful territory, including a stop in Seneca Falls, site of the first women's rights convention, tying the physical journey to a larger history of women claiming space on their own terms. Library Journal called it a stunner, praising Weiner's ability to balance comedy, romance, and real emotional stakes across the length of the ride.",
+    cover: {
+      src: "/images/catalog/9781668033432-700.webp",
+      width: 700,
+      height: 1087,
+      alt: "The Breakaway by Jennifer Weiner",
+    },
     formats: [],
     isbn: "9781668033432",
     stockCount: 4,
@@ -2247,6 +2614,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "An investigative account of captive killer whales and the SeaWorld trainer deaths, by David Kirby. The book traces the history of orca captivity in American marine parks alongside a series of documented attacks by captive whales on their trainers, culminating in the 2010 death of SeaWorld trainer Dawn Brancheau. Kirby draws on interviews with former trainers, marine biologists, and SeaWorld insiders to argue that the stress of captivity itself, not simple animal unpredictability, drove the attacks. The book became a central text in the broader public reckoning over marine-park captivity, feeding directly into the documentary Blackfish and the resulting shift in public opinion against orca shows. Kirby's reporting treats the whales' behavior as a rational response to confinement rather than a mystery, reframing decades of 'accidents' as a predictable consequence of the industry's own practices.",
+    cover: {
+      src: "/images/catalog/9781250031259-700.webp",
+      width: 700,
+      height: 1055,
+      alt: "Death at SeaWorld by David Kirby",
+    },
     formats: [],
     isbn: "9781250031259",
     stockCount: 1,
@@ -2266,6 +2639,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by Hyeseung Song about growing up as the 'model minority' daughter of Korean immigrants while privately struggling with undiagnosed bipolar disorder. She traces how much of her life was shaped by performing composure, and what it finally took to be honest about what she was actually living with. Song, a Harvard graduate, writes about the particular pressure of excelling visibly while concealing increasingly severe mental health symptoms from family and peers who expected nothing less than flawless achievement. Her eventual diagnosis forces a reckoning with years of behavior she and everyone around her had explained away as simply ambition, perfectionism, or stress. The memoir joins a growing body of writing by Asian American authors examining how the model-minority narrative can actively obscure mental illness rather than protect against it.",
+    cover: {
+      src: "/images/catalog/9781668003671-700.webp",
+      width: 700,
+      height: 1066,
+      alt: "Docile: Memoirs of a Not-So-Perfect Asian Girl by Hyeseung Song",
+    },
     formats: [],
     isbn: "9781668003671",
     stockCount: 2,
@@ -2282,7 +2661,7 @@ export const books: Book[] = [
     author: "Dev Petty, Mike Boldt",
     genres: ["Children's"],
     synopsis:
-      "A picture book by Dev Petty, illustrated by Mike Boldt, part of the 'Life Lessons From Chip the Dog' series, following Chip as he navigates a mishap involving his owner's beloved stuffed animal, Mr. Cuddles. Chip's well-meaning but chaotic attempts to fix the situation before anyone notices drive the book's comic momentum, true to the series' format of framing small domestic disasters as life lessons told from a dog's perspective. Petty and Boldt built the Chip series around a dog narrator whose confident, slightly oblivious voice turns everyday mishaps into gentle moral lessons for young readers. The series has found an audience among families looking for picture books that combine humor with a light, non-preachy approach to responsibility and honesty. Specific plot details for this entry were not independently confirmed, so this description reflects the series' established format rather than verified scene-by-scene content.",
+      "Chip the dog and his favorite stuffie, Mr. Cuddles, do everything together, even after a rough trip through the washing machine. Then Mr. Cuddles goes missing, and Chip wonders what Mittens the cat had to do with it. Dev Petty and Mike Boldt follow the search to a happy, silly reunion.",
     cover: {
       src: "/images/catalog/9780593900758-700.webp",
       width: 700,
@@ -2308,6 +2687,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Children's"],
     synopsis:
       "A middle-grade fantasy novel by Struan Murray, following twelve-year-old Alex Evans, whose life is smothered by her overprotective mother's unbreakable rules and unspoken fears since her father's death. Alex learns that she is secretly a dragon, part of a hidden world where humans who have forgotten their true selves can be awakened to their real nature. She finds herself in a race to unlock her long-dormant power before Drak Midna, the greatest dragon of all, rises again to wage war against the human world. Murray uses the dragon-versus-human conflict to explore themes of intolerance and inherited fear, giving the fantasy premise real emotional weight beyond its action. It's the first book in a planned series, with a sequel already announced, and reviewers have noted it as a darker, twistier entry in the crowded middle-grade fantasy field.",
+    cover: {
+      src: "/images/catalog/9798217113217-654.webp",
+      width: 654,
+      height: 992,
+      alt: "Dragonborn by Struan Murray",
+    },
     formats: [],
     isbn: "9798217113217",
     stockCount: 2,
@@ -2327,6 +2712,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Jacqueline Preiss Weitzman, illustrated by Robin Preiss Glasser, about Daisy, the youngest of three sisters in a family that grows and sells flowers. Her older sisters, Lily and Poppy, have personalities that show up directly in how they tend their own gardens — Lily's is precise and orderly — leaving Daisy to figure out what kind of gardener, and what kind of sister, she wants to be. The book centers on sibling conflict and individuality, following Daisy as she works to find her own way to shine rather than simply imitate her sisters. Weitzman and Glasser have collaborated before, on Gloria's Promise and You Can't Take a Balloon into the Metropolitan Museum, and Glasser is also well known as the illustrator of the Fancy Nancy series. Kirkus praised the book as a satisfying tale of sisterhood and of a younger sibling finding her own way to shine.",
+    cover: {
+      src: "/images/catalog/9780062279286-700.webp",
+      width: 700,
+      height: 700,
+      alt: "Flower Girls: A Story of Sisters by Jacqueline Preiss Weitzman, Robin Preiss Glasser",
+    },
     formats: [],
     isbn: "9780062279286",
     stockCount: 3,
@@ -2471,6 +2862,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A cottagecore fantasy novel by Ruth McKell about Arthur Connoway, a man quietly living with a monster in his mind, who reunites with his first love, Eva, to search the Appalachian woods for a mythical honey. A ghost haunting the forest won't let them leave until they finally confront the past they've both been avoiding. McKell builds the novel's atmosphere around the specific folklore and landscape of Appalachia, using the search for the honey as a structuring quest that keeps surfacing older, unresolved history between Arthur and Eva. The 'monster' Arthur lives with functions as a metaphor for trauma or mental illness that the novel keeps literal rather than purely figurative, blurring the line between psychological and supernatural horror. The book sits within the cottagecore fantasy subgenre's broader interest in folk magic, rural isolation, and slow-burn emotional reckonings over high-stakes action.",
+    cover: {
+      src: "/images/catalog/9780316595247-667.webp",
+      width: 667,
+      height: 1000,
+      alt: "Honey in Her Veins by Ruth McKell",
+    },
     formats: [],
     isbn: "9780316595247",
     stockCount: 4,
@@ -2512,6 +2909,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Robin Yardi, part of a series of social-emotional picture books for kids, that uses a child's bond with a whale to talk through grief and big feelings. It's designed to give young readers a gentle way into a hard conversation. The whale functions as a steady, comforting presence the child returns to throughout the book, giving an abstract emotional process a concrete, visual anchor for young readers to hold onto. Yardi, who writes across both picture books and middle-grade fiction, keeps the text simple and direct, trusting the whale imagery to carry most of the emotional weight rather than over-explaining the feelings involved. The book is intended as much for the adults reading it aloud as for the children listening, offering language for grief that doesn't require a specific loss to be named.",
+    cover: {
+      src: "/images/catalog/9781499816075-700.webp",
+      width: 700,
+      height: 900,
+      alt: "I Know the Whale by Robin Yardi",
+    },
     formats: [],
     isbn: "9781499816075",
     stockCount: 2,
@@ -2528,6 +2931,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Romance"],
     synopsis:
       "A contemporary romance by Katelyn Doyle, following rom-com screenwriter Molly Marks and Seth Rubenstein, who reunite at their high school reunion and embark on a one-night stand that turns into something much longer. The story spans years, moving from their fifteen-year reunion in 2018 to their twenty-one-year reunion in 2023, with the pandemic playing a significant role in keeping the two apart and then pushing them back together. Molly and Seth make running bets on the longevity of their friends' relationships, and eventually on their own, as their romance keeps getting thwarted by other partners, distance, and their own hang-ups. Kirkus praised the strong, winning chemistry between the two leads, while Publishers Weekly found the on-and-off structure occasionally repetitive and the pacing uneven. The novel is Doyle's debut, pitched as a flirty, sexy read that People magazine called fresh and fun as hell.",
+    cover: {
+      src: "/images/catalog/9781250328113-700.webp",
+      width: 700,
+      height: 1057,
+      alt: "Just Some Stupid Love Story by Katelyn Doyle",
+    },
     formats: [],
     isbn: "9781250328113",
     stockCount: 2,
@@ -2545,6 +2954,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by Liza Minnelli, told to Michael Feinstein, covering her childhood as the daughter of director Vincente Minnelli and actress and singer Judy Garland, along with her own rise to fame. The book's strongest material, according to reviewers, covers her complicated childhood growing up in the shadow of two towering, troubled Hollywood parents. Minnelli writes about her own path into performing, shaped directly by watching her mother's fame up close before she ever stepped into the spotlight herself. The memoir became a #1 New York Times bestseller, with reviewers describing it as a heady brew of gossip, glamour, and defiance. One reader called it their memoir of the year, drawn to its candor about both the privilege and the damage of growing up inside that particular Hollywood dynasty.",
+    cover: {
+      src: "/images/catalog/9781538773666-700.webp",
+      width: 700,
+      height: 1055,
+      alt: "Kids, Wait Till You Hear This! by Liza Minnelli",
+    },
     formats: [],
     isbn: "9781538773666",
     stockCount: 2,
@@ -2565,7 +2980,7 @@ export const books: Book[] = [
       src: "/images/catalog/9781250392817-700.webp",
       width: 700,
       height: 1006,
-      alt: "The Lions' Run by Author to be confirmed",
+      alt: "The Lions' Run by Sara Pennypacker",
     },
     formats: [],
     isbn: "9781250392817",
@@ -2640,7 +3055,7 @@ export const books: Book[] = [
       src: "/images/catalog/9780063336964-700.webp",
       width: 700,
       height: 1062,
-      alt: "Mansion Beach by Author to be confirmed",
+      alt: "Mansion Beach by Meg Mitchell Moore",
     },
     formats: [],
     isbn: "9780063336964",
@@ -2686,6 +3101,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by Tina Knowles, mother of Beyoncé and Solange, tracing her family's roots in Louisiana and Texas through to building the hair salon that funded Destiny's Child's earliest costumes. She writes about the resilience, faith, and hard-won independence that shaped both her own life and her daughters'. Knowles traces her family's Creole heritage back through generations in Louisiana before following her own move to Texas, where the salon she built became both a financial lifeline and a creative training ground for her daughters' early performing careers. The memoir positions her own hard work and resourcefulness as the direct, unglamorous foundation beneath her daughters' global fame, rather than treating their success as simply inherited talent. Knowles writes with particular attention to the Black beauty industry she worked within for decades, using her salon's history to say something broader about Black women's entrepreneurship and self-presentation. The book gives Knowles her own distinct narrative, separate from her more famous daughters, built on her own decades of work before either of them became famous.",
+    cover: {
+      src: "/images/catalog/9780593597408-700.webp",
+      width: 700,
+      height: 935,
+      alt: "Matriarch: A Memoir by Tina Knowles",
+    },
     formats: [],
     isbn: "9780593597408",
     stockCount: 3,
@@ -2705,6 +3126,12 @@ export const books: Book[] = [
     genres: ["Nonfiction"],
     synopsis:
       "A memoir by Pulitzer Prize winner Geraldine Brooks about grief after the sudden death of her husband, the writer Tony Horwitz, who collapsed on a sidewalk while on a book tour and died before Brooks even learned he was ill. The memoir follows the brutal, bureaucratic aftermath of sudden death — identifying a body, notifying family, managing an estate — alongside Brooks's attempt to actually grieve a marriage and partnership that had defined her adult life. She writes about retreating to a remote island off the coast of Australia specifically to grieve without the social performance of grief that modern life usually demands. Brooks draws on her own background as a journalist to examine, with some anger, how poorly American systems and customs are built to let a person actually mourn. The result is both a specific account of her own loss and a wider argument about how little space contemporary life makes for grief to simply take the time it needs.",
+    cover: {
+      src: "/images/catalog/9780593653982-700.webp",
+      width: 700,
+      height: 1058,
+      alt: "Memorial Days: A Memoir by Geraldine Brooks",
+    },
     formats: [],
     isbn: "9780593653982",
     stockCount: 3,
@@ -2726,7 +3153,7 @@ export const books: Book[] = [
       src: "/images/catalog/9780593856291-700.webp",
       width: 700,
       height: 700,
-      alt: "Nellie's Big Splash by Author to be confirmed",
+      alt: "Nellie's Big Splash by Cori Doerrfeld",
     },
     formats: [],
     isbn: "9780593856291",
@@ -2796,6 +3223,12 @@ export const books: Book[] = [
     genres: ["Fiction", "Romance"],
     synopsis:
       "A 'grumpy-sunshine' romance by Melissa Ferguson, following Bryony, a successful ghostwriter who longs to see her own work published under her own name, while the agent who controls her publishing prospects, Jack, also holds the keys to her heart. Amelia, a client, makes it Bryony's mission to write her the 'perfect rom-com' that will blow all her readers away, a task that pushes Bryony to reconsider what she actually wants from both her career and her love life. Ferguson leans on familiar tropes — grumpy and sunshine, friends to lovers, opposites attract, forced proximity, a book about books — while keeping the romance kisses-only and the ending guaranteed happy. Reviews have been mixed, with some readers praising the humor and emotional depth of Bryony's arc and others finding the central romance underdeveloped compared to her career storyline. It's pitched to fans of You've Got Mail looking for a sweet, low-heat read built around the publishing industry itself.",
+    cover: {
+      src: "/images/catalog/9780840716880-700.webp",
+      width: 700,
+      height: 1065,
+      alt: "The Perfect Rom-Com by Melissa Ferguson",
+    },
     formats: [],
     isbn: "9780840716880",
     stockCount: 5,
@@ -2811,10 +3244,16 @@ export const books: Book[] = [
     id: "book-pretty-boys-are-poisonous",
     slug: "pretty-boys-are-poisonous",
     title: "Pretty Boys Are Poisonous: Poems",
-    author: "Author to be confirmed",
+    author: "Megan Fox",
     genres: ["Nonfiction"],
     synopsis:
       "A debut poetry collection by actress Megan Fox, subtitled 'A Collection of F**ked Up Fairy Tales,' containing more than seventy poems published by Gallery Books. Fox's poems draw on fairy-tale imagery and structure to examine toxic relationships, fame, and self-image, subverting the genre's traditional happy endings throughout. It's her first book, marking a sharp pivot from her acting career into a confessional literary mode, following a wave of celebrity-authored poetry collections that blurred the line between memoir and verse. The collection's dark, fractured take on fairy tales positions romantic rescue narratives as something to be interrogated rather than simply celebrated. Reception has been mixed among critics, though the book found a dedicated readership drawn specifically to Fox's candor about fame and relationships.",
+    cover: {
+      src: "/images/catalog/9781668050415-700.webp",
+      width: 700,
+      height: 967,
+      alt: "Pretty Boys Are Poisonous: Poems by Megan Fox",
+    },
     formats: [],
     isbn: "9781668050415",
     stockCount: 5,
@@ -2834,6 +3273,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Samuel Oluwatosin Kolawole, following a group of migrants on a journey across West Africa. The book tracks its characters through the dangerous, often invisible networks that carry migrants across borders toward the hope of reaching Europe, foregrounding the physical and psychological toll of a journey most Western readers only encounter secondhand through news coverage. Kolawole, a Nigerian-born writer, grounds the novel in specific, lived detail about the routes, smugglers, and makeshift communities that form along the way, rather than treating the migrants as an undifferentiated mass. Each character's reasons for leaving — economic desperation, political danger, simple hope for something better — are given individual weight, resisting a single explanatory narrative for why people migrate. The novel joins a growing body of literary fiction centering African migration narratives from the perspective of the people making the journey rather than the countries receiving them.",
+    cover: {
+      src: "/images/catalog/9780063050860-664.webp",
+      width: 664,
+      height: 1000,
+      alt: "The Road to the Salt Sea by Samuel Oluwatosin Kolawole",
+    },
     formats: [],
     isbn: "9780063050860",
     stockCount: 3,
@@ -2877,6 +3322,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A novel by Susan Fletcher, a near-future retelling of The Little Mermaid. The main character, Turtle, is a fifteen-year-old genetically modified Mer child living aboard a ship called Mermaid on Spoonbill Island, Texas, which is flooding from climate change; the genetic modification intended to give the Mer greater lung capacity gave them gills instead. Turtle meets Kai, a 'Normal' boy, and begins sneaking away and lying to her friends to spend more time with him on land, even as her father — jailed for modifying her genes — may be hiding nearby. When scientists develop a way for the Mer to surrender their gills and live as Normals, Turtle faces a wrenching choice between her Mer community and the family and boy she loves on land. Fletcher uses the climate-flooded setting and genetic-modification premise to update the Little Mermaid's central dilemma for a very different, very contemporary set of stakes.",
+    cover: {
+      src: "/images/catalog/9781419773921-700.webp",
+      width: 700,
+      height: 1050,
+      alt: "Sea Change by Susan Fletcher",
+    },
     formats: [],
     isbn: "9781419773921",
     stockCount: 2,
@@ -2896,6 +3347,12 @@ export const books: Book[] = [
     genres: ["Children's"],
     synopsis:
       "A picture book by Ellan Rankin, based on a real wartime friendship at Belfast Zoo between a baby elephant named Sheila and her keeper, Denise Weston Austin. Told from the elephant's perspective, the story follows the keeper sneaking the elephant to the safety and comfort of her own home during the bombing raids of World War II, where the two weather the worst of the war together in secret. The secret ends when the elephant is spotted chasing a neighbor's dog, forcing her return to the zoo once the arrangement is discovered. Rankin, a Northern Irish author-illustrator, grounds the story in the documented history of Belfast Zoo during the Blitz, with the US edition subtitled 'Inspired By a True Story of Friendship.' Back matter provides additional information about the real zookeeper, extending the story's historical grounding past the picture-book narrative itself.",
+    cover: {
+      src: "/images/catalog/9780593703267-700.webp",
+      width: 700,
+      height: 871,
+      alt: "The Secret Elephant: Inspired By a True Story of Friendship by Ellan Rankin",
+    },
     formats: [],
     isbn: "9780593703267",
     stockCount: 4,
@@ -2915,6 +3372,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A middle-grade novel by Caryl Lewis, a Welsh-language novelist, about Marty, who receives a mysterious striped seed from his grandfather along with the promise that seeds contain magic. Grandad's latest mad scheme — growing a gigantic pumpkin — sends Marty and his best friend Gracie on an ambitious plan built on love, hope, and dreams as the seed grows far larger than anyone expected. Lewis blends magical realism with tall-tale exaggeration, letting the pumpkin's impossible growth stand in for the grandfather's own outsized imagination and optimism. The novel is aimed at readers roughly eight to twelve, and publisher material describes it as a funny, big-hearted story about hope and imagination rather than a straightforward fantasy adventure. It's one of the few English-translated works by Lewis to reach an international middle-grade audience.",
+    cover: {
+      src: "/images/catalog/9781250832023-700.webp",
+      width: 700,
+      height: 1082,
+      alt: "Seed by Caryl Lewis",
+    },
     formats: [],
     isbn: "9781250832023",
     stockCount: 3,
@@ -3157,6 +3620,12 @@ export const books: Book[] = [
     genres: ["Fiction"],
     synopsis:
       "A debut novel by Luis Jaramillo, a gothic, magical-realist work in which a middle-aged woman comes to terms with the magic harnessed by her great-aunt. The story moves between two timelines: in the present day, Marta is an overworked attorney and mother recently tasked with caring for her great-aunt Nena in El Paso, while the past strand follows Nena in 1943, a young woman spending her days caring for her older sisters' children and longing for a life of freedom and adventure. The magic at the novel's center, called La Vista, could be described as visions, or simply magic, and it becomes the thread connecting both women's otherwise very different lives. Possession and power emerge as central themes, with each woman's agency challenged by the conventions of the very different eras they inhabit. Kirkus gave the novel a starred review, calling its dual worlds of El Paso past and present engrossing, even as other critics found its plot devices occasionally overcomplicated.",
+    cover: {
+      src: "/images/catalog/9781668033227-700.webp",
+      width: 700,
+      height: 1087,
+      alt: "The Witches of El Paso by Luis Jaramillo",
+    },
     formats: [],
     isbn: "9781668033227",
     stockCount: 4,
@@ -3199,7 +3668,7 @@ export const books: Book[] = [
     author: "Stephen King",
     genres: ["Fiction", "Short Stories"],
     synopsis:
-      "A short story collection by Stephen King exploring the darker edges of ordinary life, from psychic premonitions to the quiet horror of mortality itself. King's own afterword admits the title is a dare to himself as much as to readers — each story pushes further into unease than the last. The collection mixes supernatural horror with more grounded crime and suspense stories, including a novella continuing the world of his earlier detective character Holly Gibney. King's afterword frames the collection as a deliberate late-career swing toward bleaker material, less interested in jump scares than in sustained dread about aging, death, and the limits of what people can know about their own fate. This entry is a second edition or printing of the same title carried elsewhere in the catalog under a different ISBN.",
+      "Stephen King collects twelve stories about fate, mortality, luck, and the odd folds in reality where anything can happen. Some are supernatural and some stay close to ordinary life. This is the hardcover edition.",
     cover: {
       src: "/images/catalog/9781668037713-700.webp",
       width: 700,
@@ -3283,7 +3752,7 @@ export const books: Book[] = [
       height: 1057,
       alt: "Bad Men: A Novel by Julie Mae Cohen",
     },
-    formats: [{ id: "paperback", label: "Paperback", priceCents: 2700 }],
+    formats: [{ id: "hardcover", label: "Hardcover", priceCents: 2700 }],
     isbn: "9781419772337",
     stockCount: 1,
     publisher: "Abrams",
@@ -3308,7 +3777,7 @@ export const books: Book[] = [
       height: 1062,
       alt: "Eat, Slay, Love: A Novel by Julie Mae Cohen",
     },
-    formats: [{ id: "paperback", label: "Paperback", priceCents: 2800 }],
+    formats: [{ id: "hardcover", label: "Hardcover", priceCents: 2800 }],
     isbn: "9781419772351",
     stockCount: 1,
     publisher: "Abrams",
@@ -3383,7 +3852,7 @@ export const books: Book[] = [
       height: 1038,
       alt: "She Kills Me: The True Stories of History's Deadliest Women by Jennifer Wright",
     },
-    formats: [{ id: "paperback", label: "Paperback", priceCents: 1999 }],
+    formats: [{ id: "hardcover", label: "Hardcover", priceCents: 1999 }],
     isbn: "9781419748462",
     stockCount: 1,
     publisher: "Abrams",
@@ -3431,9 +3900,9 @@ export const books: Book[] = [
       src: "/images/catalog/9781592704972-700.webp",
       width: 700,
       height: 844,
-      alt: "Wandermelon by Author to be confirmed",
+      alt: "Wandermelon by Jacob Kramer",
     },
-    formats: [{ id: "paperback", label: "Paperback", priceCents: 1899 }],
+    formats: [{ id: "hardcover", label: "Hardcover", priceCents: 1899 }],
     isbn: "9781592704972",
     stockCount: 2,
     availability: "limited",
@@ -3455,7 +3924,7 @@ export const books: Book[] = [
       height: 1036,
       alt: "We Will Be Jaguars by Nemonte Nenquimo, Mitch Anderson",
     },
-    formats: [{ id: "paperback", label: "Paperback", priceCents: 2800 }],
+    formats: [{ id: "hardcover", label: "Hardcover", priceCents: 2800 }],
     isbn: "9781419763779",
     stockCount: 1,
     publisher: "Abrams",

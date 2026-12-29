@@ -101,6 +101,8 @@ export interface CartLine {
   variantLabel: string | null;
   unitPriceCents: Cents;
   quantity: number;
+  /** Copies in stock when the line was added. Absent when stock isn't tracked. */
+  maxQuantity?: number;
   image: ImageAsset;
   href: string;
 }

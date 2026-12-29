@@ -140,7 +140,8 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => setQuantity(line.lineId, line.quantity + 1)}
-                          className="flex h-8 w-8 items-center justify-center text-ink hover:bg-ink hover:text-cream"
+                          disabled={line.maxQuantity !== undefined && line.quantity >= line.maxQuantity}
+                          className="flex h-8 w-8 items-center justify-center text-ink hover:bg-ink hover:text-cream disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink"
                           aria-label={`Increase quantity of ${line.title}`}
                         >
                           <PlusIcon className="h-3.5 w-3.5" />
