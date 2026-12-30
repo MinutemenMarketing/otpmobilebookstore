@@ -105,7 +105,8 @@ Settings → View all settings → Ecommerce → Hosted Checkout. Addresses save
 site sends, so each merchant needs its own set.
 
 - **Test merchant:** `https://otpmobilebookstore-git-preview-minutemen-marketing.vercel.app` plus the path
-- **Real store:** `https://otpmobilebookstore.vercel.app` plus the path, once this code is in production
+- **Real store:** `https://otpmobilebookstore.vercel.app` plus the path. All four have been live since
+  December 30, 2026.
 
 | Clover's field | Path |
 |---|---|
@@ -115,6 +116,9 @@ site sends, so each merchant needs its own set.
 | Webhook URL | `/api/clover/webhook` |
 
 If the store gets its own domain, change all four and `SITE_URL` in `lib/site.ts`.
+
+Deploying a preview build to production also moves the preview address onto the production build. Point it
+back at a preview deployment, or push to `preview`, before testing in the sandbox.
 
 ### Try it in Clover's sandbox
 
@@ -152,8 +156,7 @@ Look for these in the sandbox, because Clover's docs don't settle them:
    store's default taxes**, so the site has to send them. Each rate needs the ID of the matching tax rate in
    Clover, from [`GET /v3/merchants/{mId}/tax_rates`](https://docs.clover.com/reference/taxrategettaxrates).
    The site handles one rate per state. County or city rates need a tax service.
-5. This code deployed to production, then the four production addresses and a Signing Secret saved in the
-   store's real dashboard.
+5. The four production addresses and a Signing Secret saved in the store's real dashboard.
 6. The `production` values in the Production environment, and one real order placed and refunded, before
    announcing it.
 7. `CLOVER_LIVE_PAYMENTS=on`, last.
