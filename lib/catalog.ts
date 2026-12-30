@@ -765,6 +765,7 @@ export const books: Book[] = [
       height: 500,
       alt: "The Call of the Wild (Paper Mill Press Classics) by Jack London",
     },
+    binding: "Flexibound",
     formats: [],
     isbn: "9781926444185",
     stockCount: 3,

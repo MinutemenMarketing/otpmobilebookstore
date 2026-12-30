@@ -40,8 +40,7 @@ The 70 titles on Book Depot order 66FC233S8TZ36Y8 were checked again on 2026-12-
 
 - **Speak to Me of Home** (9781250759368): the invoice bills two lines of 2, so 4 copies. Count them.
 - **Invisible Girl** (9781982137342): the client's list says $18.99, the newer export says $19.00. The site uses $18.99.
-- **Format unknown**: Babylonia (9781443474917) and The Call of the Wild (9781926444185). Check the books in hand. Sellers
-  describe The Call of the Wild both as leatherette and as a trade paperback.
+- **Format unknown**: Babylonia (9781443474917). Check the book in hand.
 - **The Off the Page tee**: retail price (the site shows a sample $28.00) and how many in each size.
 - **Every book in the shop**: any copies already sold in person, lost, or set aside.
 - **No clean cover found (7)**: Jack and the Beanstalk (Fairy Tale Pop-Up Book) (9781839236990); A Murder in Paris (9781443470209); Pride and Prejudice (Paper Mill Press Classics) (9781926444239); Sense and Sensibility (Paper Mill Press Classics) (9781926444192); The Wizard of Oz (Paper Mill Press Classics) (9781774022818); Wuthering Heights (Paper Mill Press Classics) (9781926444253); Babylonia (9781443474917).
