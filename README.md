@@ -117,8 +117,8 @@ site sends, so each merchant needs its own set.
 
 If the store gets its own domain, change all four and `SITE_URL` in `lib/site.ts`.
 
-Deploying a preview build to production also moves the preview address onto the production build. Point it
-back at a preview deployment, or push to `preview`, before testing in the sandbox.
+Deploying a preview build to production also moves the preview address onto the production build. Push to
+`preview` before testing in the sandbox, then check in Vercel that the address is on the new build.
 
 ### Try it in Clover's sandbox
 
