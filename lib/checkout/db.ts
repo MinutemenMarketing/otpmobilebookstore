@@ -39,13 +39,18 @@ const SCHEMA = `
     released_at timestamptz
   );
   ALTER TABLE orders
-    ADD COLUMN IF NOT EXISTS clover_order_id text,
-    ADD COLUMN IF NOT EXISTS clover_charge_id text,
+    ADD COLUMN IF NOT EXISTS clover_session_id text,
+    ADD COLUMN IF NOT EXISTS clover_payment_id text,
+    ADD COLUMN IF NOT EXISTS checkout_url text,
+    ADD COLUMN IF NOT EXISTS session_expires_at timestamptz,
+    ADD COLUMN IF NOT EXISTS declined_at timestamptz,
+    ADD COLUMN IF NOT EXISTS returned_at timestamptz,
+    ADD COLUMN IF NOT EXISTS fulfillment_id text,
+    ADD COLUMN IF NOT EXISTS fulfillment_label text,
     ADD COLUMN IF NOT EXISTS fingerprint text,
     ADD COLUMN IF NOT EXISTS shopper_key text,
-    ADD COLUMN IF NOT EXISTS payment_tries integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS review_reason text;
-  CREATE UNIQUE INDEX IF NOT EXISTS orders_clover_order ON orders (clover_order_id);
+  CREATE UNIQUE INDEX IF NOT EXISTS orders_clover_session ON orders (clover_session_id);
   CREATE INDEX IF NOT EXISTS orders_pending_expiry ON orders (expires_at) WHERE status = 'pending';
   CREATE INDEX IF NOT EXISTS orders_shopper ON orders (shopper_key, created_at);
   CREATE TABLE IF NOT EXISTS order_items (

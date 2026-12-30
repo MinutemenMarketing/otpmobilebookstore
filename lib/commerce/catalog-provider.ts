@@ -1,6 +1,6 @@
 import { getAllBooks, getAllGenres, getTee } from "../catalog";
 import { databaseUrl, paymentMode } from "../checkout/config";
-import { readInventory } from "../checkout/orders";
+import { readInventory, settleOverdueOrders } from "../checkout/orders";
 import { availabilityForStock } from "../stock";
 import type { Book } from "../types";
 import type { CommerceProvider } from "./types";
@@ -15,6 +15,7 @@ async function booksWithLiveStock(): Promise<Book[]> {
   const mode = paymentMode();
   if (!mode || !databaseUrl()) return books;
   try {
+    await settleOverdueOrders(mode); // copies held for a checkout nobody finished go back on sale
     const inventory = await readInventory(mode);
     return books.map((book) => {
       const row = book.isbn ? inventory.get(book.isbn) : undefined;

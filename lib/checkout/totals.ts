@@ -1,41 +1,39 @@
 import type { Cents } from "../types";
-import type { ShippingRate } from "./shipping";
-import type { SalesTaxRule } from "./tax";
+import { taxStateFor, type FulfillmentMethod } from "./fulfillment";
+import { cloverRate, type SalesTaxRule } from "./tax";
 
 export interface OrderTotals {
   subtotalCents: Cents;
   shippingCents: Cents;
   taxCents: Cents;
   totalCents: Cents;
-  /** Tax on each line, in the order the lines were given. */
-  lineTaxCents: Cents[];
-  shippingTaxCents: Cents;
 }
+
+export type TaxRate = Pick<SalesTaxRule, "state" | "percent" | "taxesShipping">;
 
 /**
  * The checkout page and the server both use this. The page's result is only for display: the server
- * works it out again from catalog prices, and that is the amount charged.
+ * works it out again from catalog prices.
+ *
+ * Tax is rounded once, on everything taxed together, because that is how Clover does it. Rounding each
+ * line would sometimes differ from Clover's total by a cent.
+ * https://docs.clover.com/dev/docs/calculating-order-totals
  */
 export function orderTotals(
   lines: Array<{ unitPriceCents: Cents; quantity: number }>,
-  shipping: ShippingRate,
-  state: string,
-  salesTax: SalesTaxRule[],
+  method: FulfillmentMethod,
+  shopperState: string,
+  salesTax: TaxRate[],
 ): OrderTotals {
-  const rule = salesTax.find((r) => r.state === state);
-  const tax = (cents: Cents) => Math.round(cents * (rule?.rate ?? 0));
-  const lineTotals = lines.map((l) => l.unitPriceCents * l.quantity);
-  const lineTaxCents = lineTotals.map(tax);
-  const shippingTaxCents = rule?.taxesShipping ? tax(shipping.amountCents) : 0;
-  const sum = (values: Cents[]) => values.reduce((a, b) => a + b, 0);
-  const subtotalCents = sum(lineTotals);
-  const taxCents = sum(lineTaxCents) + shippingTaxCents;
+  const subtotalCents = lines.reduce((sum, l) => sum + l.unitPriceCents * l.quantity, 0);
+  const rule = salesTax.find((r) => r.state === taxStateFor(method, shopperState));
+  const taxedCents = rule ? subtotalCents + (rule.taxesShipping ? method.amountCents : 0) : 0;
+  // Whole numbers throughout, so half a cent always rounds up.
+  const taxCents = Math.floor((taxedCents * cloverRate(rule?.percent ?? 0) + 5_000_000) / 10_000_000);
   return {
     subtotalCents,
-    shippingCents: shipping.amountCents,
+    shippingCents: method.amountCents,
     taxCents,
-    totalCents: subtotalCents + shipping.amountCents + taxCents,
-    lineTaxCents,
-    shippingTaxCents,
+    totalCents: subtotalCents + method.amountCents + taxCents,
   };
 }

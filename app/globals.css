@@ -123,35 +123,6 @@
   top: 16px;
 }
 
-/* Clover's script styles its required notice inline, so matching it to the page takes !important. */
-.clover-notice .clover-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  padding: 0 !important;
-  background: none !important;
-}
-
-.clover-notice :is(.clover-secure-payments, .clover-privacy-link) {
-  font: 600 12px/1.5 var(--font-body) !important;
-  color: var(--ink-soft) !important;
-}
-
-.clover-notice .clover-privacy-link {
-  text-decoration: underline;
-}
-
-.clover-notice img {
-  display: inline-block;
-  margin: 0 6px 0 0 !important;
-  vertical-align: -3px;
-}
-
-.clover-notice b + img {
-  margin: 0 0 0 6px !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

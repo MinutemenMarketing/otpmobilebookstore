@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckIcon } from "@/components/icons";
+import { AwaitConfirmation } from "@/components/Checkout/AwaitConfirmation";
 import { ClearCart } from "@/components/Checkout/ClearCart";
+import { CheckIcon } from "@/components/icons";
 import { RouteLine } from "@/components/RouteLine";
-import { settleOrder } from "@/lib/checkout/checkout";
-import { databaseUrl, getCheckoutConfig } from "@/lib/checkout/config";
-import { getOrder, getOrderItems, type Order } from "@/lib/checkout/orders";
+import { getOrderItems, noteReturn, type Order } from "@/lib/checkout/orders";
+import { currentOrder, paymentState } from "@/lib/checkout/shopper";
 import { formatCents } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -13,27 +13,26 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Order ids are random UUIDs, so a receipt can only be opened by someone who was given its link. */
-async function loadOrder(orderId: string): Promise<Order | null> {
-  if (!databaseUrl() || !/^[0-9a-f-]{36}$/.test(orderId)) return null;
+/**
+ * Clover's Success URL. Anyone can open this page, so being here never marks an order paid. It shows a
+ * receipt only once Clover's signed notice has (see app/api/clover/webhook).
+ */
+async function loadOrder(): Promise<Order | null> {
   try {
-    const config = getCheckoutConfig(); // null if checkout has closed since; the receipt still opens
-    if (config) await settleOrder(config, orderId);
-    return await getOrder(orderId);
+    const order = await currentOrder();
+    if (order?.status !== "pending") return order;
+    await noteReturn(order.id);
+    return await currentOrder();
   } catch (err) {
     console.error("[checkout] could not load order", err);
     return null;
   }
 }
 
-export default async function SuccessPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const { order: orderId } = await searchParams;
-  const order = typeof orderId === "string" ? await loadOrder(orderId) : null;
-  const received = order?.status === "paid" || order?.status === "needs_review";
+export default async function SuccessPage() {
+  const order = await loadOrder();
+  const state = order && paymentState(order);
+  const received = state === "paid";
   const items = order && received ? await getOrderItems(order.id) : [];
 
   return (
@@ -73,7 +72,7 @@ export default async function SuccessPage({
             <dd className="tabular text-right font-semibold text-ink">{order.reference}</dd>
             <dt>Subtotal</dt>
             <dd className="tabular text-right">{formatCents(order.subtotal_cents)}</dd>
-            <dt>Shipping</dt>
+            <dt>{order.fulfillment_label ?? "Shipping"}</dt>
             <dd className="tabular text-right">{formatCents(order.shipping_cents ?? 0)}</dd>
             <dt>Tax</dt>
             <dd className="tabular text-right">{formatCents(order.tax_cents ?? 0)}</dd>
@@ -81,11 +80,13 @@ export default async function SuccessPage({
             <dd className="tabular text-right font-semibold text-ink">{formatCents(order.total_cents ?? 0)}</dd>
           </dl>
         </>
+      ) : order && state === "confirming" ? (
+        <AwaitConfirmation reference={order.reference} />
       ) : (
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">We can&apos;t confirm this payment yet.</h1>
+          <h1 className="font-display text-2xl font-bold text-ink">We can&apos;t find a paid order on this device.</h1>
           <p className="mx-auto mt-2 max-w-[48ch] font-body text-sm text-ink-soft">
-            If you just paid, wait a moment and refresh this page before trying again.
+            If you just paid, open this page in the browser you paid in. Please don&apos;t pay again.
           </p>
         </div>
       )}

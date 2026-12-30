@@ -1,20 +1,37 @@
 import type { Metadata } from "next";
-import { after, connection } from "next/server";
-import { CheckoutFlow } from "@/components/Checkout/CheckoutFlow";
-import { settleOverdueOrders } from "@/lib/checkout/checkout";
+import { connection } from "next/server";
+import { CheckoutFlow, type LastOrder } from "@/components/Checkout/CheckoutFlow";
 import { getCheckoutConfig, missingCheckoutSettings } from "@/lib/checkout/config";
+import { contactFromOrder } from "@/lib/checkout/contact";
+import { currentOrder, paymentState } from "@/lib/checkout/shopper";
 
 export const metadata: Metadata = {
   title: "Checkout",
   robots: { index: false, follow: false },
 };
 
+/** What this shopper's last trip to Clover came to, so they neither pay twice nor retype their address. */
+async function loadLastOrder(): Promise<LastOrder | null> {
+  try {
+    const order = await currentOrder();
+    if (!order) return null;
+    const state = paymentState(order);
+    return {
+      state,
+      reference: order.reference,
+      unfinished: order.status === "pending" && state === "unpaid"
+        ? { contact: contactFromOrder(order), methodId: order.fulfillment_id }
+        : null,
+    };
+  } catch (err) {
+    console.error("[checkout] could not load the last order", err);
+    return null;
+  }
+}
+
 export default async function CheckoutPage() {
   await connection(); // settings are read per request, not baked in at build time
   const config = getCheckoutConfig();
-  if (config) {
-    after(() => settleOverdueOrders(config).catch((err) => console.error("[checkout] overdue check failed", err)));
-  }
   // Previews say which setting is missing. Shoppers on the real site only see that it isn't open.
   const setupNeeded = config || process.env.VERCEL_ENV === "production" ? [] : missingCheckoutSettings();
   return (
@@ -23,11 +40,11 @@ export default async function CheckoutPage() {
         settings={
           config && {
             testMode: config.mode === "test",
-            clover: { sdkUrl: config.sdkUrl, publicToken: config.publicToken, merchantId: config.merchantId },
-            shippingRates: config.shippingRates,
-            salesTax: config.salesTax,
+            fulfillment: config.fulfillment,
+            salesTax: config.salesTax.map(({ state, percent, taxesShipping }) => ({ state, percent, taxesShipping })),
           }
         }
+        lastOrder={config && (await loadLastOrder())}
         setupNeeded={setupNeeded}
       />
     </div>

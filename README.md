@@ -10,7 +10,7 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build   # production build
 npm run lint
-npm test        # checkout tests, see "Testing checkout"
+npm test        # catalog and checkout tests, see "Testing checkout"
 ```
 
 Images are pre-built from `tools/originals/` into `public/images/` via `node tools/prep-images.mjs`
@@ -61,28 +61,28 @@ still needs. Supplier costs must never go in this repository.
 
 ## Checkout
 
-Shoppers pay on our checkout page, in card fields that Clover hosts. The card number goes from the
-shopper to Clover and never touches this site. Clover gives the page a single-use token, and the server
-uses that to charge the card through Clover's
-[Ecommerce API](https://docs.clover.com/dev/docs/ecommerce-accepting-payments).
+Shoppers pay on Clover's own page, through
+[Hosted Checkout](https://docs.clover.com/dev/docs/creating-a-hosted-checkout-session). Card numbers never
+touch this site.
 
-1. The browser sends product ids, quantities, the address, the card token, and the total it showed. The
-   server looks up the real prices and works out shipping and tax. If the total differs, it stops.
-2. The server takes the stock out of the database in one step and records the order. If two people go for
-   the last copy, one gets it and the other sees "just sold out", before any card is charged.
-3. It creates an itemized order in Clover, checks that Clover's total matches, and pays it.
-4. An order becomes `paid` only when Clover's own record of it shows the full amount. A wrong amount, or a
-   card whose security code or billing ZIP didn't match, is marked `needs_review` with a `review_reason`.
-5. A declined card puts the stock back at once. The shopper can try another card on the same order.
+1. The browser sends product ids, quantities, the contact details and the total it showed. The server looks
+   up the real prices, adds shipping and tax, and stops if the total differs.
+2. The server takes the books out of stock and records the order in one step. If two people go for the last
+   copy, one gets it and the other sees "just sold out".
+3. It asks Clover for a payment page and sends the shopper there. The page lasts 15 minutes.
+4. Clover sends a signed notice to `/api/clover/webhook`. **That notice is the only thing that can mark an
+   order paid.** The signature, merchant, session and amount all have to match.
+5. The shopper lands on the success page, which waits for the notice before it shows a receipt.
 
-**Lost answers.** If Clover's answer doesn't arrive, the server never charges again. The order stays
-`pending` with its stock held, and the site asks Clover what happened. After three minutes, a "not paid"
-from Clover releases the stock. No answer from Clover never counts as "not paid". Orders whose shopper
-left are checked the next time anyone opens the checkout page.
-
-**Repeats.** The browser keeps one order id for one purchase. A double click, a resent request, a refresh,
-or a repeated status check finds the same order and changes nothing. Clover also refuses to charge one
-order twice. There is no webhook to set up.
+| What happens | Result |
+|---|---|
+| Card declined | Clover lets the shopper try again. After five tries it sends them to the failed page. |
+| Shopper leaves without paying | Stock is held for 25 minutes, then goes back on sale. |
+| Shopper comes back and pays | Same order, same payment page. A changed cart gets a new order, and the held stock moves to it. |
+| Double click, refresh, repeated notice | Nothing changes. One order, one stock deduction. |
+| Notice arrives late | The order is paid if the books are still there. If they sold, it becomes `needs_review`. |
+| Wrong amount or merchant, or a second payment | `needs_review`, with the reason in `review_reason`. |
+| Shopper reached the success page but no notice came | `needs_review`, and the stock stays held until someone checks. |
 
 Checkout says it "isn't open yet" until the required settings exist. Previews also name what's missing.
 
@@ -90,57 +90,107 @@ Checkout says it "isn't open yet" until the required settings exist. Previews al
 |---|---|
 | `CLOVER_ENVIRONMENT` | `sandbox` on Preview, `production` on Production. The wrong pairing is refused. |
 | `CLOVER_MERCHANT_ID` | The 13-character merchant ID |
-| `CLOVER_PUBLIC_TOKEN` | Public Ecommerce API token. The checkout page uses it. |
-| `CLOVER_PRIVATE_TOKEN` | Private Ecommerce API token. Mark it Sensitive in Vercel. It never leaves the server. |
+| `CLOVER_PRIVATE_TOKEN` | Private Ecommerce API token of the **Hosted checkout** type. It starts payments. |
+| `CLOVER_WEBHOOK_SECRET` | Signing Secret from Clover's Hosted Checkout page. It only proves that notices come from Clover. |
 | `DATABASE_URL` | Postgres connection string (`POSTGRES_URL` also works) |
+| `CLOVER_TEST_TAX_RATE_ID` | Optional, Preview only. ID of a 10% tax rate in the test merchant, to try tax. |
 | `CLOVER_LIVE_PAYMENTS` | Production only. Real cards are refused until this is `on`. |
 
-Set each one for the matching Vercel environment only, then redeploy. Never put a token in this
-repository, a chat, or an email.
+Set each one for the matching Vercel environment only, mark the token and secret Sensitive, then redeploy.
+Never put either in this repository, a chat, or an email.
+
+### Addresses for Clover's dashboard
+
+Settings → View all settings → Ecommerce → Hosted Checkout. Addresses saved there override the ones the
+site sends, so each merchant needs its own set.
+
+- **Test merchant:** `https://otpmobilebookstore-git-preview-minutemen-marketing.vercel.app` plus the path
+- **Real store:** `https://otpmobilebookstore.vercel.app` plus the path, once this code is in production
+
+| Clover's field | Path |
+|---|---|
+| Failure URL | `/checkout/failed` |
+| Success URL | `/checkout/success` |
+| Cancel URL | `/checkout/canceled` |
+| Webhook URL | `/api/clover/webhook` |
+
+If the store gets its own domain, change all four and `SITE_URL` in `lib/site.ts`.
 
 ### Try it in Clover's sandbox
 
 1. Create a free [Clover developer account](https://docs.clover.com/dev/docs/gdp-create-global-developer-account)
    and a [test merchant](https://docs.clover.com/dev/docs/gdp-manage-test-merchants-accounts).
 2. In the test merchant's dashboard, open Settings → View all settings → Ecommerce →
-   **Ecommerce API Tokens** → Create New Token, and choose **Hosted iFrame + API/SDK**.
+   **Ecommerce API Tokens** → Create New Token, and choose **Hosted checkout**.
    [Clover's instructions](https://docs.clover.com/dev/docs/create-ecommerce-api-tokens)
-3. In the Vercel Marketplace, install [Neon](https://vercel.com/marketplace/neon) on its free plan and
+3. On its Hosted Checkout page, save the four preview addresses and generate a Signing Secret.
+4. In the Vercel Marketplace, install [Neon](https://vercel.com/marketplace/neon) on its free plan and
    connect it to this project. It adds `DATABASE_URL`.
-4. Set the four `CLOVER_*` sandbox values for Preview and redeploy.
-5. Pay with `4242 4242 4242 4242` (approved) and `4264 2815 1111 7771` (declined), any future date and
+5. Set the `CLOVER_*` sandbox values for Preview and redeploy.
+6. Pay with `4242 4242 4242 4242` (approved) and `4264 2815 1111 7771` (declined), any future date and
    any security code. Keep test orders under $100:
    [larger amounts can trigger errors on purpose](https://docs.clover.com/dev/docs/test-card-numbers).
 
-Until `SHIPPING_RATES` and `SALES_TAX` are filled in, test orders use a sample shipping price and a
-made-up New York tax rate, both labeled or limited to test mode.
+Until `FULFILLMENT` and `SALES_TAX` are filled in, test orders use sample shipping, pickup and delivery
+options, and a made-up New York tax rate if `CLOVER_TEST_TAX_RATE_ID` is set.
 
-Look for these in the sandbox, because Clover's docs don't settle them: whether the shipping address and
-items show on the order in the Clover dashboard, and whether Clover emails the buyer a receipt.
+Look for these in the sandbox, because Clover's docs don't settle them:
+
+- The exact JSON of a payment notice. The docs name the fields but show no example. If an order stays
+  unconfirmed, the function log says which fields arrived, without their values.
+- What the dashboard's TEST URL button sends. It may show an error for a notice that isn't about a payment.
+- Whether Clover sends a notice again after an error.
 
 ### Turn on real payments
 
 1. The store's Clover account has online payments active. Clover support can confirm.
-2. The same token type, created in the store's real dashboard. An account has one Ecommerce token pair, so
+2. A **Hosted checkout** token from the store's real dashboard. An account has one Ecommerce token pair, so
    check that nothing else uses the existing one before replacing it.
-3. Ecommerce settings in the Clover dashboard: reCAPTCHA on for iFrame payments, and
-   [fraud rules](https://docs.clover.com/dev/docs/confirming-customer-information-with-ecommerce-fraud-tools)
-   that reject a wrong security code and a wrong billing ZIP. Leave the street address rule off. We don't
-   ask for a billing street.
-4. Approved prices in `SHIPPING_RATES` (`lib/checkout/shipping.ts`).
-5. Approved states and rates in `SALES_TAX` (`lib/checkout/tax.ts`). It takes one rate per state. If the
-   store has to charge county or city rates, it needs a tax service.
+3. Approved options in `FULFILLMENT` (`lib/checkout/fulfillment.ts`): shipping price, pickup place and
+   time, delivery ZIP codes and price.
+4. Approved states and rates in `SALES_TAX` (`lib/checkout/tax.ts`). **Clover's Hosted Checkout ignores the
+   store's default taxes**, so the site has to send them. Each rate needs the ID of the matching tax rate in
+   Clover, from [`GET /v3/merchants/{mId}/tax_rates`](https://docs.clover.com/reference/taxrategettaxrates).
+   The site handles one rate per state. County or city rates need a tax service.
+5. This code deployed to production, then the four production addresses and a Signing Secret saved in the
+   store's real dashboard.
 6. The `production` values in the Production environment, and one real order placed and refunded, before
    announcing it.
 7. `CLOVER_LIVE_PAYMENTS=on`, last.
 
-The checkout page loads Clover's script, so the store is responsible for
-[PCI rules 6.4.3 and 11.6.1](https://docs.clover.com/dev/docs/pci-dss-version-40-requirements-643-and-1161)
-on that page: keep a list of its scripts and watch for changes. Clover's script is the only outside
-script on it.
-
 Test and live stock are counted separately, even in one database. Databases made by the earlier Stripe
 version keep every order row and their old `stripe_*` columns.
+
+### Orders that need review
+
+List them in the database's SQL editor:
+
+```sql
+SELECT reference, review_reason, clover_payment_id, total_cents, customer_name, customer_email, paid_at
+FROM orders WHERE mode = 'live' AND status = 'needs_review' ORDER BY created_at;
+```
+
+Find the payment in Clover. The order number is in the sale's first item note. If Clover took the right
+amount and the books are there:
+
+```sql
+UPDATE orders SET status = 'paid', paid_at = COALESCE(paid_at, now()), review_reason = NULL
+WHERE reference = 'OTP-XXXXXXXX' AND status = 'needs_review';
+```
+
+If Clover has no payment for it, this closes the order and puts the books back. It does nothing to an order
+Clover reported as paid, and nothing the second time:
+
+```sql
+WITH closed AS (
+  UPDATE orders SET status = 'expired', released_at = now()
+  WHERE reference = 'OTP-XXXXXXXX' AND status = 'needs_review' AND paid_at IS NULL
+  RETURNING id, mode
+)
+UPDATE inventory SET available = available + item.quantity
+FROM order_items item JOIN closed ON closed.id = item.order_id
+WHERE inventory.mode = closed.mode AND inventory.sku = item.sku;
+```
 
 ### Clover register stock
 
@@ -168,8 +218,7 @@ WHERE mode = 'live' AND sku = '9780000000000' AND available >= 1;
 
 `npm test` needs an empty Postgres database in `TEST_DATABASE_URL`. **It wipes the store's tables
 there**, so never point it at a real one. It uses a local stand-in for Clover, so it can't prove that
-Clover's sandbox agrees. Outside Vercel, `CLOVER_API_BASE` and `CLOVER_SDK_URL` point the site at a
-stand-in too.
+Clover's sandbox agrees. Outside Vercel, `CLOVER_API_BASE` points the site at a stand-in too.
 
 ## Before launch
 
@@ -186,3 +235,5 @@ stand-in too.
 - No order emails from this site. The shopper gets a receipt page with an order number.
 - Refunds are made in Clover and don't put the book back in stock.
 - Ships to US addresses only.
+- Clover can't cancel an open payment page. A shopper who starts over could still pay the old one, and
+  that order becomes `needs_review`.

@@ -2,74 +2,43 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CheckoutResponse, CheckoutStatus } from "@/app/api/checkout/route";
 import { useCart } from "@/lib/cart-context";
-import { CONTACT_FIELDS, contactError, contactErrors, EMPTY_CONTACT, type Contact, type ContactErrors } from "@/lib/checkout/contact";
+import { contactError, contactErrors, contactFields, EMPTY_CONTACT, type Contact, type ContactErrors } from "@/lib/checkout/contact";
+import { deliversTo, needsAddress, type FulfillmentMethod } from "@/lib/checkout/fulfillment";
 import type { LineIssue } from "@/lib/checkout/pricing";
-import type { ShippingRate } from "@/lib/checkout/shipping";
-import type { SalesTaxRule } from "@/lib/checkout/tax";
-import { orderTotals } from "@/lib/checkout/totals";
+import type { PaymentState } from "@/lib/checkout/shopper";
+import { orderTotals, type TaxRate } from "@/lib/checkout/totals";
 import { formatCents } from "@/lib/money";
-import { CardFields } from "./CardFields";
-import { CARD_FIELDS, type CardErrors, type CardForm, type CloverSettings, type TokenResult } from "./clover-sdk";
+import { wasReceiptShown } from "./ClearCart";
 import { ContactForm } from "./ContactForm";
 import { OrderSummary } from "./OrderSummary";
 
 interface CheckoutSettings {
   testMode: boolean;
-  clover: CloverSettings;
-  shippingRates: ShippingRate[];
-  salesTax: SalesTaxRule[];
+  fulfillment: FulfillmentMethod[];
+  salesTax: TaxRate[];
 }
 
-/** Remembers an order whose payment hasn't been confirmed, so a refresh can't lead to paying twice. */
-const UNCONFIRMED_KEY = "otp-unconfirmed-order";
+export interface LastOrder {
+  state: PaymentState;
+  reference: string;
+  /** What they typed before leaving Clover's page without paying. */
+  unfinished: { contact: Contact; methodId: string | null } | null;
+}
 
+const RECEIPT = "/checkout/success";
+const OUT_OF_AREA = "We don't deliver to this ZIP code.";
 const MESSAGES: Partial<Record<CheckoutStatus, string>> = {
-  declined: "Your card wasn't accepted, and you haven't been charged. Check the card details or use a different card.",
-  unpaid: "The payment didn't go through, and you haven't been charged. Please try again.",
-  too_many_tries: "Too many payment attempts. You haven't been charged. Please wait an hour before trying again.",
-  total_changed: "The total changed while this page was open. You haven't been charged. Refresh the page to see the new total.",
+  processing: "We're waiting for Clover to confirm your last payment. Please don't pay again.",
+  too_many_tries: "You've started too many checkouts. Please wait an hour before trying again.",
+  total_changed: "The total changed while this page was open. Refresh the page to see the new total.",
   closed: "Online checkout just closed. You haven't been charged.",
 };
-const NOT_CHARGED = "We couldn't take the payment. You haven't been charged. Please try again in a minute.";
-const UNCONFIRMED =
-  "We can't confirm your payment yet. Please don't pay again. Refresh this page in a few minutes to check.";
+const NO_PAGE = "We couldn't open Clover's payment page. You haven't been charged. Please try again in a minute.";
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-function readUnconfirmed(): string | null {
-  try {
-    return window.localStorage.getItem(UNCONFIRMED_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function saveUnconfirmed(orderId: string | null) {
-  try {
-    if (orderId) window.localStorage.setItem(UNCONFIRMED_KEY, orderId);
-    else window.localStorage.removeItem(UNCONFIRMED_KEY);
-  } catch {
-    // storage unavailable: the server still recognises a repeated order while this page is open
-  }
-}
-
-/** Asks our server, which asks Clover, until there's a definite answer or four minutes have passed. */
-async function findOutcome(orderId: string): Promise<CheckoutStatus> {
-  for (let i = 0; i < 80; i++) {
-    try {
-      const response = await fetch(`/api/checkout/status?order=${orderId}`, { cache: "no-store" });
-      const { status } = (await response.json()) as CheckoutResponse;
-      if (status === "paid" || status === "unpaid") return status;
-    } catch {
-      // offline or a bad connection
-    }
-    await wait(3000);
-  }
-  return "processing";
-}
 
 function describeIssue(issue: LineIssue): string {
   if (issue.kind === "price_changed") return `is now ${formatCents(issue.unitPriceCents ?? 0)}.`;
@@ -77,65 +46,38 @@ function describeIssue(issue: LineIssue): string {
   return issue.available ? `has only ${issue.available} left.` : "just sold out.";
 }
 
-export function CheckoutFlow({ settings, setupNeeded }: { settings: CheckoutSettings | null; setupNeeded: string[] }) {
+export function CheckoutFlow({
+  settings,
+  lastOrder,
+  setupNeeded,
+}: {
+  settings: CheckoutSettings | null;
+  lastOrder: LastOrder | null;
+  setupNeeded: string[];
+}) {
   const router = useRouter();
   const { lines, subtotalCents, hydrated, applyIssues } = useCart();
-  const [contact, setContact] = useState<Contact>(EMPTY_CONTACT);
+  const [contact, setContact] = useState<Contact>(lastOrder?.unfinished?.contact ?? EMPTY_CONTACT);
   const [fieldErrors, setFieldErrors] = useState<ContactErrors>({});
-  const [cardErrors, setCardErrors] = useState<CardErrors>({});
-  const [cardForm, setCardForm] = useState<CardForm | null>(null);
-  const [shippingId, setShippingId] = useState(settings?.shippingRates[0].id);
-  const [phase, setPhase] = useState<"ready" | "paying" | "confirming" | "unconfirmed">("ready");
+  const [methodId, setMethodId] = useState(lastOrder?.unfinished?.methodId ?? settings?.fulfillment[0].id);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [issues, setIssues] = useState<LineIssue[]>([]);
   // The same purchase keeps its order id across retries. A different cart or address gets a new one.
   const order = useRef<{ id: string; contents: string } | null>(null);
 
-  function showOutcome(orderId: string, { status, issues: changes }: CheckoutResponse) {
-    if (status === "paid") {
-      saveUnconfirmed(null);
-      router.push(`/checkout/success?order=${orderId}`);
-      return; // stay disabled until the receipt opens
-    }
-    if (status === "processing") {
-      setPhase("unconfirmed");
-      setError(UNCONFIRMED);
-      return;
-    }
-    saveUnconfirmed(null);
-    if (status === "order_changed") order.current = null;
-    if (changes) setIssues(changes);
-    else setError(MESSAGES[status] ?? NOT_CHARGED);
-    setPhase("ready");
-  }
-
-  async function confirm(orderId: string) {
-    setPhase("confirming");
-    showOutcome(orderId, { status: await findOutcome(orderId) });
-  }
-
-  const resume = useEffectEvent((orderId: string, status: CheckoutStatus) => {
-    if (status !== "unpaid") return showOutcome(orderId, { status });
-    saveUnconfirmed(null); // nothing was charged, so there's nothing to tell them
-    setPhase("ready");
-  });
-
-  const open = settings !== null;
+  // They paid, but closed the tab before seeing the receipt. Show it before they buy the same cart again.
+  const unseenReceipt = lastOrder?.state === "paid" ? lastOrder.reference : null;
   useEffect(() => {
-    const unconfirmed = open && readUnconfirmed();
-    if (!unconfirmed) return;
-    // Someone who refreshed or came back mid-payment: find out before letting them pay again.
-    let left = false;
-    void (async () => {
-      setPhase("confirming");
-      const status = await findOutcome(unconfirmed);
-      if (left) return;
-      resume(unconfirmed, status);
-    })();
-    return () => {
-      left = true;
-    };
-  }, [open]);
+    if (unseenReceipt && !wasReceiptShown(unseenReceipt)) router.replace(RECEIPT);
+  }, [unseenReceipt, router]);
+
+  // Coming back from Clover with the Back button can restore this page as it was, with the button off.
+  useEffect(() => {
+    const wake = (event: PageTransitionEvent) => event.persisted && setBusy(false);
+    window.addEventListener("pageshow", wake);
+    return () => window.removeEventListener("pageshow", wake);
+  }, []);
 
   if (!hydrated) return <div className="py-24" aria-busy="true" />;
 
@@ -154,77 +96,85 @@ export function CheckoutFlow({ settings, setupNeeded }: { settings: CheckoutSett
     );
   }
 
-  const shipping = settings?.shippingRates.find((rate) => rate.id === shippingId);
-  const totals = settings && shipping ? orderTotals(lines, shipping, contact.state, settings.salesTax) : null;
+  const method = settings?.fulfillment.find((m) => m.id === methodId) ?? settings?.fulfillment[0];
+  const withAddress = !method || needsAddress(method);
+  const totals = settings && method ? orderTotals(lines, method, contact.state, settings.salesTax) : null;
   const changed = issues.flatMap((issue) => {
     const line = lines.find((l) => l.lineId === issue.lineId);
     return line ? [{ issue, title: line.title }] : [];
   });
-  const busy = phase !== "ready";
+  const confirming = lastOrder?.state === "confirming";
 
-  async function pay(event: React.FormEvent) {
+  const fieldError = (field: keyof Contact, value: string) =>
+    contactError(field, value) ?? (field === "zip" && method && !deliversTo(method, value) ? OUT_OF_AREA : undefined);
+
+  async function submit(purchase: object, again: boolean): Promise<CheckoutResponse> {
+    const contents = JSON.stringify(purchase);
+    if (order.current?.contents !== contents) order.current = { id: crypto.randomUUID(), contents };
+    let result: CheckoutResponse = { status: "unavailable" };
+    for (let tries = 0; tries < 10; tries++) {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...purchase, orderId: order.current.id, again }),
+      });
+      result = (await response.json()) as CheckoutResponse;
+      if (result.status === "starting") await wait(1500);
+      else if (result.status === "order_changed") order.current = { id: crypto.randomUUID(), contents };
+      else if (result.status === "paid" && result.reference && !again && wasReceiptShown(result.reference)) again = true;
+      else return result;
+    }
+    return { status: "unavailable" };
+  }
+
+  async function goToPayment(event: React.FormEvent) {
     event.preventDefault();
-    if (busy || !cardForm || !shipping || !totals) return;
+    if (busy || confirming || !method || !totals) return;
     setError(null);
 
-    const invalid = contactErrors(contact);
+    const invalid = contactErrors(contact, withAddress);
+    if (withAddress && !invalid.zip && !deliversTo(method, contact.zip)) invalid.zip = OUT_OF_AREA;
     setFieldErrors(invalid);
-    const firstInvalid = CONTACT_FIELDS.find((field) => invalid[field]);
+    const firstInvalid = contactFields(withAddress).find((field) => invalid[field]);
     if (firstInvalid) {
       document.getElementById(firstInvalid)?.focus();
       return;
     }
 
-    setPhase("paying");
-    const card = await Promise.race<TokenResult>([cardForm.createToken().catch(() => null), wait(90_000).then(() => null)]);
-    if (!card?.token) {
-      const problems = card?.errors ?? {};
-      setCardErrors(problems);
-      const shown = CARD_FIELDS.find(({ type }) => problems[type]);
-      if (shown) document.getElementById(shown.id)?.scrollIntoView({ block: "center" });
-      else setError("Clover couldn't read that card. You haven't been charged. Check the card details and try again.");
-      setPhase("ready");
-      return;
-    }
+    setBusy(true);
+    const result = await submit(
+      {
+        lines: lines.map(({ lineId, quantity, unitPriceCents }) => ({ lineId, quantity, unitPriceCents })),
+        contact,
+        methodId: method.id,
+        totalCents: totals.totalCents,
+      },
+      false,
+    ).catch((): CheckoutResponse => ({ status: "unavailable" }));
 
-    const purchase = {
-      lines: lines.map(({ lineId, quantity, unitPriceCents }) => ({ lineId, quantity, unitPriceCents })),
-      contact,
-      shippingId: shipping.id,
-      totalCents: totals.totalCents,
-    };
-    const contents = JSON.stringify(purchase);
-    if (order.current?.contents !== contents) order.current = { id: crypto.randomUUID(), contents };
-    const orderId = order.current.id;
-
-    saveUnconfirmed(orderId);
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...purchase, orderId, cardToken: card.token }),
-      });
-      const result = (await response.json()) as Partial<CheckoutResponse>;
-      if (!result.status || result.status === "processing") throw new Error("no definite answer");
-      showOutcome(orderId, { ...result, status: result.status });
-    } catch {
-      // The payment may have gone through all the same. Never assume it didn't.
-      await confirm(orderId);
-    }
+    // Both leave this page, so the button stays off.
+    if (result.status === "redirect" && result.url) return window.location.assign(result.url);
+    if (result.status === "paid") return router.push(RECEIPT);
+    if (result.issues) setIssues(result.issues);
+    else setError(MESSAGES[result.status] ?? NO_PAGE);
+    setBusy(false);
   }
 
   return (
-    <form onSubmit={pay} noValidate className="mx-auto flex max-w-[640px] flex-col gap-6">
+    <form onSubmit={goToPayment} noValidate className="mx-auto flex max-w-[640px] flex-col gap-6">
       <div>
         <h1 className="mb-1 font-display text-2xl font-bold text-ink">Review your order</h1>
         {settings && (
-          <p className="font-body text-sm text-ink-soft">Clover processes your card. We never see the number.</p>
+          <p className="font-body text-sm text-ink-soft">You&apos;ll pay on Clover&apos;s page. We never see your card number.</p>
         )}
       </div>
 
-      {(phase === "confirming" || phase === "unconfirmed") && (
+      {confirming && (
         <p role="status" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">
-          {phase === "confirming" ? "We're checking whether your payment went through. Please don't pay again." : UNCONFIRMED}
+          {MESSAGES.processing}{" "}
+          <Link href={RECEIPT} className="font-semibold underline">
+            Check your order
+          </Link>
         </p>
       )}
 
@@ -238,52 +188,56 @@ export function CheckoutFlow({ settings, setupNeeded }: { settings: CheckoutSett
       <OrderSummary
         lines={lines}
         subtotalCents={subtotalCents}
-        quote={totals && shipping ? { totals, shipping, stateChosen: contact.state !== "" } : null}
+        quote={totals && method ? { totals, method, taxKnown: !withAddress || contact.state !== "" } : null}
       />
 
-      {settings ? (
+      {settings && method ? (
         <>
-          <section aria-labelledby="shipping-heading" className="flex flex-col gap-4">
-            <h2 id="shipping-heading" className="font-display text-xl font-bold text-ink">
-              Contact and shipping
+          {settings.fulfillment.length > 1 && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-3 font-display text-xl font-bold text-ink">How you&apos;ll get your books</legend>
+              {settings.fulfillment.map((m) => (
+                <label key={m.id} className="flex min-h-12 items-center gap-3 border border-line bg-cream px-3 py-2 font-body text-sm text-ink">
+                  <input
+                    type="radio"
+                    name="fulfillment"
+                    value={m.id}
+                    checked={m.id === method.id}
+                    onChange={() => {
+                      setMethodId(m.id);
+                      setFieldErrors({});
+                    }}
+                    className="accent-teal"
+                  />
+                  <span className="flex-1">
+                    {m.label}
+                    {m.details && <span className="block text-xs text-ink-soft">{m.details}</span>}
+                  </span>
+                  <span className="tabular font-semibold">{m.amountCents > 0 ? formatCents(m.amountCents) : "Free"}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+
+          <section aria-labelledby="contact-heading" className="flex flex-col gap-4">
+            <h2 id="contact-heading" className="font-display text-xl font-bold text-ink">
+              {withAddress ? "Contact and shipping" : "Contact"}
             </h2>
+            {settings.fulfillment.length === 1 && method.details && (
+              <p className="font-body text-sm text-ink-soft">{method.details}</p>
+            )}
             <ContactForm
               contact={contact}
+              withAddress={withAddress}
               errors={fieldErrors}
               onChange={(field, value) => {
                 setContact((current) => ({ ...current, [field]: value }));
-                if (fieldErrors[field]) setFieldErrors((current) => ({ ...current, [field]: contactError(field, value) }));
+                if (fieldErrors[field]) setFieldErrors((current) => ({ ...current, [field]: fieldError(field, value) }));
               }}
               onBlur={(field) => {
-                if (contact[field]) setFieldErrors((current) => ({ ...current, [field]: contactError(field, contact[field]) }));
+                if (contact[field]) setFieldErrors((current) => ({ ...current, [field]: fieldError(field, contact[field]) }));
               }}
             />
-            {settings.shippingRates.length > 1 && (
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1.5 font-body text-xs font-semibold uppercase tracking-wide text-ink-soft">Shipping</legend>
-                {settings.shippingRates.map((rate) => (
-                  <label key={rate.id} className="flex min-h-12 items-center gap-3 border border-line bg-cream px-3 font-body text-sm text-ink">
-                    <input
-                      type="radio"
-                      name="shipping"
-                      value={rate.id}
-                      checked={rate.id === shippingId}
-                      onChange={() => setShippingId(rate.id)}
-                      className="accent-teal"
-                    />
-                    <span className="flex-1">{rate.label}</span>
-                    <span className="tabular font-semibold">{formatCents(rate.amountCents)}</span>
-                  </label>
-                ))}
-              </fieldset>
-            )}
-          </section>
-
-          <section aria-labelledby="card-heading" className="flex flex-col gap-4">
-            <h2 id="card-heading" className="font-display text-xl font-bold text-ink">
-              Card
-            </h2>
-            <CardFields settings={settings.clover} errors={cardErrors} onErrors={setCardErrors} onReady={setCardForm} />
           </section>
 
           {changed.length > 0 && (
@@ -316,12 +270,10 @@ export function CheckoutFlow({ settings, setupNeeded }: { settings: CheckoutSett
 
           <button
             type="submit"
-            disabled={busy || !cardForm || changed.length > 0}
+            disabled={busy || confirming || changed.length > 0}
             className="h-12 bg-ink px-8 font-body text-sm font-semibold text-cream transition-colors hover:bg-burnt-orange disabled:opacity-60"
           >
-            {phase === "paying" ? "Taking your payment…"
-              : phase === "confirming" ? "Confirming your payment…"
-              : `Pay ${formatCents(totals?.totalCents ?? subtotalCents)}`}
+            {busy ? "Opening Clover…" : "Continue to payment"}
           </button>
         </>
       ) : (

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { ShippingRate } from "@/lib/checkout/shipping";
+import type { FulfillmentMethod } from "@/lib/checkout/fulfillment";
 import type { OrderTotals } from "@/lib/checkout/totals";
 import type { CartLine } from "@/lib/types";
 import { formatCents } from "@/lib/money";
@@ -13,9 +13,9 @@ export function OrderSummary({
   lines: CartLine[];
   subtotalCents: number;
   /** Null while online checkout is closed, when there's no shipping price or tax to show. */
-  quote: { totals: OrderTotals; shipping: ShippingRate; stateChosen: boolean } | null;
+  quote: { totals: OrderTotals; method: FulfillmentMethod; taxKnown: boolean } | null;
 }) {
-  const final = quote?.stateChosen;
+  const final = quote?.taxKnown;
   const total = quote ? quote.totals.totalCents : subtotalCents;
   return (
     <div className="border border-line bg-cream-high p-5">
@@ -44,7 +44,7 @@ export function OrderSummary({
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 font-body text-sm text-ink-soft">
             <dt>Subtotal</dt>
             <dd className="tabular text-right">{formatCents(subtotalCents)}</dd>
-            <dt>{quote.shipping.label}</dt>
+            <dt>{quote.method.label}</dt>
             <dd className="tabular text-right">{formatCents(quote.totals.shippingCents)}</dd>
             <dt>Tax</dt>
             <dd className="tabular text-right">{final ? formatCents(quote.totals.taxCents) : "Choose your state below"}</dd>

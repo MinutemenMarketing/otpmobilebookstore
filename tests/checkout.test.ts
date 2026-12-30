@@ -1,92 +1,76 @@
 /**
- * Checkout tests against a real Postgres server and a local stand-in for Clover's Ecommerce API.
+ * Checkout tests against a real Postgres server and a local stand-in for Clover's Hosted Checkout.
  * Run with: TEST_DATABASE_URL=postgres://… npm test   (the database's tables are wiped)
  *
- * The stand-in follows Clover's documented requests and answers. It can't prove that Clover's own
- * sandbox behaves the same way: that needs the store's sandbox tokens (see README).
+ * The stand-in follows Clover's documented requests, answers and signed notices. It can't prove that
+ * Clover's own sandbox behaves the same way: that needs the store's sandbox tokens (see README).
  */
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { createServer, type IncomingHttpHeaders, type ServerResponse } from "node:http";
+import { createHmac, randomUUID } from "node:crypto";
+import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
 import { getAllBooks, getTee } from "@/lib/catalog";
-import { settleOrder, settleOverdueOrders, submitPayment, type Purchase } from "@/lib/checkout/checkout";
-import { getCheckoutConfig, missingCheckoutSettings, type CheckoutConfig } from "@/lib/checkout/config";
-import { parseContact } from "@/lib/checkout/contact";
+import { isAwaitingNotice, startCheckout, type Purchase } from "@/lib/checkout/checkout";
+import { getCheckoutConfig, getWebhookConfig, missingCheckoutSettings, type CheckoutConfig } from "@/lib/checkout/config";
+import { contactFromOrder, EMPTY_CONTACT, parseContact } from "@/lib/checkout/contact";
 import { closeDatabase, query } from "@/lib/checkout/db";
-import { getOrder, getOrderItems, readInventory, recordPayment, StockError } from "@/lib/checkout/orders";
+import { deliversTo, FULFILLMENT, TEST_FULFILLMENT, type FulfillmentMethod } from "@/lib/checkout/fulfillment";
+import { getOrder, getOrderItems, noteReturn, readInventory, recordNotice, settleOverdueOrders, StockError } from "@/lib/checkout/orders";
 import { parseRequestedLines, priceLines, type PricedLine } from "@/lib/checkout/pricing";
 import { orderTotals } from "@/lib/checkout/totals";
+import { isFromClover, readNotice } from "@/lib/checkout/webhook";
 import { commerce } from "@/lib/commerce";
 
 const env = process.env as Record<string, string | undefined>;
+const SECRET = "signing-secret-test";
+const MERCHANT = "TESTMERCHANT1";
 
-type Item = { type: string; amount: number; quantity: number; description: string; tax_rates?: Array<{ tax_amount: number }> };
-type FakeOrder = Record<string, unknown> & { id: string; amount: number; status: string; items: Item[] };
-type CreateBody = { items: Item[]; email: string; shipping: { name: string; address: Record<string, string> } };
+type LineItem = { name: string; price: number; unitQty: number; note?: string; taxRates?: Array<{ id: string; name: string; rate: number }> };
+interface SessionBody {
+  customer: { firstName: string; lastName: string; email: string; address?: Record<string, string> };
+  redirectUrls: Record<string, string>;
+  tips: { enabled: boolean };
+  shoppingCart: { lineItems: LineItem[] };
+}
+interface Session {
+  id: string;
+  path: string;
+  headers: IncomingHttpHeaders;
+  body: SessionBody;
+  /** Worked out the way Clover documents it: tax once per rate, on everything it applies to. */
+  total: number;
+}
 
-/** What the stand-in does with the next payment. */
-type PayBehaviour = "approve" | "decline" | "bad-token" | "charge-then-hang-up" | "charge-then-500" | "500" | "pending";
-
-const cloverOrders = new Map<string, FakeOrder>();
-let requests: Array<{ method: string; path: string; headers: IncomingHttpHeaders; body: Record<string, unknown> }> = [];
-let payBehaviour: PayBehaviour = "approve";
-let paidExtras: Record<string, unknown> = {};
-let createBehaviour: "ok" | "500" | "wrong-total" = "ok";
-let lookupDown = false;
-let charges = 0;
+let sessions: Session[] = [];
+let cloverAnswer: "ok" | "500" | "bad-token" | "hang-up" | "phishing-link" | "no-link" = "ok";
 
 const cloverServer = createServer((req, res) => {
   let raw = "";
   req.on("data", (chunk) => (raw += chunk));
   req.on("end", () => {
-    const { method = "", url: path = "", headers } = req;
-    const body = raw ? JSON.parse(raw) : {};
-    requests.push({ method, path, headers, body });
-    answer(res, method, path, body);
+    const send = (status: number, data: unknown) => {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(data));
+    };
+    if (cloverAnswer === "500") return send(500, { error: { type: "api_error", message: "stand-in" } });
+    if (cloverAnswer === "bad-token") return send(401, { message: "401 Unauthorized" });
+    if (cloverAnswer === "hang-up") return res.destroy();
+    const body = JSON.parse(raw) as SessionBody;
+    const items = body.shoppingCart.lineItems;
+    const taxed = items.reduce((sum, i) => sum + (i.taxRates ? i.price * i.unitQty : 0), 0);
+    const rate = items.find((i) => i.taxRates)?.taxRates![0].rate ?? 0;
+    const total = items.reduce((sum, i) => sum + i.price * i.unitQty, 0) + Math.round((taxed * rate) / 1e7);
+    const id = randomUUID();
+    sessions.push({ id, path: `${req.method} ${req.url}`, headers: req.headers, body, total });
+    send(200, {
+      href: cloverAnswer === "no-link" ? undefined
+        : cloverAnswer === "phishing-link" ? `https://clover.com.evil.example/${id}` : `https://sandbox.dev.clover.com/checkout/${id}`,
+      checkoutSessionId: id, createdTime: Date.now(), expirationTime: Date.now() + 15 * 60_000,
+    });
   });
 });
-
-function answer(res: ServerResponse, method: string, path: string, body: Record<string, unknown>) {
-  const send = (status: number, data: unknown) => {
-    res.writeHead(status, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(data));
-  };
-  const fail = (status: number, type: string, code?: string) => send(status, { error: { type, code, message: "stand-in" } });
-
-  const [, id, action] = path.match(/^\/v1\/orders(?:\/([^/?]+))?(?:\/(pay))?$/) ?? [];
-  if (method === "POST" && !id) {
-    if (createBehaviour === "500") return fail(500, "api_error");
-    const { items } = body as unknown as CreateBody;
-    const amount = items.reduce((sum, i) => sum + i.amount * i.quantity + (i.tax_rates?.[0].tax_amount ?? 0), 0);
-    const order: FakeOrder = {
-      id: `CLOVER${cloverOrders.size + 1}`, object: "order", currency: "USD", status: "created", items,
-      amount: createBehaviour === "wrong-total" ? amount + 1 : amount,
-    };
-    cloverOrders.set(order.id, order);
-    return send(200, order);
-  }
-  const order = cloverOrders.get(id);
-  if (!order) return fail(404, "invalid_request_error", "resource_missing");
-  if (method === "GET") return lookupDown ? fail(500, "api_error") : send(200, order);
-  if (action !== "pay") return fail(404, "invalid_request_error");
-
-  if (order.status === "paid") return fail(400, "invalid_request_error", "order_already_paid");
-  if (payBehaviour === "decline") return fail(402, "card_error", "card_declined");
-  if (payBehaviour === "bad-token") return fail(401, "authentication_error");
-  if (payBehaviour === "500") return fail(500, "api_error");
-  if (payBehaviour === "pending") return send(200, order);
-  charges++;
-  Object.assign(order, {
-    status: "paid", amount_paid: order.amount, charge: `CHARGE${charges}`,
-    source: { brand: "VISA", last4: "4242", address_zip_check: "pass", cvc_check: "pass" }, ...paidExtras,
-  });
-  if (payBehaviour === "charge-then-hang-up") return res.destroy();
-  if (payBehaviour === "charge-then-500") return fail(500, "api_error");
-  send(200, order);
-}
 
 const books = getAllBooks();
 const single = books.find((b) => b.stockCount === 1)!;
@@ -100,18 +84,43 @@ const priced = (...lines: ReturnType<typeof request>[]): PricedLine[] => {
   return result.lines;
 };
 const contact = {
-  name: "Test Reader", email: "reader@example.com", address1: "1 Test St", address2: "", city: "Testville", state: "NY", zip: "10001",
+  firstName: "Test", lastName: "Reader", email: "reader@example.com", address1: "1 Test St", address2: "", city: "Testville", state: "NY", zip: "10001",
 };
-const purchase = (lines: PricedLine[], overrides: Partial<Purchase> = {}): Purchase => ({
-  orderId: randomUUID(), lines, contact, shipping: config.shippingRates[0],
-  totals: orderTotals(lines, config.shippingRates[0], contact.state, config.salesTax),
-  cardToken: "clv_test", ip: randomUUID(), ...overrides,
-});
+const [shipping, pickup, delivery] = TEST_FULFILLMENT;
+const purchase = (lines: PricedLine[], overrides: Partial<Purchase> = {}): Purchase => {
+  const p = { contact, method: shipping, ...overrides };
+  return {
+    orderId: randomUUID(), lines, totals: orderTotals(lines, p.method, p.contact.state, config.salesTax),
+    ip: randomUUID(), origin: "https://shop.example", previousOrderId: null, again: false, ...p,
+  };
+};
+const open = async (p: Purchase) => {
+  const result = await startCheckout(config, p);
+  assert.equal(result.status, "redirect", JSON.stringify(result));
+  return sessions.find((s) => result.status === "redirect" && result.url.endsWith(s.id))!;
+};
 const available = async (book: typeof single) => (await readInventory("test")).get(book.isbn!)?.available;
 const statusOf = async (orderId: string) => (await getOrder(orderId))?.status;
 const orderCount = async () => (await query<{ n: number }>("SELECT count(*)::int AS n FROM orders"))[0].n;
-const makeOverdue = (orderId: string) => query("UPDATE orders SET expires_at = now() - interval '1 second' WHERE id = $1", [orderId]);
-const payRequests = () => requests.filter((r) => r.path.endsWith("/pay"));
+const reasonFor = async (orderId: string) =>
+  (await query<{ review_reason: string | null }>("SELECT review_reason FROM orders WHERE id = $1", [orderId]))[0].review_reason;
+const makeOverdue = (orderId: string) =>
+  query("UPDATE orders SET expires_at = now() - interval '1 second', session_expires_at = now() - interval '11 minutes' WHERE id = $1", [orderId]);
+
+const sign = (body: string, secret = SECRET, time = "1642599079") =>
+  `t=${time},v1=${createHmac("sha256", secret).update(`${time}.${body}`).digest("hex")}`;
+const noticeBody = (session: Session, change: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    createdTime: Date.now(), message: `Approved for ${session.total}`, status: "APPROVED", type: "PAYMENT",
+    id: `PAY-${session.id}`, merchantId: MERCHANT, data: session.id, ...change,
+  });
+/** The same three steps as the webhook route. */
+async function deliver(session: Session, change: Record<string, unknown> = {}) {
+  const body = noticeBody(session, change);
+  assert.ok(isFromClover(body, sign(body), SECRET));
+  return recordNotice("test", readNotice(body)!, MERCHANT);
+}
+const decline = (session: Session) => deliver(session, { status: "DECLINED", message: `Decline for ${session.total}`, id: randomUUID() });
 
 let config: CheckoutConfig;
 
@@ -120,7 +129,8 @@ before(async () => {
   await new Promise<void>((done) => cloverServer.listen(0, "127.0.0.1", done));
   Object.assign(env, {
     NODE_ENV: "test", DATABASE_URL: env.TEST_DATABASE_URL, CLOVER_ENVIRONMENT: "sandbox",
-    CLOVER_MERCHANT_ID: "TESTMERCHANT1", CLOVER_PUBLIC_TOKEN: "public-test", CLOVER_PRIVATE_TOKEN: "private-test",
+    CLOVER_MERCHANT_ID: MERCHANT, CLOVER_PRIVATE_TOKEN: "private-test", CLOVER_WEBHOOK_SECRET: SECRET,
+    CLOVER_TEST_TAX_RATE_ID: "TAXRATE1",
     CLOVER_API_BASE: `http://127.0.0.1:${(cloverServer.address() as AddressInfo).port}`,
   });
   config = getCheckoutConfig()!;
@@ -128,220 +138,333 @@ before(async () => {
 });
 beforeEach(async () => {
   await query("TRUNCATE orders, order_items, inventory");
-  cloverOrders.clear();
-  requests = [];
-  payBehaviour = "approve";
-  paidExtras = {};
-  createBehaviour = "ok";
-  lookupDown = false;
-  charges = 0;
+  sessions = [];
+  cloverAnswer = "ok";
 });
 after(async () => {
   await closeDatabase();
   cloverServer.close();
 });
 
-test("a successful payment records the order once and lowers stock on the shop", async () => {
-  const p = purchase(priced(request(several, 2)));
-  assert.equal(await submitPayment(config, p), "paid");
+test("Clover gets our prices, tax, shopper details and return addresses, and no tips", async () => {
+  await open(purchase(priced(request(several, 2))));
+  const [{ path, headers, body }] = sessions;
+  assert.equal(path, "POST /invoicingcheckoutservice/v1/checkouts");
+  assert.equal(headers.authorization, "Bearer private-test");
+  assert.equal(headers["x-clover-merchant-id"], MERCHANT);
+  assert.ok(headers["user-agent"]);
+  const taxRates = [{ id: "TAXRATE1", name: "Test tax", rate: 1_000_000 }];
+  const [book, ship] = body.shoppingCart.lineItems;
+  assert.deepEqual([book.price, book.unitQty, book.taxRates], [several.formats[0].priceCents, 2, taxRates]);
+  assert.match(book.note!, /^Website order OTP-[0-9A-Z]{8}\. Shipping/);
+  assert.deepEqual([ship.price, ship.unitQty, ship.taxRates], [500, 1, taxRates]);
+  assert.deepEqual(body.customer, {
+    firstName: "Test", lastName: "Reader", email: "reader@example.com",
+    address: { address1: "1 Test St", address2: "", city: "Testville", state: "NY", zip: "10001", country: "US" },
+  });
+  assert.deepEqual(body.redirectUrls, {
+    success: "https://shop.example/checkout/success",
+    failure: "https://shop.example/checkout/failed",
+    cancel: "https://shop.example/checkout/canceled",
+  });
+  assert.deepEqual(body.tips, { enabled: false });
+  assert.ok(!JSON.stringify(body).includes("private-test"));
+});
 
-  const order = (await getOrder(p.orderId))!;
-  assert.equal(order.status, "paid");
-  assert.equal(order.total_cents, p.totals.totalCents);
-  assert.equal(order.shipping_cents, 500);
-  assert.equal(order.tax_cents, p.totals.taxCents);
-  assert.equal((await getOrderItems(p.orderId))[0].quantity, 2);
-  const [row] = await query<Record<string, unknown>>("SELECT * FROM orders WHERE id = $1", [p.orderId]);
-  assert.equal(row.customer_email, contact.email);
-  assert.equal((row.shipping_address as { postal_code: string }).postal_code, contact.zip);
-  assert.equal(row.clover_charge_id, "CHARGE1");
+test("stock is held while the shopper pays, and the order is paid only by Clover's notice", async () => {
+  const p = purchase(priced(request(several, 2)));
+  const session = await open(p);
+  assert.equal(session.total, p.totals.totalCents, "Clover's total matches ours");
+  assert.equal(await statusOf(p.orderId), "pending");
   assert.equal(await available(several), several.stockCount! - 2);
   assert.equal((await commerce.getBook(several.slug))!.stockCount, several.stockCount! - 2);
+
+  assert.equal(await deliver(session), "paid");
+  const [row] = await query<Record<string, unknown>>("SELECT * FROM orders WHERE id = $1", [p.orderId]);
+  assert.equal(row.total_cents, p.totals.totalCents);
+  assert.equal(row.clover_payment_id, `PAY-${session.id}`);
+  assert.equal(row.customer_name, "Test Reader");
+  assert.equal(row.fulfillment_id, shipping.id);
+  assert.equal((row.shipping_address as { postal_code: string }).postal_code, contact.zip);
+  assert.equal((await getOrderItems(p.orderId))[0].quantity, 2);
+  assert.equal(await available(several), several.stockCount! - 2, "paying takes nothing more out of stock");
 });
 
-test("Clover gets our prices, tax, shipping, address and the shopper's IP, and never a card number", async () => {
-  const p = purchase(priced(request(several, 2)), { ip: "203.0.113.7" });
-  await submitPayment(config, p);
-  const [create, pay] = requests;
-  const { items, shipping, email } = create.body as unknown as CreateBody;
-  const unit = several.formats[0].priceCents;
-  assert.deepEqual(items.map((i) => [i.type, i.amount, i.quantity, i.tax_rates?.[0].tax_amount]), [
-    ["sku", unit * 2, 1, Math.round(unit * 2 * 0.1)],
-    ["shipping", 500, 1, 50],
-  ]);
-  assert.match(items[0].description, /^2 x /);
-  assert.equal(email, contact.email);
-  assert.deepEqual(shipping, { name: contact.name, address: { line1: "1 Test St", city: "Testville", state: "NY", postal_code: "10001", country: "US" } });
-  assert.equal(create.headers.authorization, "Bearer private-test");
-  assert.equal(pay.headers["x-forwarded-for"], "203.0.113.7");
-  assert.match(String(pay.headers["idempotency-key"]), /^[0-9a-f-]{14}4/);
-  assert.equal(pay.body.source, "clv_test");
-  assert.match(String(pay.body.external_reference_id), /^OTP [0-9A-Z]{8}$/);
+test("20 copies of the same notice at once record one payment and one stock deduction", async () => {
+  const p = purchase(priced(request(several)));
+  const session = await open(p);
+  assert.deepEqual(new Set(await Promise.all(Array.from({ length: 20 }, () => deliver(session)))), new Set(["paid"]));
+  const [before] = await query("SELECT * FROM orders");
+  await deliver(session);
+  assert.deepEqual((await query("SELECT * FROM orders"))[0], before);
+  assert.equal(await available(several), several.stockCount! - 1);
 });
 
-test("a declined card costs nothing, frees the book, and a retry pays the same order", async () => {
-  payBehaviour = "decline";
+test("opening the success page never marks an order paid", async () => {
   const p = purchase(priced(request(single)));
-  assert.equal(await submitPayment(config, p), "declined");
-  assert.equal(await statusOf(p.orderId), "failed");
-  assert.equal(await available(single), 1);
+  const session = await open(p);
+  await noteReturn(p.orderId);
+  const waiting = (await getOrder(p.orderId))!;
+  assert.equal(waiting.status, "pending");
+  assert.equal(waiting.paid_at, null);
+  assert.ok(isAwaitingNotice(waiting));
 
-  payBehaviour = "approve";
-  assert.equal(await submitPayment(config, { ...p, cardToken: "clv_second" }), "paid");
-  assert.equal(await orderCount(), 1);
-  assert.equal(cloverOrders.size, 1);
-  assert.equal(charges, 1);
+  // No notice ever comes: a person checks, and the book isn't resold in the meantime.
+  await makeOverdue(p.orderId);
+  await settleOverdueOrders("test");
+  assert.equal(await statusOf(p.orderId), "needs_review");
+  assert.equal((await getOrder(p.orderId))!.paid_at, null);
+  assert.match((await reasonFor(p.orderId))!, /no payment notice/);
+  assert.equal(await available(single), 0);
+
+  // It turns up after all.
+  assert.equal(await deliver(session), "paid");
+  assert.equal(await reasonFor(p.orderId), null);
   assert.equal(await available(single), 0);
 });
 
-test("the same purchase submitted again is recognised and not charged twice", async () => {
-  const p = purchase(priced(request(several)));
-  assert.equal(await submitPayment(config, p), "paid");
-  assert.equal(await submitPayment(config, { ...p, cardToken: "clv_again" }), "paid");
-  assert.equal(charges, 1);
-  assert.equal(payRequests().length, 1);
+test("a declined card changes nothing, and a second card on the same page pays the same order", async () => {
+  const p = purchase(priced(request(single)));
+  const session = await open(p);
+  assert.equal(await decline(session), "pending");
+  assert.equal(await decline(session), "pending");
+  assert.equal(await available(single), 0);
+  assert.equal(await deliver(session), "paid");
+  assert.equal(await decline(session), "paid", "a decline that arrives late can't undo a payment");
   assert.equal(await orderCount(), 1);
-  assert.equal(await available(several), several.stockCount! - 1);
+  assert.equal(await available(single), 0);
 });
 
-test("20 copies of one submission at the same moment make one order and one charge", async () => {
-  const p = purchase(priced(request(several)));
-  const results = await Promise.all(Array.from({ length: 20 }, () => submitPayment(config, p)));
-  assert.ok(results.every((r) => r === "paid" || r === "processing"), results.join());
-  assert.equal(charges, 1);
-  assert.equal(await orderCount(), 1);
-  assert.equal(await available(several), several.stockCount! - 1);
-  assert.equal(await settleOrder(config, p.orderId), "paid");
+test("an abandoned checkout goes back on sale once, however often it's cleaned up", async () => {
+  const p = purchase(priced(request(single)));
+  await open(p);
+  assert.equal(await settleOverdueOrders("test"), 0, "not before its time");
+  assert.equal(await available(single), 0);
+  await makeOverdue(p.orderId);
+  await Promise.all(Array.from({ length: 8 }, () => settleOverdueOrders("test")));
+  assert.equal(await statusOf(p.orderId), "expired");
+  assert.equal(await available(single), 1);
 });
 
-test("repeated reports of the same payment change nothing", async () => {
-  const p = purchase(priced(request(several)));
-  await submitPayment(config, p);
-  const [before] = await query("SELECT * FROM orders WHERE id = $1", [p.orderId]);
-  const report = {
-    cloverOrderId: "CLOVER1", chargeId: "CHARGE1", currency: "usd",
-    totalCents: p.totals.totalCents, paidCents: p.totals.totalCents, concern: null,
-  };
-  await Promise.all([
-    ...Array.from({ length: 5 }, () => recordPayment(p.orderId, report)),
-    ...Array.from({ length: 5 }, () => settleOrder(config, p.orderId)),
-  ]);
-  const [after] = await query("SELECT * FROM orders WHERE id = $1", [p.orderId]);
-  assert.deepEqual(after, before);
-  assert.equal(await available(several), several.stockCount! - 1);
+test("the shop page itself puts abandoned copies back on sale", async () => {
+  const p = purchase(priced(request(single)));
+  await open(p);
+  assert.equal((await commerce.getBook(single.slug))!.availability, "out-of-stock");
+  await makeOverdue(p.orderId);
+  assert.equal((await commerce.getBook(single.slug))!.stockCount, 1);
 });
 
-for (const behaviour of ["charge-then-hang-up", "charge-then-500"] as const) {
-  test(`if Clover's answer is lost (${behaviour}), its own record decides`, async () => {
-    payBehaviour = behaviour;
+test("a notice that arrives after the order expired takes the stock again if it's still there", async () => {
+  const p = purchase(priced(request(several, 2), request(single)));
+  const session = await open(p);
+  await makeOverdue(p.orderId);
+  await settleOverdueOrders("test");
+  assert.equal(await available(several), several.stockCount);
+  assert.equal(await deliver(session), "paid");
+  assert.equal(await available(several), several.stockCount! - 2);
+  assert.equal(await available(single), 0);
+  assert.equal((await query<{ released_at: Date | null }>("SELECT released_at FROM orders"))[0].released_at, null);
+});
+
+test("if the book sold in the meantime, a late payment is held for review and stock stays right", async () => {
+  const late = purchase(priced(request(several), request(single)));
+  const session = await open(late);
+  await makeOverdue(late.orderId);
+  await settleOverdueOrders("test");
+  await deliver(await open(purchase(priced(request(single)))));
+
+  assert.equal(await deliver(session), "needs_review");
+  assert.match((await reasonFor(late.orderId))!, /sold to someone else/);
+  assert.ok((await getOrder(late.orderId))!.paid_at, "the shopper still gets a receipt");
+  assert.equal(await available(single), 0);
+  assert.equal(await available(several), several.stockCount, "all of the order's stock, or none");
+  assert.equal(await deliver(session), "needs_review");
+  assert.equal(await available(several), several.stockCount);
+});
+
+test("a payment and the clean-up racing each other never lose or double-count a book", async () => {
+  for (let round = 0; round < 15; round++) {
+    await query("TRUNCATE orders, order_items, inventory");
     const p = purchase(priced(request(single)));
-    assert.equal(await submitPayment(config, p), "paid");
-    assert.equal(charges, 1);
-    assert.equal(payRequests().length, 1, "the card is never sent twice");
+    const session = await open(p);
+    await makeOverdue(p.orderId);
+    await Promise.all([settleOverdueOrders("test"), deliver(session), settleOverdueOrders("test"), deliver(session)]);
+    assert.equal(await statusOf(p.orderId), "paid");
+    assert.equal(await available(single), 0);
+  }
+});
+
+test("a payment that doesn't match the order is held for review", async () => {
+  const cases: Array<[Record<string, unknown>, RegExp]> = [
+    [{ message: "Approved for 1" }, /Clover took 1 cents/],
+    [{ message: "Approved" }, /couldn't be read/],
+    [{ message: "Approved for $12.99" }, /couldn't be read/],
+    [{ merchantId: "SOMEONEELSE00" }, /different merchant/],
+  ];
+  for (const [change, reason] of cases) {
+    const p = purchase(priced(request(several)));
+    assert.equal(await deliver(await open(p), change), "needs_review");
+    assert.match((await reasonFor(p.orderId))!, reason);
+    await query("TRUNCATE orders, order_items, inventory");
+  }
+});
+
+test("a second, different payment for one order is flagged, not ignored", async () => {
+  const p = purchase(priced(request(several)));
+  const session = await open(p);
+  await deliver(session);
+  assert.equal(await deliver(session, { id: "PAY-OTHER" }), "needs_review");
+  assert.match((await reasonFor(p.orderId))!, /second payment, PAY-OTHER/);
+  assert.equal(await available(several), several.stockCount! - 1);
+});
+
+test("a payment for a session we never made touches nothing", async () => {
+  const p = purchase(priced(request(several)));
+  const session = await open(p);
+  assert.equal(await deliver({ ...session, id: randomUUID() }), null);
+  assert.equal(await recordNotice("live", readNotice(noticeBody(session))!, MERCHANT), null, "test payments can't pay live orders");
+  assert.equal(await statusOf(p.orderId), "pending");
+});
+
+test("only notices signed with our secret count, over the exact bytes received", () => {
+  const body = '{"status":"APPROVED",  "type":"PAYMENT"}';
+  const good = sign(body);
+  assert.ok(isFromClover(body, good, SECRET));
+  assert.ok(isFromClover(body, good.replace(",", ", "), SECRET));
+  const [, hex] = good.split("v1=");
+  for (const header of [null, "", "t=1642599079", `v1=${hex}`, `t=,v1=${hex}`, `t=1642599080,v1=${hex}`, `t=1642599079,v1=${hex.slice(2)}`,
+    `t=1642599079,v1=${"0".repeat(64)}`, "t=1642599079,v1=", "t=1642599079,v1=nothex", sign(body, "other-secret")]) {
+    assert.equal(isFromClover(body, header, SECRET), false, String(header));
+  }
+  assert.equal(isFromClover(JSON.stringify(JSON.parse(body)), good, SECRET), false, "re-formatted body");
+  assert.equal(isFromClover(body, sign(body, ""), ""), false, "an empty secret never matches");
+});
+
+test("notices are read whatever the capitals, and anything else is not a payment", () => {
+  const expected = { approved: true, paymentId: "P1", merchantId: "M1", sessionId: "S1", amountCents: 100 };
+  assert.deepEqual(readNotice('{"createdTime":1,"message":"Approved for 100","status":"APPROVED","type":"PAYMENT","id":"P1","merchantId":"M1","data":"S1"}'), expected);
+  assert.deepEqual(readNotice('{"Created Time":"1","Message":"Approved for 100","Status":"Approved","Type":"Payment","Id":"P1","MerchantId":"M1","Data":"S1"}'), expected);
+  assert.equal(readNotice('{"message":"Decline for 100","status":"DECLINED","type":"PAYMENT","id":"P1","merchantId":"M1","data":"S1"}')?.approved, false);
+  for (const bad of ["", "null", "[]", "hello", '"x"', "{}", '{"type":"PAYMENT","status":"APPROVED"}', '{"type":"REFUND","status":"APPROVED","data":"S1"}', '{"type":"PAYMENT","status":"PENDING","data":"S1"}']) {
+    assert.equal(readNotice(bad), null, bad);
+  }
+});
+
+test("20 copies of one submission make one order and one payment page", async () => {
+  const p = purchase(priced(request(several)));
+  const results = await Promise.all(Array.from({ length: 20 }, () => startCheckout(config, p)));
+  assert.ok(results.every((r) => r.status === "redirect" || r.status === "starting"), JSON.stringify(results));
+  assert.equal(sessions.length, 1);
+  assert.equal(await orderCount(), 1);
+  assert.equal(await available(several), several.stockCount! - 1);
+  await open(p);
+  assert.equal(sessions.length, 1, "asking again gives the same page");
+});
+
+test("coming back with the same cart returns to the same payment page", async () => {
+  const first = purchase(priced(request(single)));
+  const session = await open(first);
+  const again = await open(purchase(priced(request(single)), { previousOrderId: first.orderId }));
+  assert.equal(again.id, session.id);
+  assert.equal(await orderCount(), 1);
+  await deliver(session);
+  const paid = await startCheckout(config, purchase(priced(request(single)), { previousOrderId: first.orderId }));
+  assert.equal(paid.status, "paid", "and to the receipt once it's paid");
+});
+
+test("changing the cart moves the held copy to the new order, even the last one", async () => {
+  const first = purchase(priced(request(single)));
+  const old = await open(first);
+  const second = purchase(priced(request(single), request(several)), { previousOrderId: first.orderId });
+  const session = await open(second);
+  assert.equal(await statusOf(first.orderId), "canceled");
+  assert.equal(await available(single), 0);
+
+  await deliver(session);
+  assert.equal(await deliver(old), "needs_review", "paying the old page too is flagged");
+  assert.match((await reasonFor(first.orderId))!, /pay twice/);
+  assert.equal(await available(single), 0);
+});
+
+test("if the changed cart turns out to be sold out, the earlier order stays as it was", async () => {
+  const first = purchase(priced(request(several)));
+  await open(first);
+  await open(purchase(priced(request(single))));
+  await assert.rejects(startCheckout(config, purchase(priced(request(several), request(single)), { previousOrderId: first.orderId })), StockError);
+  assert.equal(await statusOf(first.orderId), "pending", "the earlier order is untouched");
+  assert.equal(await available(several), several.stockCount! - 1);
+});
+
+test("after a declined card, trying again opens a new payment page", async () => {
+  const first = purchase(priced(request(single)));
+  const session = await open(first);
+  await decline(session);
+  const second = purchase(priced(request(single)), { previousOrderId: first.orderId });
+  const next = await open(second);
+  assert.notEqual(next.id, session.id);
+  assert.equal(await statusOf(first.orderId), "canceled");
+  assert.equal(await deliver(next), "paid");
+  assert.equal(await available(single), 0);
+});
+
+test("nobody can start a new payment while the last one is unconfirmed", async () => {
+  const first = purchase(priced(request(several)));
+  await open(first);
+  await noteReturn(first.orderId);
+  const next = () => startCheckout(config, purchase(priced(request(several, 2)), { previousOrderId: first.orderId }));
+  assert.equal((await next()).status, "processing");
+  await makeOverdue(first.orderId);
+  assert.equal((await next()).status, "processing");
+  assert.equal(await orderCount(), 1);
+});
+
+test("the same cart can be bought again on purpose", async () => {
+  const first = purchase(priced(request(several)));
+  await deliver(await open(first));
+  const second = purchase(priced(request(several)), { previousOrderId: first.orderId, again: true });
+  assert.equal(await deliver(await open(second)), "paid");
+  assert.equal(await available(several), several.stockCount! - 2);
+});
+
+test("an order id can't be reused for a different cart or address, or after it expired", async () => {
+  const p = purchase(priced(request(several)));
+  await open(p);
+  const changed = purchase(priced(request(several, 2)), { orderId: p.orderId });
+  assert.equal((await startCheckout(config, changed)).status, "order_changed");
+  assert.equal((await startCheckout(config, { ...p, contact: { ...contact, address1: "2 Other St" } })).status, "order_changed");
+  await makeOverdue(p.orderId);
+  assert.equal((await startCheckout(config, p)).status, "order_changed");
+  assert.equal(sessions.length, 1);
+});
+
+for (const answer of ["500", "bad-token", "hang-up", "phishing-link", "no-link"] as const) {
+  test(`if Clover gives no usable payment page (${answer}), nothing stays held`, async () => {
+    cloverAnswer = answer;
+    const p = purchase(priced(request(single)));
+    await assert.rejects(startCheckout(config, p), (err: Error) => !err.message.includes("private-test"));
+    assert.equal(await statusOf(p.orderId), "failed");
+    assert.equal(await available(single), 1);
+    cloverAnswer = "ok";
+    await deliver(await open(purchase(priced(request(single)), { previousOrderId: p.orderId })));
     assert.equal(await available(single), 0);
   });
 }
 
-test("while Clover can't be reached the order stays open, holds the book, and can't be paid again", async () => {
-  payBehaviour = "charge-then-hang-up";
-  lookupDown = true;
-  const p = purchase(priced(request(single)));
-  assert.equal(await submitPayment(config, p), "processing");
-  assert.equal(await submitPayment(config, { ...p, cardToken: "clv_impatient" }), "processing", "never claims the card wasn't charged");
-  assert.equal(payRequests().length, 1);
-  assert.equal(await available(single), 0);
-
-  await makeOverdue(p.orderId);
-  await settleOverdueOrders(config);
-  assert.equal(await statusOf(p.orderId), "pending", "no answer is not the same as unpaid");
-
-  lookupDown = false;
-  await settleOverdueOrders(config);
-  assert.equal(await statusOf(p.orderId), "paid");
-  assert.equal(charges, 1);
-  assert.equal(await available(single), 0);
-});
-
-test("a payment that never happened frees the book once Clover confirms it", async () => {
-  payBehaviour = "500";
-  const p = purchase(priced(request(single)));
-  assert.equal(await submitPayment(config, p), "processing");
-  assert.equal(await available(single), 0);
-  await makeOverdue(p.orderId);
-  await Promise.all([settleOverdueOrders(config), settleOverdueOrders(config), settleOrder(config, p.orderId)]);
-  assert.equal(await statusOf(p.orderId), "failed");
-  assert.equal(await available(single), 1);
-});
-
-test("an answer that isn't a payment is not treated as paid", async () => {
-  payBehaviour = "pending";
-  const p = purchase(priced(request(single)));
-  assert.equal(await submitPayment(config, p), "processing");
-  assert.equal(await statusOf(p.orderId), "pending");
-});
-
-test("a payment that only shows up after a retry is found, not charged again", async () => {
-  payBehaviour = "500";
-  const p = purchase(priced(request(single)));
-  await submitPayment(config, p);
-  await makeOverdue(p.orderId);
-  assert.equal(await settleOrder(config, p.orderId), "unpaid");
-  Object.assign(cloverOrders.get("CLOVER1")!, { status: "paid", amount_paid: p.totals.totalCents, charge: "LATE" });
-  payBehaviour = "approve";
-  assert.equal(await submitPayment(config, { ...p, cardToken: "clv_retry" }), "paid");
-  assert.equal(charges, 0, "Clover refused a second charge on the same order");
-  assert.equal(await available(single), 0);
-});
-
-test("rejected tokens and Clover outages before payment leave nothing held", async () => {
-  payBehaviour = "bad-token";
-  const p = purchase(priced(request(single)));
-  await assert.rejects(submitPayment(config, p));
-  assert.equal(await available(single), 1);
-  payBehaviour = "approve";
-  createBehaviour = "500";
-  await assert.rejects(submitPayment(config, p));
-  assert.equal(await available(single), 1);
-  assert.equal(await statusOf(p.orderId), "failed");
-  assert.equal(charges, 0);
-});
-
-test("if Clover totals the order differently, the card is never charged", async () => {
-  createBehaviour = "wrong-total";
-  await assert.rejects(submitPayment(config, purchase(priced(request(single)))), /expected/);
-  assert.equal(payRequests().length, 0);
-  assert.equal(await available(single), 1);
-});
-
-test("odd payments are held for review instead of marked paid", async () => {
-  for (const extras of [{ amount_paid: 1 }, { source: { cvc_check: "failed" } }, { source: { address_zip_check: "failed" } }, { status: "refunded" }]) {
-    paidExtras = extras;
-    const p = purchase(priced(request(several)));
-    assert.equal(await submitPayment(config, p), "paid", "the shopper still gets a receipt");
-    assert.equal(await statusOf(p.orderId), "needs_review", JSON.stringify(extras));
-    await query("TRUNCATE inventory");
-  }
-});
-
 test("a sold-out book is refused, nothing else in the cart is held, and Clover isn't contacted", async () => {
-  await submitPayment(config, purchase(priced(request(single))));
-  requests = [];
+  await open(purchase(priced(request(single))));
+  sessions = [];
   const p = purchase(priced(request(several), request(single)));
-  await assert.rejects(
-    submitPayment(config, p),
-    (err) => err instanceof StockError && err.issues.length === 1 && err.issues[0].available === 0,
-  );
+  await assert.rejects(startCheckout(config, p), (err) => err instanceof StockError && err.issues.length === 1 && err.issues[0].available === 0);
   assert.equal((await available(several)) ?? several.stockCount, several.stockCount);
   assert.equal(await getOrder(p.orderId), null);
-  assert.equal(requests.length, 0);
-  assert.equal((await commerce.getBook(single.slug))!.availability, "out-of-stock");
+  assert.equal(sessions.length, 0);
 });
 
-test("25 people racing for the last copy: exactly one is charged", async () => {
-  const results = await Promise.allSettled(Array.from({ length: 25 }, () => submitPayment(config, purchase(priced(request(single))))));
-  assert.equal(results.filter((r) => r.status === "fulfilled" && r.value === "paid").length, 1);
+test("25 people racing for the last copy: exactly one gets a payment page", async () => {
+  const results = await Promise.allSettled(Array.from({ length: 25 }, () => startCheckout(config, purchase(priced(request(single))))));
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
   assert.ok(results.every((r) => r.status === "fulfilled" || r.reason instanceof StockError));
-  assert.equal(charges, 1);
+  assert.equal(sessions.length, 1);
   assert.equal(await available(single), 0);
 });
 
@@ -349,53 +472,77 @@ test("overlapping carts in opposite order never deadlock or oversell", async () 
   const other = books.find((b) => b !== several && (b.stockCount ?? 0) >= 4)!;
   const results = await Promise.allSettled(
     Array.from({ length: 24 }, (_, i) =>
-      submitPayment(config, purchase(i % 2 ? priced(request(several), request(other)) : priced(request(other), request(several))))),
+      startCheckout(config, purchase(i % 2 ? priced(request(several), request(other)) : priced(request(other), request(several))))),
   );
   assert.equal(results.filter((r) => r.status === "fulfilled").length, Math.min(several.stockCount!, other.stockCount!));
   assert.ok(results.every((r) => r.status === "fulfilled" || r.reason instanceof StockError));
 });
 
-test("an order id can't be reused for a different cart or address", async () => {
-  const p = purchase(priced(request(several)));
-  await submitPayment(config, p);
-  const lines = priced(request(several, 2));
-  assert.equal(await submitPayment(config, { ...p, lines, totals: orderTotals(lines, p.shipping, "NY", config.salesTax) }), "order_changed");
-  assert.equal(await submitPayment(config, { ...p, contact: { ...contact, address1: "2 Other St" } }), "order_changed");
-  assert.equal(charges, 1);
-});
-
-test("someone testing stolen cards is cut off after 10 tries, and nobody else is", async () => {
-  payBehaviour = "decline";
+test("one shopper can't hold the whole shop: 10 checkouts an hour, and nobody else is affected", async () => {
   const ip = "198.51.100.9";
-  for (let i = 0; i < 10; i++) assert.equal(await submitPayment(config, purchase(priced(request(several)), { ip })), "declined");
-  payBehaviour = "approve";
-  assert.equal(await submitPayment(config, purchase(priced(request(several)), { ip })), "too_many_tries");
-  assert.equal(payRequests().length, 10);
-  assert.equal(await submitPayment(config, purchase(priced(request(several)))), "paid");
+  const lines = () => priced(request(several));
+  let previousOrderId: string | null = null;
+  for (let i = 0; i < 10; i++) {
+    const p = purchase(lines(), { ip, previousOrderId, contact: { ...contact, address1: `${i} Test St` } });
+    await open(p);
+    previousOrderId = p.orderId;
+  }
+  assert.equal((await startCheckout(config, purchase(lines(), { ip }))).status, "too_many_tries");
+  assert.equal(sessions.length, 10);
+  await open(purchase(lines()));
 });
 
-test("a cart with more titles than Clover allows on one order still adds up", async () => {
-  const lines = priced(...books.filter((b) => priceLines([request(b)]).issues.length === 0).slice(0, 30).map((b) => request(b)));
-  const p = purchase(lines);
-  assert.equal(await submitPayment(config, p), "paid");
-  const { items } = requests[0].body as unknown as CreateBody;
-  assert.equal(items.length, 25);
-  assert.equal(cloverOrders.get("CLOVER1")!.amount, p.totals.totalCents);
-  assert.equal((await getOrderItems(p.orderId)).length, 30);
-});
-
-test("tax follows the shipping state, and states without a rule pay none", () => {
+test("tax follows where the order goes, rounds once like Clover does, and other states pay none", () => {
   const lines = [{ unitPriceCents: 1899, quantity: 2 }, { unitPriceCents: 999, quantity: 1 }];
-  const shipping = { id: "s", label: "Shipping", amountCents: 500 };
-  const rules = [{ state: "NY", rate: 0.1, taxesShipping: true }, { state: "NJ", rate: 0.05, taxesShipping: false }];
-  assert.equal(orderTotals(lines, shipping, "NY", rules).taxCents, 380 + 100 + 50);
-  assert.equal(orderTotals(lines, shipping, "NJ", rules).taxCents, 190 + 50);
+  const rules = [{ state: "NY", percent: 8.875, taxesShipping: true }, { state: "NJ", percent: 6.625, taxesShipping: false }];
+  assert.equal(orderTotals(lines, shipping, "NY", rules).taxCents, Math.round(5297 * 0.08875));
+  assert.equal(orderTotals(lines, shipping, "NJ", rules).taxCents, Math.round(4797 * 0.06625));
   assert.equal(orderTotals(lines, shipping, "CA", rules).totalCents, 4797 + 500);
+  // Clover's own example: 10% of $18.70 is $1.87, where rounding each line would give $1.88.
+  const clover = [{ unitPriceCents: 1105, quantity: 1 }, { unitPriceCents: 765, quantity: 1 }];
+  const free: FulfillmentMethod = { kind: "shipping", id: "s", label: "Shipping", amountCents: 0 };
+  assert.equal(orderTotals(clover, free, "NY", [{ state: "NY", percent: 10, taxesShipping: false }]).taxCents, 187);
+  assert.equal(orderTotals([{ unitPriceCents: 5, quantity: 1 }], free, "NY", [{ state: "NY", percent: 10, taxesShipping: false }]).taxCents, 1, "half a cent rounds up");
+});
+
+test("pickup needs no address, costs nothing here and is taxed where the store is", async () => {
+  const contactOnly = { ...EMPTY_CONTACT, firstName: "Test", lastName: "Reader", email: "reader@example.com" };
+  const p = purchase(priced(request(several)), { method: pickup, contact: contactOnly });
+  assert.ok(p.totals.taxCents > 0);
+  const session = await open(p);
+  assert.equal(session.body.customer.address, undefined);
+  assert.equal(session.body.shoppingCart.lineItems.length, 1, "no $0.00 line");
+  assert.match(session.body.shoppingCart.lineItems[0].note!, /Pickup/);
+  assert.equal(await deliver(session), "paid");
+  assert.equal((await getOrder(p.orderId))!.shipping_address, null);
+});
+
+test("local delivery only reaches its own ZIP codes", async () => {
+  assert.ok(deliversTo(delivery, "10001"));
+  assert.ok(deliversTo(delivery, " 10001-1234 "));
+  assert.equal(deliversTo(delivery, "10002"), false);
+  assert.ok(deliversTo(shipping, "99999"));
+  assert.equal(await deliver(await open(purchase(priced(request(several)), { method: delivery }))), "paid");
+});
+
+test("without a tax rate in the test merchant, sandbox orders are sent without tax", async () => {
+  const saved = env.CLOVER_TEST_TAX_RATE_ID;
+  const savedConfig = config;
+  try {
+    env.CLOVER_TEST_TAX_RATE_ID = "";
+    config = getCheckoutConfig()!;
+    const session = await open(purchase(priced(request(several))));
+    assert.ok(session.body.shoppingCart.lineItems.every((i) => !i.taxRates));
+    assert.equal(await deliver(session), "paid");
+  } finally {
+    env.CLOVER_TEST_TAX_RATE_ID = saved;
+    config = savedConfig;
+  }
 });
 
 test("a higher catalog count is a restock; a lower one is ignored", async () => {
   const [line] = priced(request(several));
-  const buy = (received: number) => submitPayment(config, purchase([{ ...line, received }]));
+  const buy = (received: number) => open(purchase([{ ...line, received }]));
   await buy(line.received);
   await buy(line.received + 3);
   assert.equal(await available(several), line.received + 3 - 2);
@@ -416,11 +563,21 @@ test("the browser can't set prices or buy things that aren't for sale", () => {
   }
 });
 
-test("the server checks the address again", () => {
-  assert.deepEqual(parseContact({ ...contact, name: "  Test Reader " }), contact);
-  for (const bad of [null, {}, { ...contact, email: "nope" }, { ...contact, state: "ZZ" }, { ...contact, state: "toString" }, { ...contact, zip: "123" }, { ...contact, city: 5 }, { ...contact, name: "x".repeat(201) }]) {
-    assert.equal(parseContact(bad), null);
+test("the server checks contact details again, and only keeps what the order needs", () => {
+  assert.deepEqual(parseContact({ ...contact, firstName: "  Test " }, true), contact);
+  assert.deepEqual(parseContact(contact, false), { ...EMPTY_CONTACT, firstName: "Test", lastName: "Reader", email: "reader@example.com" });
+  for (const bad of [null, {}, { ...contact, email: "nope" }, { ...contact, state: "ZZ" }, { ...contact, state: "toString" }, { ...contact, zip: "123" }, { ...contact, city: 5 }, { ...contact, lastName: "" }, { ...contact, firstName: "x".repeat(201) }]) {
+    assert.equal(parseContact(bad, true), null);
   }
+});
+
+test("details from an unfinished order fill the form without counting as a change", async () => {
+  const first = purchase(priced(request(single)), { contact: { ...contact, firstName: "Mary Ann", lastName: "Smith" } });
+  const session = await open(first);
+  const refilled = contactFromOrder((await getOrder(first.orderId))!);
+  assert.deepEqual(parseContact(refilled, true), refilled);
+  const again = await open(purchase(priced(request(single)), { contact: refilled, previousOrderId: first.orderId }));
+  assert.equal(again.id, session.id);
 });
 
 test("checkout stays closed until every setting is right, and live payments need their own switch", () => {
@@ -431,24 +588,30 @@ test("checkout stays closed until every setting is right, and live payments need
     env.CLOVER_ENVIRONMENT = "production";
     assert.ok(missingCheckoutSettings().includes("CLOVER_LIVE_PAYMENTS"));
     env.CLOVER_LIVE_PAYMENTS = "on";
-    assert.ok(!missingCheckoutSettings().includes("CLOVER_LIVE_PAYMENTS"));
+    if (FULFILLMENT.length === 0) {
+      assert.match(missingCheckoutSettings().join(), /shipping, pickup or delivery.*sales tax/);
+      assert.equal(getCheckoutConfig(), null, "live needs approved fulfillment and tax");
+    }
     env.VERCEL_ENV = "preview";
     assert.equal(getCheckoutConfig(), null, "live tokens on a preview");
     env.CLOVER_ENVIRONMENT = "sandbox";
     assert.equal(getCheckoutConfig()?.mode, "test");
     env.VERCEL = "1";
-    assert.equal(getCheckoutConfig()?.apiBase, "https://scl-sandbox.dev.clover.com", "the test stand-in is ignored on Vercel");
-    env.CLOVER_PUBLIC_TOKEN = env.CLOVER_PRIVATE_TOKEN;
-    assert.equal(getCheckoutConfig(), null, "the private token must never reach the browser");
-    for (const name of ["CLOVER_ENVIRONMENT", "CLOVER_MERCHANT_ID", "CLOVER_PUBLIC_TOKEN", "CLOVER_PRIVATE_TOKEN", "DATABASE_URL", "POSTGRES_URL"]) env[name] = "";
-    assert.deepEqual(missingCheckoutSettings(), ["CLOVER_ENVIRONMENT", "CLOVER_MERCHANT_ID", "CLOVER_PUBLIC_TOKEN", "CLOVER_PRIVATE_TOKEN", "DATABASE_URL"]);
+    assert.equal(getCheckoutConfig()?.apiBase, "https://apisandbox.dev.clover.com", "the test stand-in is ignored on Vercel");
+    env.CLOVER_WEBHOOK_SECRET = env.CLOVER_PRIVATE_TOKEN;
+    assert.equal(getCheckoutConfig(), null, "the signing secret and the token are different things");
+    env.CLOVER_WEBHOOK_SECRET = "";
+    assert.equal(getCheckoutConfig(), null, "no payments without a way to confirm them");
+    assert.equal(getWebhookConfig(), null);
+    for (const name of ["CLOVER_ENVIRONMENT", "CLOVER_MERCHANT_ID", "CLOVER_PRIVATE_TOKEN", "DATABASE_URL", "POSTGRES_URL"]) env[name] = "";
+    assert.deepEqual(missingCheckoutSettings(), ["CLOVER_ENVIRONMENT", "CLOVER_MERCHANT_ID", "CLOVER_PRIVATE_TOKEN", "CLOVER_WEBHOOK_SECRET", "DATABASE_URL"]);
   } finally {
     for (const name of ["VERCEL", "VERCEL_ENV", "POSTGRES_URL", "CLOVER_LIVE_PAYMENTS"]) delete env[name];
     Object.assign(env, saved);
   }
 });
 
-test("a database from the Stripe version keeps its orders and takes new ones", async () => {
+test("a database from an earlier version keeps its orders and takes new ones", async () => {
   await closeDatabase();
   const db = new Client(env.TEST_DATABASE_URL);
   await db.connect();
@@ -469,14 +632,13 @@ test("a database from the Stripe version keeps its orders and takes new ones", a
       [paid, waiting],
     );
 
-    assert.equal(await submitPayment(config, purchase(priced(request(several)))), "paid");
-    await settleOverdueOrders(config);
+    assert.equal(await deliver(await open(purchase(priced(request(several))))), "paid");
+    await settleOverdueOrders("test");
     const { rows } = await db.query("SELECT id, status, stripe_session_id, total_cents FROM orders WHERE reference LIKE 'OTP-OLD%' ORDER BY reference");
     assert.deepEqual(rows, [
       { id: paid, status: "paid", stripe_session_id: "cs_test_old", total_cents: 2399 },
       { id: waiting, status: "pending", stripe_session_id: "cs_test_wait", total_cents: null },
     ]);
-    assert.equal(await settleOrder(config, paid), "paid");
   } finally {
     await db.end();
     await query("DROP TABLE order_items, orders");

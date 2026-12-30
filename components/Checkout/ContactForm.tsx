@@ -1,7 +1,8 @@
-import { US_STATES, type Contact, type ContactErrors } from "@/lib/checkout/contact";
+import { contactFields, US_STATES, type Contact, type ContactErrors } from "@/lib/checkout/contact";
 
 const FIELDS: Array<{ name: keyof Contact; label: string; autoComplete: string; wide?: boolean; optional?: boolean }> = [
-  { name: "name", label: "Full name", autoComplete: "shipping name", wide: true },
+  { name: "firstName", label: "First name", autoComplete: "given-name" },
+  { name: "lastName", label: "Last name", autoComplete: "family-name" },
   { name: "email", label: "Email", autoComplete: "email", wide: true },
   { name: "address1", label: "Street address", autoComplete: "shipping address-line1", wide: true },
   { name: "address2", label: "Apt / suite (optional)", autoComplete: "shipping address-line2", wide: true, optional: true },
@@ -12,18 +13,20 @@ const FIELDS: Array<{ name: keyof Contact; label: string; autoComplete: string; 
 
 export function ContactForm({
   contact,
+  withAddress,
   errors,
   onChange,
   onBlur,
 }: {
   contact: Contact;
+  withAddress: boolean;
   errors: ContactErrors;
   onChange: (field: keyof Contact, value: string) => void;
   onBlur: (field: keyof Contact) => void;
 }) {
   return (
     <div className="grid grid-cols-2 gap-4">
-      {FIELDS.map(({ name, label, autoComplete, wide, optional }) => {
+      {FIELDS.filter(({ name }) => contactFields(withAddress).includes(name)).map(({ name, label, autoComplete, wide, optional }) => {
         const error = errors[name];
         const field = {
           id: name,

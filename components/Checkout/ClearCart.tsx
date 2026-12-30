@@ -3,15 +3,24 @@
 import { useEffect } from "react";
 import { useCart } from "@/lib/cart-context";
 
+const keyFor = (reference: string) => `otp-paid-${reference}`;
+
+/** Whether this device has already shown the receipt for a paid order. */
+export function wasReceiptShown(reference: string): boolean {
+  try {
+    return window.localStorage.getItem(keyFor(reference)) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Empties the cart once per paid order, so reopening the receipt later can't wipe a new cart. */
 export function ClearCart({ reference }: { reference: string }) {
   const { hydrated, clear } = useCart();
   useEffect(() => {
-    if (!hydrated) return;
-    const key = `otp-paid-${reference}`;
+    if (!hydrated || wasReceiptShown(reference)) return;
     try {
-      if (window.localStorage.getItem(key)) return;
-      window.localStorage.setItem(key, "1");
+      window.localStorage.setItem(keyFor(reference), "1");
     } catch {
       // storage unavailable: clearing is still right, the cart doesn't persist either
     }
