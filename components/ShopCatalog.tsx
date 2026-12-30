@@ -22,12 +22,13 @@ export function ShopCatalog({ books, genres }: { books: Book[]; genres: string[]
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const isbn = q.replace(/[\s-]/g, ""); // covers print ISBNs with hyphens
     let list = books.filter((b) => {
       const matchesQuery =
         q === "" ||
         b.title.toLowerCase().includes(q) ||
         b.author.toLowerCase().includes(q) ||
-        (b.isbn ?? "").toLowerCase().includes(q);
+        (/^\d+$/.test(isbn) && (b.isbn ?? "").includes(isbn));
       const matchesGenre = activeGenres.length === 0 || b.genres.some((g) => activeGenres.includes(g));
       return matchesQuery && matchesGenre;
     });

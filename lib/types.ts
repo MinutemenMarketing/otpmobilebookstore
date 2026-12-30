@@ -34,6 +34,8 @@ export interface Book {
   synopsis: string;
   /** Absent for a "review" book whose cover couldn't be verified yet — render BookCoverPlaceholder. */
   cover?: ImageAsset;
+  /** Hardcover, paperback and so on, for a "review" book that has no priced format yet. */
+  binding?: string;
   /** Empty for a "review" book — no confirmed price to sell at yet. */
   formats: BookFormat[];
   isbn?: string;
