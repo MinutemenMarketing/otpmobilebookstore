@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { AwaitConfirmation } from "@/components/Checkout/AwaitConfirmation";
 import { ClearCart } from "@/components/Checkout/ClearCart";
 import { CheckIcon } from "@/components/icons";
@@ -30,6 +31,7 @@ async function loadOrder(): Promise<Order | null> {
 }
 
 export default async function SuccessPage() {
+  await connection(); // the order comes from a cookie, so there is nothing to render at build time
   const order = await loadOrder();
   const state = order && paymentState(order);
   const received = state === "paid";

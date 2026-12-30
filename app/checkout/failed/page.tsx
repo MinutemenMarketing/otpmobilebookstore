@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { CheckoutNotice } from "@/components/Checkout/CheckoutNotice";
 import { isPaid } from "@/lib/checkout/shopper";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 
 /** Clover's Failure URL: it gives up on a payment page after five declined tries. */
 export default async function FailedPage() {
+  await connection(); // the order comes from a cookie, so there is nothing to render at build time
   if (await isPaid()) redirect("/checkout/success");
   return (
     <CheckoutNotice title="Clover didn't accept the payment." retry="Try again">
