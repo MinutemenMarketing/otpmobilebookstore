@@ -5,7 +5,7 @@ import { InstagramIcon, TikTokIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Off the Page is a mobile bookstore — a full shop built to roll up wherever readers are.",
+  description: "Off the Page is a mobile bookstore, a full shop built to roll up wherever readers are.",
 };
 
 export default function AboutPage() {
@@ -21,7 +21,7 @@ export default function AboutPage() {
           </h1>
           <RouteLine width={44} />
           <p className="font-body text-base leading-relaxed text-ink-soft md:text-lg">
-            Off the Page is a mobile bookstore — a full shop built inside a trailer, bringing
+            Off the Page is a mobile bookstore: a full shop built inside a trailer, bringing
             books to readers instead of waiting for them to find a storefront. The business is
             still coming together; this site will grow with it as the catalog, the schedule, and
             the story behind it are confirmed.
@@ -59,7 +59,7 @@ export default function AboutPage() {
             </div>
           </div>
           <p className="mt-4 font-body text-xs text-cream/50">
-            Design concepts for the trailer build — not photographs of the finished vehicle.
+            Design concepts for the trailer build, not photographs of the finished vehicle.
           </p>
         </div>
       </section>
@@ -70,7 +70,7 @@ export default function AboutPage() {
             Follow the journey
           </span>
           <p className="max-w-[50ch] font-body text-sm text-ink-soft">
-            The build, the catalog, and the stops — as they happen.
+            The build, the catalog, and the stops, as they happen.
           </p>
           <div className="flex gap-3">
             <a

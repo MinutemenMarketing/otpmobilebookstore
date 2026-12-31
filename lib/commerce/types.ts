@@ -6,6 +6,8 @@ import type { ApparelProduct, Book } from "../types";
  */
 export interface CommerceProvider {
   listBooks(): Promise<Book[]>;
+  /** For pages built on every visit: stock can be a minute old. Works only inside Next. */
+  listBooksCached(): Promise<Book[]>;
   getBook(slug: string): Promise<Book | null>;
   listGenres(): Promise<string[]>;
   getApparel(slug: string): Promise<ApparelProduct | null>;

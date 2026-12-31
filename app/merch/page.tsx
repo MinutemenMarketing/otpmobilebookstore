@@ -6,7 +6,7 @@ import { CheckerStrip } from "@/components/CheckerStrip";
 
 export const metadata: Metadata = {
   title: "Merch",
-  description: "The Off the Page tee — black, with the road-and-pages mark on the chest and the full trailer illustration across the back.",
+  description: "The Off the Page tee in black, with the road-and-pages mark on the chest and the full trailer illustration across the back.",
 };
 
 export default async function MerchPage() {
@@ -35,7 +35,7 @@ export default async function MerchPage() {
             className="w-full max-w-[460px]"
           />
           <p className="max-w-[46ch] font-body text-sm text-cream/70">
-            The same trailer illustration riding on the tee — straight off the artwork built for
+            The same trailer illustration riding on the tee, straight off the artwork built for
             the shop itself.
           </p>
         </div>

@@ -26,7 +26,7 @@ export function NewsletterSignup({
       <div className={`flex items-center gap-2 ${className}`}>
         <CheckIcon className={`h-4 w-4 shrink-0 ${dark ? "text-golden-yellow" : "text-teal"}`} />
         <p className={`font-body text-sm ${dark ? "text-cream" : "text-ink"}`}>
-          You&apos;re on the list — check your inbox to confirm.
+          You&apos;re on the list. Check your inbox to confirm.
         </p>
       </div>
     );
@@ -40,7 +40,7 @@ export function NewsletterSignup({
         Stay in the loop
       </p>
       <p className={`mb-3 font-body text-sm ${dark ? "text-cream/70" : "text-ink-soft"}`}>
-        New books, fresh merch, and our next stops — straight to your inbox.
+        New books, fresh merch, and our next stops, straight to your inbox.
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor={emailId} className="sr-only">
@@ -80,7 +80,7 @@ export function NewsletterSignup({
         )}
         {state?.status === "not-configured" && (
           <p className={`mt-2 font-body text-xs ${dark ? "text-cream/60" : "text-ink-soft"}`}>
-            Signups open soon — we&apos;re still connecting our mailing list.
+            Signups open soon. We&apos;re still connecting our mailing list.
           </p>
         )}
         {state?.status === "error" && (
@@ -88,7 +88,7 @@ export function NewsletterSignup({
         )}
       </div>
       <p className={`mt-2 font-body text-xs ${dark ? "text-cream/50" : "text-ink-soft"}`}>
-        No spam — just new books, merch, and markets. Unsubscribe anytime.
+        No spam, just new books, merch, and markets. Unsubscribe anytime.
       </p>
     </form>
   );

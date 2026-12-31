@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { keepVisitSeed, shuffleShelf } from "@/lib/shelf";
 import type { Book } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
 import { SearchIcon, ChevronDown } from "./icons";
@@ -15,15 +16,20 @@ const SORT_LABELS: Record<SortKey, string> = {
   "price-desc": "Price, high to low",
 };
 
-export function ShopCatalog({ books, genres }: { books: Book[]; genres: string[] }) {
+export function ShopCatalog({ books, genres, seed }: { books: Book[]; genres: string[]; seed: number }) {
   const [query, setQuery] = useState("");
   const [activeGenres, setActiveGenres] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>("featured");
 
+  const shelf = useMemo(() => shuffleShelf(books, keepVisitSeed(seed)), [books, seed]);
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const isbn = q.replace(/[\s-]/g, ""); // covers print ISBNs with hyphens
-    let list = books.filter((b) => {
+    // The hero already shows the featured book, so the untouched Featured view leaves it out.
+    const untouched = sort === "featured" && q === "" && activeGenres.length === 0;
+    let list = (sort === "featured" ? shelf.books : books).filter((b) => {
+      if (untouched && b === shelf.featured) return false;
       const matchesQuery =
         q === "" ||
         b.title.toLowerCase().includes(q) ||
@@ -51,7 +57,7 @@ export function ShopCatalog({ books, genres }: { books: Book[]; genres: string[]
         break;
     }
     return list;
-  }, [books, query, activeGenres, sort]);
+  }, [books, shelf, query, activeGenres, sort]);
 
   function toggleGenre(genre: string) {
     setActiveGenres((prev) => (prev.includes(genre) ? prev.filter((g) => g !== genre) : [...prev, genre]));
