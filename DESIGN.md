@@ -15,7 +15,8 @@ a chunky idiosyncratic grotesque for display type instead of a serif, the four a
 from the client's own supplied artwork (teal / burnt orange / golden yellow / tomato red) run as a
 single disciplined tri-stripe rule instead of a decorative rainbow, flat-edged cards with hairline
 borders instead of soft drop shadows, and one structural device — **the route line** — carried across
-every page instead of icon rows or filler sections. The shop starts above the fold, not below a hero.
+every page instead of icon rows or filler sections. The shop intro stays short: one headline, one button and
+the featured book, with the catalog right under it.
 
 ## Palette
 | Token | Hex | Role | Contrast |
@@ -57,10 +58,11 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
 ## Layout
 - Shell 1280px max; gutters 20px mobile / 48px desktop; spacing scale 4/8/12/16/24/32/48/64/96/128.
 - Section rhythm: eyebrow → display heading → short lede → content, separated by hairlines, not shadow.
-- Asymmetry: shop intro is a 7/5 split (headline+CTA / book-cover composition), not centered.
+- Shop intro is one centered column: eyebrow, headline, lede, button, route line, featured book.
+- Header: the logo sits in the exact middle with two links on each side and the cart at the right edge.
 - One full ink (near-black) section per primary page: footer band on Shop/Merch, trailer gallery
   ground on About.
-- Mobile: header stays slim with brand + 3 tabs + cart; no sticky bottom action bar needed since Add
+- Mobile: header stays slim with menu button, centered logo and cart; no sticky bottom action bar needed since Add
   to Cart buttons are already in-flow and prominent.
 
 ## Components
@@ -80,7 +82,9 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
   "Added" state for 1.2s.
 - Reveals limited to the shop intro and section eyebrows: opacity + 8px translateY, 250ms, staggered
   60ms. No animation on checkout/purchasing controls.
-- `prefers-reduced-motion`: all reveals resolve to final state instantly; road-line never animates.
+- Featured book: changes every 5s with a 700ms crossfade in a fixed-size box. It waits on hover, touch, keyboard
+  focus, a hidden tab or when scrolled past, and has a stop button.
+- `prefers-reduced-motion`: the featured book stays on one cover; all reveals resolve to final state instantly; road-line never animates.
 
 ## Commerce architecture decision
 Online orders are paid on Clover's Hosted Checkout page, with stock and orders in Postgres. The catalog stays in

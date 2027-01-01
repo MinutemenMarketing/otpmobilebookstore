@@ -88,7 +88,7 @@ export function MobileMenu() {
               role="dialog"
               aria-modal="true"
               aria-label="Site menu"
-              className="absolute right-0 top-0 flex h-full w-full max-w-[320px] flex-col bg-cream-high shadow-2xl"
+              className="absolute left-0 top-0 flex h-full w-full max-w-[320px] flex-col bg-cream-high shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-line px-5 py-4">
                 <span className="font-display text-base font-bold text-ink">Menu</span>

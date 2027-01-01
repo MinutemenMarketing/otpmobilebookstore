@@ -21,8 +21,9 @@ Images are pre-built from `tools/originals/` into `public/images/` via `node too
 `lib/catalog.ts` is the source of truth for titles, prices, and received stock. Pages read it through
 `lib/commerce`, which swaps in live stock counts from the database once checkout is connected.
 
-The shop's Featured order and its "Featured now" book are shuffled on every visit (`lib/shelf.ts`). Sold-out
-books go last. The order holds until the visitor refreshes, so the order of the `books` array doesn't matter.
+The shop's Featured order and its "Featured now" books are shuffled on every visit (`lib/shelf.ts`). "Featured
+now" changes every five seconds and shows every available book once before any comes round again. Sold-out
+books go last and are never featured. The order holds until the visitor refreshes, so the order of the `books` array doesn't matter.
 
 **To add a book:** add its cover (see "How to add more books" in `CATALOG_REVIEW.md`) and an entry in
 the `books` array. It shows in the shop only with `status: "published"`, a real retail price, and a

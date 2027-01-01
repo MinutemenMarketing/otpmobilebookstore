@@ -26,10 +26,7 @@ export function ShopCatalog({ books, genres, seed }: { books: Book[]; genres: st
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const isbn = q.replace(/[\s-]/g, ""); // covers print ISBNs with hyphens
-    // The hero already shows the featured book, so the untouched Featured view leaves it out.
-    const untouched = sort === "featured" && q === "" && activeGenres.length === 0;
     let list = (sort === "featured" ? shelf.books : books).filter((b) => {
-      if (untouched && b === shelf.featured) return false;
       const matchesQuery =
         q === "" ||
         b.title.toLowerCase().includes(q) ||
