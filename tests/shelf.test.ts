@@ -14,7 +14,7 @@ test("the same seed gives the same shelf and other seeds give other shelves", ()
   assert.deepEqual(slugs(shuffleShelf([...published].reverse(), 7).books), slugs(shuffleShelf(published, 7).books));
 
   assert.equal(new Set(seeds.map((seed) => slugs(shuffleShelf(published, seed).books).join())).size, seeds.length);
-  const heroes = new Set(seeds.map((seed) => shuffleShelf(published, seed).featured[0].slug));
+  const heroes = new Set(seeds.map((seed) => shuffleShelf(published, seed).featured?.slug));
   assert.ok(heroes.size > 90, `only ${heroes.size} different featured books in ${seeds.length} visits`);
 });
 
@@ -28,21 +28,11 @@ test("sold-out books go last and are never featured", () => {
   const available = stocked.filter((book) => book.availability !== "out-of-stock").length;
   for (const seed of seeds) {
     const shelf = shuffleShelf(stocked, seed);
-    assert.ok(shelf.featured.every((book) => book.availability !== "out-of-stock"));
+    assert.notEqual(shelf.featured?.availability, "out-of-stock");
     assert.ok(shelf.books.slice(0, available).every((book) => book.availability !== "out-of-stock"));
     assert.ok(shelf.books.slice(available).every((book) => book.availability === "out-of-stock"));
   }
-  assert.deepEqual(shuffleShelf(published.map(soldOut), 7).featured, []);
-});
-
-test("every available book is featured once before any repeats, starting far from the top rows", () => {
-  const stocked = [...published.slice(0, 3).map(soldOut), ...published.slice(3)];
-  for (const seed of seeds) {
-    const shelf = shuffleShelf([...stocked, ...stocked], seed);
-    assert.deepEqual(slugs(shelf.featured).sort(), slugs(published.slice(3)).sort());
-    const top = new Set(slugs(shelf.books.slice(0, 20)));
-    assert.ok(shelf.featured.slice(0, 150).every((book) => !top.has(book.slug)));
-  }
+  assert.equal(shuffleShelf(published.map(soldOut), 7).featured, undefined);
 });
 
 test("a book selling out moves to the end and leaves the rest in place", () => {

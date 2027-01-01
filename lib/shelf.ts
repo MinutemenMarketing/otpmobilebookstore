@@ -1,9 +1,8 @@
 import type { Book } from "./types";
 
 export interface Shelf {
-  /** The hero's "Featured now" books in the order they take turns: every available one, once. It runs
-   * through the shelf from the far end, so the hero never shows a book from the rows just below it. */
-  featured: Book[];
+  /** The hero's "Featured now" book. Undefined only when every book is sold out. */
+  featured: Book | undefined;
   /** Every published book once, shuffled, with sold-out books at the end. */
   books: Book[];
 }
@@ -31,7 +30,7 @@ export function shuffleShelf(books: Book[], seed: number): Shelf {
     .sort((a, b) => a.soldOut - b.soldOut || a.rank - b.rank || (a.book.slug < b.book.slug ? -1 : 1))
     .map(({ book }) => book);
 
-  return { featured: shuffled.filter((book) => isAvailable(book) && book.cover).reverse(), books: shuffled };
+  return { featured: shuffled.find((book) => isAvailable(book) && book.cover), books: shuffled };
 }
 
 let visitSeed: number | undefined;
