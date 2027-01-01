@@ -17,6 +17,8 @@ import { OrderSummary } from "./OrderSummary";
 
 interface CheckoutSettings {
   testMode: boolean;
+  /** Live checkout, opened only for this browser. */
+  privateTest: boolean;
   fulfillment: FulfillmentMethod[];
   salesTax: TaxRate[];
 }
@@ -182,6 +184,11 @@ export function CheckoutFlow({
         <p role="note" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">
           Test checkout. Nobody is charged and nothing ships. Pay with Clover&apos;s test card 4242 4242 4242 4242, any
           future date and any security code.
+        </p>
+      )}
+      {settings?.privateTest && (
+        <p role="note" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">
+          Private test. Your card will be charged for real. Other shoppers still see that checkout isn&apos;t open.
         </p>
       )}
 

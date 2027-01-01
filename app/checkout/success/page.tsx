@@ -30,12 +30,20 @@ async function loadOrder(): Promise<Order | null> {
   }
 }
 
+/** What the receipt says at the top. A paid order only becomes `canceled` after a refund (see README). */
+function receiptMessage(status: Order["status"]): [title: string, text: string] {
+  if (status === "paid") return ["Thanks, your order is in.", "Your payment went through. Keep the order number below."];
+  if (status === "canceled") return ["This order was refunded.", "Nothing will ship. Your bank decides when the money shows up."];
+  return ["We have your payment.", "We need to check one detail of this order before it ships. Keep the order number below."];
+}
+
 export default async function SuccessPage() {
   await connection(); // the order comes from a cookie, so there is nothing to render at build time
   const order = await loadOrder();
   const state = order && paymentState(order);
   const received = state === "paid";
   const items = order && received ? await getOrderItems(order.id) : [];
+  const [title, text] = order ? receiptMessage(order.status) : [];
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col items-center gap-6 px-4 py-16 text-center">
@@ -46,14 +54,8 @@ export default async function SuccessPage() {
             <CheckIcon className="h-7 w-7" />
           </span>
           <div>
-            <h1 className="font-display text-2xl font-bold text-ink">
-              {order.status === "paid" ? "Thanks, your order is in." : "We have your payment."}
-            </h1>
-            <p className="mx-auto mt-2 max-w-[48ch] font-body text-sm text-ink-soft">
-              {order.status === "paid"
-                ? "Your payment went through. Keep the order number below."
-                : "We need to check one detail of this order before it ships. Keep the order number below."}
-            </p>
+            <h1 className="font-display text-2xl font-bold text-ink">{title}</h1>
+            <p className="mx-auto mt-2 max-w-[48ch] font-body text-sm text-ink-soft">{text}</p>
           </div>
           <RouteLine width={48} />
           <ul className="w-full max-w-[320px] border-b border-line pb-3 text-left font-body text-sm text-ink">

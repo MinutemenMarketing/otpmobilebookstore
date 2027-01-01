@@ -13,12 +13,13 @@ import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
 import { getAllBooks, getTee } from "@/lib/catalog";
 import { isAwaitingNotice, startCheckout, type Purchase } from "@/lib/checkout/checkout";
-import { getCheckoutConfig, getWebhookConfig, missingCheckoutSettings, type CheckoutConfig } from "@/lib/checkout/config";
+import { getCheckoutConfig, getWebhookConfig, missingCheckoutSettings, testerCode, type CheckoutConfig } from "@/lib/checkout/config";
 import { contactFromOrder, EMPTY_CONTACT, parseContact } from "@/lib/checkout/contact";
 import { closeDatabase, query } from "@/lib/checkout/db";
 import { deliversTo, FULFILLMENT, TEST_FULFILLMENT, type FulfillmentMethod } from "@/lib/checkout/fulfillment";
 import { getOrder, getOrderItems, noteReturn, readInventory, recordNotice, settleOverdueOrders, StockError } from "@/lib/checkout/orders";
 import { parseRequestedLines, priceLines, type PricedLine } from "@/lib/checkout/pricing";
+import { passMatches, testerPass } from "@/lib/checkout/tester";
 import { orderTotals } from "@/lib/checkout/totals";
 import { isFromClover, readNotice } from "@/lib/checkout/webhook";
 import { commerce } from "@/lib/commerce";
@@ -609,6 +610,38 @@ test("checkout stays closed until every setting is right, and live payments need
     for (const name of ["VERCEL", "VERCEL_ENV", "POSTGRES_URL", "CLOVER_LIVE_PAYMENTS"]) delete env[name];
     Object.assign(env, saved);
   }
+});
+
+test("a private test needs its own long code, and the code works only while the test is on", () => {
+  const saved = { ...env };
+  const code = "a-long-private-code";
+  try {
+    Object.assign(env, { VERCEL_ENV: "production", CLOVER_ENVIRONMENT: "production", CHECKOUT_TEST_CODE: code });
+    assert.equal(testerCode(), null, "a code alone opens nothing");
+    assert.ok(missingCheckoutSettings().includes("CLOVER_LIVE_PAYMENTS"));
+    env.CLOVER_LIVE_PAYMENTS = "testers";
+    assert.equal(testerCode(), code);
+    assert.ok(!missingCheckoutSettings().some((name) => /LIVE_PAYMENTS|TEST_CODE/.test(name)));
+    for (const weak of ["", "fifteen-letters"]) {
+      env.CHECKOUT_TEST_CODE = weak;
+      assert.equal(testerCode(), null);
+      assert.match(missingCheckoutSettings().join(), /CHECKOUT_TEST_CODE/);
+      assert.equal(getCheckoutConfig(), null);
+    }
+    env.CHECKOUT_TEST_CODE = code;
+    env.CLOVER_LIVE_PAYMENTS = "on";
+    assert.equal(testerCode(), null, "open to everyone, so the code means nothing");
+  } finally {
+    for (const name of ["VERCEL_ENV", "CLOVER_LIVE_PAYMENTS", "CHECKOUT_TEST_CODE"]) delete env[name];
+    Object.assign(env, saved);
+  }
+
+  assert.ok(passMatches(code, testerPass(code)));
+  for (const pass of [undefined, "", code, testerPass("another-private-code"), testerPass(code).slice(1)]) {
+    assert.equal(passMatches(code, pass), false);
+  }
+  assert.equal(passMatches(null, testerPass(code)), false, "an old pass dies with the test");
+  assert.equal(config.testersOnly, false, "the sandbox needs no code");
 });
 
 test("a database from an earlier version keeps its orders and takes new ones", async () => {

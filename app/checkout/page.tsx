@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { CheckoutFlow, type LastOrder } from "@/components/Checkout/CheckoutFlow";
-import { getCheckoutConfig, missingCheckoutSettings } from "@/lib/checkout/config";
+import { missingCheckoutSettings } from "@/lib/checkout/config";
 import { contactFromOrder } from "@/lib/checkout/contact";
 import { currentOrder, paymentState } from "@/lib/checkout/shopper";
+import { openCheckout } from "@/lib/checkout/tester";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -31,7 +32,7 @@ async function loadLastOrder(): Promise<LastOrder | null> {
 
 export default async function CheckoutPage() {
   await connection(); // settings are read per request, not baked in at build time
-  const config = getCheckoutConfig();
+  const config = await openCheckout();
   // Previews say which setting is missing. Shoppers on the real site only see that it isn't open.
   const setupNeeded = config || process.env.VERCEL_ENV === "production" ? [] : missingCheckoutSettings();
   return (
@@ -40,6 +41,7 @@ export default async function CheckoutPage() {
         settings={
           config && {
             testMode: config.mode === "test",
+            privateTest: config.testersOnly,
             fulfillment: config.fulfillment,
             salesTax: config.salesTax.map(({ state, percent, taxesShipping }) => ({ state, percent, taxesShipping })),
           }

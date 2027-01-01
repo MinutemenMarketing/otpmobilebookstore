@@ -105,7 +105,8 @@ Checkout says it "isn't open yet" until the required settings exist. Previews al
 | `CLOVER_WEBHOOK_SECRET` | Signing Secret from Clover's Hosted Checkout page. It only proves that notices come from Clover. |
 | `DATABASE_URL` | Postgres connection string (`POSTGRES_URL` also works) |
 | `CLOVER_TEST_TAX_RATE_ID` | Optional, Preview only. ID of a 10% tax rate in the test merchant, to try tax. |
-| `CLOVER_LIVE_PAYMENTS` | Production only. Real cards are refused until this is `on`. |
+| `CLOVER_LIVE_PAYMENTS` | Production only. `testers` takes real cards from people with the test code, `on` from everyone. Unset, nobody can pay. |
+| `CHECKOUT_TEST_CODE` | Production only, for `testers`. 16 characters or more, made up by the store. |
 
 Set each one for the matching Vercel environment only, mark the token and secret Sensitive, then redeploy.
 Never put either in this repository, a chat, or an email.
@@ -168,9 +169,46 @@ Look for these in the sandbox, because Clover's docs don't settle them:
    Clover, from [`GET /v3/merchants/{mId}/tax_rates`](https://docs.clover.com/reference/taxrategettaxrates).
    The site handles one rate per state. County or city rates need a tax service.
 5. The four production addresses and a Signing Secret saved in the store's real dashboard.
-6. The `production` values in the Production environment, and one real order placed and refunded, before
-   announcing it.
-7. `CLOVER_LIVE_PAYMENTS=on`, last.
+6. The `production` values in the Production environment.
+7. A private test that passes (below).
+8. `CLOVER_LIVE_PAYMENTS=on`, last.
+
+### Private test with a real card
+
+The store chose to test in its real Clover account instead of a sandbox. Everyone else keeps seeing that
+checkout isn't open.
+
+1. Set `CHECKOUT_TEST_CODE`, set `CLOVER_LIVE_PAYMENTS` to `testers`, and redeploy production.
+2. Open `/checkout/test` and enter the code. That browser can use checkout for a day.
+3. With the store owner's approval, buy one in-stock book. Write down its stock count first.
+4. Check all of these:
+   - Clover shows one payment for the exact total, with the order number in the first item's note.
+   - The success page shows the receipt and the same order number.
+   - The order is `paid`, with a `clover_payment_id`.
+   - The book's count went down by the number bought.
+   - Another browser still sees that checkout isn't open.
+5. Refund the payment in Clover, then run the SQL under "Refunds" and check that the count came back.
+6. Remove `CLOVER_LIVE_PAYMENTS` and redeploy until the store is ready to open.
+
+Clover [voids a sale for 25 minutes and refunds it after that](https://docs.clover.com/dev/docs/voids-and-refunds).
+Which fees come back depends on the store's merchant agreement, so check it before paying.
+
+### Refunds
+
+Refund in Clover first. Nothing tells this site about it, so this marks the order refunded (`canceled`, with
+`paid_at` kept) and puts its books back. It does nothing the second time. Skip it if the books aren't coming
+back.
+
+```sql
+WITH refunded AS (
+  UPDATE orders SET status = 'canceled', released_at = now(), review_reason = 'refunded in Clover'
+  WHERE reference = 'OTP-XXXXXXXX' AND status = 'paid'
+  RETURNING id, mode
+)
+UPDATE inventory SET available = available + item.quantity, updated_at = now()
+FROM order_items item JOIN refunded ON refunded.id = item.order_id
+WHERE inventory.mode = refunded.mode AND inventory.sku = item.sku;
+```
 
 Test and live stock are counted separately, even in one database. Databases made by the earlier Stripe
 version keep every order row and their old `stripe_*` columns.
@@ -247,7 +285,7 @@ Clover's sandbox agrees. Outside Vercel, `CLOVER_API_BASE` points the site at a 
 
 - No admin page. Orders and customer details are in Clover and the `orders` table.
 - No order emails from this site. The shopper gets a receipt page with an order number.
-- Refunds are made in Clover and don't put the book back in stock.
+- Refunds are made in Clover. Putting the book back in stock takes the SQL under "Refunds".
 - Ships to US addresses only.
 - Clover can't cancel an open payment page. A shopper who starts over could still pay the old one, and
   that order becomes `needs_review`.

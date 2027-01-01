@@ -5,7 +5,9 @@
  *   CLOVER_MERCHANT_ID       13-character merchant id
  *   CLOVER_PRIVATE_TOKEN     Private token of the "Hosted checkout" type. Starts payments.
  *   CLOVER_WEBHOOK_SECRET    Signing Secret from Clover's Hosted Checkout page. Proves notices are Clover's.
- *   CLOVER_LIVE_PAYMENTS     "on" to take real cards. Production only; leave it unset until launch.
+ *   CLOVER_LIVE_PAYMENTS     Production only. "testers" takes real cards from people with the test code, "on"
+ *                            from everyone. Anything else keeps checkout closed.
+ *   CHECKOUT_TEST_CODE       For "testers". The code to enter at /checkout/test, 16 characters or more.
  *   CLOVER_TEST_TAX_RATE_ID  Optional, sandbox only. Id of a 10% tax rate in the test merchant.
  *   DATABASE_URL             Postgres connection string (POSTGRES_URL also works)
  */
@@ -21,6 +23,8 @@ export interface CheckoutConfig {
   apiBase: string;
   fulfillment: FulfillmentMethod[];
   salesTax: SalesTaxRule[];
+  /** Real payments, but only from browsers that entered the test code. Use `openCheckout` to respect it. */
+  testersOnly: boolean;
 }
 
 export interface WebhookConfig {
@@ -45,6 +49,13 @@ export function paymentMode(): PaymentMode | null {
   return null;
 }
 
+/** The code that opens live checkout for a private test. Null unless a private test is switched on. */
+export function testerCode(): string | null {
+  const code = process.env.CHECKOUT_TEST_CODE ?? "";
+  const on = paymentMode() === "live" && process.env.CLOVER_LIVE_PAYMENTS === "testers";
+  return on && code.length >= 16 ? code : null;
+}
+
 /** What still has to be set before checkout can open. Setting names only, never values. */
 export function missingCheckoutSettings(): string[] {
   const missing: string[] = [];
@@ -64,14 +75,19 @@ export function missingCheckoutSettings(): string[] {
   }
   if (!databaseUrl()) missing.push("DATABASE_URL");
   if (mode === "live") {
-    if (process.env.CLOVER_LIVE_PAYMENTS !== "on") missing.push("CLOVER_LIVE_PAYMENTS");
+    if (process.env.CLOVER_LIVE_PAYMENTS === "testers") {
+      if (!testerCode()) missing.push("CHECKOUT_TEST_CODE (16 characters or more)");
+    } else if (process.env.CLOVER_LIVE_PAYMENTS !== "on") missing.push("CLOVER_LIVE_PAYMENTS");
     if (FULFILLMENT.length === 0) missing.push("shipping, pickup or delivery rules (lib/checkout/fulfillment.ts)");
     if (SALES_TAX === null) missing.push("sales tax (lib/checkout/tax.ts)");
   }
   return missing;
 }
 
-/** Null until every required setting is present, so checkout stays closed rather than half-working. */
+/**
+ * Null until every required setting is present, so checkout stays closed rather than half-working. Pages
+ * and routes use `openCheckout` instead, which also keeps the public out during a private test.
+ */
 export function getCheckoutConfig(): CheckoutConfig | null {
   const mode = paymentMode();
   if (!mode || missingCheckoutSettings().length > 0) return null;
@@ -83,6 +99,7 @@ export function getCheckoutConfig(): CheckoutConfig | null {
     apiBase: (!process.env.VERCEL && process.env.CLOVER_API_BASE) || API_BASE[mode],
     fulfillment: FULFILLMENT.length > 0 ? FULFILLMENT : mode === "test" ? TEST_FULFILLMENT : [],
     salesTax: SALES_TAX ?? (mode === "test" ? testSalesTax() : []),
+    testersOnly: mode === "live" && process.env.CLOVER_LIVE_PAYMENTS !== "on",
   };
 }
 

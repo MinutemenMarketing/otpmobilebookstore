@@ -1,12 +1,13 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { startCheckout, type CheckoutStart } from "@/lib/checkout/checkout";
-import { getCheckoutConfig, missingCheckoutSettings } from "@/lib/checkout/config";
+import { missingCheckoutSettings } from "@/lib/checkout/config";
 import { parseContact } from "@/lib/checkout/contact";
 import { deliversTo, needsAddress } from "@/lib/checkout/fulfillment";
 import { StockError } from "@/lib/checkout/orders";
 import { parseRequestedLines, priceLines, type LineIssue } from "@/lib/checkout/pricing";
 import { rememberedOrderId, rememberOrder } from "@/lib/checkout/shopper";
+import { openCheckout } from "@/lib/checkout/tester";
 import { orderTotals } from "@/lib/checkout/totals";
 
 export const maxDuration = 60;
@@ -31,9 +32,9 @@ const respond = (body: CheckoutResponse) => NextResponse.json(body, { status: HT
 
 /** Checks the cart, holds the stock and answers with Clover's payment page. No money moves here. */
 export async function POST(request: NextRequest) {
-  const config = getCheckoutConfig();
+  const config = await openCheckout();
   if (!config) {
-    console.error("[checkout] closed, missing settings:", missingCheckoutSettings().join(", "));
+    console.error("[checkout] closed, missing settings:", missingCheckoutSettings().join(", ") || "none, open to testers only");
     return respond({ status: "closed" });
   }
 
