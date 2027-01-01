@@ -12,8 +12,13 @@ export default async function ShopPage() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 md:px-12">
-      <section className="grid min-w-0 items-center gap-8 py-10 md:grid-cols-12 md:gap-10 md:py-16" data-reveal>
-        <div className="flex min-w-0 flex-col gap-5 md:col-span-7">
+      {/* From md up, the text column is only as wide as its headline and the card keeps five of twelve
+          columns, so the pair sits centered with equal space on both sides. */}
+      <section
+        className="grid min-w-0 items-center gap-8 py-10 md:grid-cols-[auto_calc(100%*5/12-1.4583rem)] md:justify-center md:gap-10 md:py-16 xl:gap-12"
+        data-reveal
+      >
+        <div className="flex min-w-0 flex-col gap-5 md:max-w-[377px] min-[56.3125rem]:max-w-[455px] min-[68.5rem]:max-w-[568px]">
           <span className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">
             Mobile bookstore
           </span>

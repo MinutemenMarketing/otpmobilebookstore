@@ -57,7 +57,8 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
 ## Layout
 - Shell 1280px max; gutters 20px mobile / 48px desktop; spacing scale 4/8/12/16/24/32/48/64/96/128.
 - Section rhythm: eyebrow → display heading → short lede → content, separated by hairlines, not shadow.
-- Asymmetry: shop intro is a 7/5 split (headline+CTA / book-cover composition), not centered.
+- Asymmetry: shop intro is a split (left-aligned headline+CTA / book-cover card). The pair is centered in the
+  shell as one unit; the text inside it is not.
 - One full ink (near-black) section per primary page: footer band on Shop/Merch, trailer gallery
   ground on About.
 - Mobile: header stays slim with brand + 3 tabs + cart; no sticky bottom action bar needed since Add
@@ -80,7 +81,9 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
   "Added" state for 1.2s.
 - Reveals limited to the shop intro and section eyebrows: opacity + 8px translateY, 250ms, staggered
   60ms. No animation on checkout/purchasing controls.
-- `prefers-reduced-motion`: all reveals resolve to final state instantly; road-line never animates.
+- Featured book: changes every 5s with a 700ms crossfade in a fixed-size box. It waits on hover, touch, keyboard
+  focus, a hidden tab or when scrolled past.
+- `prefers-reduced-motion`: the featured book stays on one cover; all reveals resolve to final state instantly; road-line never animates.
 
 ## Commerce architecture decision
 Online orders are paid on Clover's Hosted Checkout page, with stock and orders in Postgres. The catalog stays in
