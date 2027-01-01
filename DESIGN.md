@@ -61,6 +61,7 @@ Checkerboard appears only as a 4-tile strip on the merch page, echoing the trail
   shell as one unit; the text inside it is not.
 - One full ink (near-black) section per primary page: footer band on Shop/Merch, trailer gallery
   ground on About.
+- Header: logo left, cart right, and the links centered on the page, not in the space between the two.
 - Mobile: header stays slim with brand + 3 tabs + cart; no sticky bottom action bar needed since Add
   to Cart buttons are already in-flow and prominent.
 
