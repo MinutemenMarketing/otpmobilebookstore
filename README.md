@@ -33,22 +33,30 @@ it, set the real price, set `demoPricing: false`, and give each size a `stockCou
 
 ## Newsletter signup
 
-`lib/newsletter.ts` is a server action written against the **Mailchimp Marketing API** — the
-most common small-business choice, and the client manages contacts/campaigns/unsubscribes
-entirely from Mailchimp's own dashboard, no code needed on her end. It is **not connected**: no
-API key is configured, so the form currently shows an honest "not connected yet" state and never
-claims a subscriber was saved.
+The form saves each address to a contact list in [Brevo](https://www.brevo.com/pricing/). Mandy writes, adds
+photos to, and sends newsletters in Brevo's dashboard, and Brevo adds the unsubscribe link. The code is in
+`lib/brevo.ts` and `lib/newsletter.ts`.
 
-To go live, set these server-only env vars (never `NEXT_PUBLIC_`, never sent to the client):
+"You're on the list" shows only after the site reads the contact back from Brevo and finds it on the list.
+Until both settings exist, the form says signups open soon.
 
 | Variable | Where to find it |
 |---|---|
-| `MAILCHIMP_API_KEY` | Mailchimp → Account → Extras → API keys |
-| `MAILCHIMP_SERVER_PREFIX` | The suffix on that key, e.g. `us21` |
-| `MAILCHIMP_AUDIENCE_ID` | Mailchimp → Audience → Settings → Audience name and defaults |
+| `BREVO_API_KEY` | Brevo → Settings → SMTP & API → API keys. It opens the whole account. Mark it Secret in Vercel. |
+| `BREVO_LIST_ID` | The number beside the list's name in Brevo → Contacts → Lists |
 
-Once set, signups use double opt-in (Mailchimp emails the subscriber to confirm) and the
-"Member Exists" case is treated as success so existing subscribers aren't shown an error.
+Set both in Vercel for Preview and Production, then redeploy. They share one list, so delete test signups.
+
+- **Turn off IP blocking for API keys** in Brevo → Security → Authorized IPs. Vercel's addresses change, and
+  Brevo can start blocking unknown ones about 30 days after the key's first use. Signups would stop.
+- **The free plan sends 300 emails a day**, tests included. A list over 300 takes more than one day or a paid
+  plan.
+- **Sending from a Gmail address:** Brevo swaps in an address of its own, because nobody but Google can
+  authenticate gmail.com. Once the store owns a domain, authenticate it in Brevo and send from that.
+- **Someone who unsubscribed can't rejoin through the form**, because anyone could type their address. Remove
+  the block on their contact page in Brevo when they ask.
+
+To try the form without Brevo, run the site outside Vercel with `BREVO_API_BASE` set to a stand-in.
 
 ## Events
 
@@ -232,7 +240,7 @@ Clover's sandbox agrees. Outside Vercel, `CLOVER_API_BASE` points the site at a 
 2. Confirm on-hand stock. Published counts are the quantities delivered, so copies already sold in person
    still need subtracting.
 3. Settle the open questions in `CATALOG_REVIEW.md`.
-4. Set the three `MAILCHIMP_*` variables to turn on newsletter signups.
+4. Set the two `BREVO_*` variables to turn on newsletter signups.
 5. Confirm the founder story, contact email, service area, first event, and the domain.
 
 ## Limits

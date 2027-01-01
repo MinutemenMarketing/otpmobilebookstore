@@ -1,13 +1,8 @@
 "use client";
 
 import { useActionState, useId } from "react";
-import { subscribeToNewsletter, type NewsletterResult } from "@/lib/newsletter";
+import { subscribeToNewsletter } from "@/lib/newsletter";
 import { CheckIcon } from "./icons";
-
-async function action(_prev: NewsletterResult | null, formData: FormData): Promise<NewsletterResult> {
-  const email = String(formData.get("email") || "");
-  return subscribeToNewsletter(email);
-}
 
 export function NewsletterSignup({
   variant = "light",
@@ -16,17 +11,17 @@ export function NewsletterSignup({
   variant?: "light" | "dark";
   className?: string;
 }) {
-  const [state, formAction, isPending] = useActionState(action, null);
+  const [state, formAction, isPending] = useActionState(subscribeToNewsletter, null);
   const emailId = useId();
   const statusId = useId();
   const dark = variant === "dark";
 
-  if (state?.status === "success") {
+  if (state?.status === "saved") {
     return (
-      <div className={`flex items-center gap-2 ${className}`}>
+      <div role="status" className={`flex items-center gap-2 ${className}`}>
         <CheckIcon className={`h-4 w-4 shrink-0 ${dark ? "text-golden-yellow" : "text-teal"}`} />
         <p className={`font-body text-sm ${dark ? "text-cream" : "text-ink"}`}>
-          You&apos;re on the list. Check your inbox to confirm.
+          You&apos;re on the list.
         </p>
       </div>
     );
@@ -51,14 +46,25 @@ export function NewsletterSignup({
           name="email"
           type="email"
           required
+          maxLength={254}
+          autoComplete="email"
+          defaultValue={state?.email}
           placeholder="you@example.com"
           disabled={isPending}
           aria-describedby={statusId}
-          className={`h-12 flex-1 border px-3 font-body text-sm focus:border-teal disabled:opacity-60 ${
+          className={`h-12 w-full border px-3 font-body text-sm focus:border-teal disabled:opacity-60 sm:w-auto sm:flex-1 ${
             dark
               ? "border-cream/30 bg-transparent text-cream placeholder:text-cream/40"
               : "border-line bg-cream text-ink placeholder:text-ink-soft"
           }`}
+        />
+        <input
+          name="leave_blank"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
         />
         <button
           type="submit"
@@ -83,8 +89,16 @@ export function NewsletterSignup({
             Signups open soon. We&apos;re still connecting our mailing list.
           </p>
         )}
-        {state?.status === "error" && (
-          <p className="mt-2 font-body text-xs font-semibold text-tomato-red">{state.message}</p>
+        {state?.status === "blocked" && (
+          <p className="mt-2 font-body text-xs font-semibold text-tomato-red">
+            We couldn&apos;t add that address. If you unsubscribed before, message us on Instagram and
+            we&apos;ll add you back.
+          </p>
+        )}
+        {state?.status === "failed" && (
+          <p className="mt-2 font-body text-xs font-semibold text-tomato-red">
+            We couldn&apos;t sign you up. Please try again in a moment.
+          </p>
         )}
       </div>
       <p className={`mt-2 font-body text-xs ${dark ? "text-cream/50" : "text-ink-soft"}`}>

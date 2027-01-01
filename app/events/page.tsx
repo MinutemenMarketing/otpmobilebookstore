@@ -34,7 +34,7 @@ export default function EventsPage() {
               Our next stops are coming soon. Join our newsletter for upcoming markets and
               pop-ups.
             </p>
-            <NewsletterSignup className="w-full max-w-[420px]" />
+            <NewsletterSignup className="w-full max-w-[420px] justify-center" />
           </div>
         ) : (
           <div className="flex flex-col gap-4">
