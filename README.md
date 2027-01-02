@@ -108,8 +108,9 @@ Checkout says it "isn't open yet" until the required settings exist. Previews al
 | `CLOVER_TEST_TAX_RATE_ID` | Optional, Preview only. ID of a 10% tax rate in the test merchant, to try tax. |
 | `CLOVER_LIVE_PAYMENTS` | Production only. `testers` takes real cards from people with the test code, `on` from everyone. Unset, nobody can pay. |
 | `CHECKOUT_TEST_CODE` | Production only, for `testers`. 16 characters or more, made up by the store. |
+| `OWNER_CODE` | Production only. Opens the store's pages at `/owner`. 20 characters or more, made up by the store. Without it they don't exist. |
 
-Set each one for the matching Vercel environment only, mark the token and secret Sensitive, then redeploy.
+Set each one for the matching Vercel environment only, mark the token, secret and codes Sensitive, then redeploy.
 Never put either in this repository, a chat, or an email.
 
 ### Addresses for Clover's dashboard
@@ -158,13 +159,57 @@ Look for these in the sandbox, because Clover's docs don't settle them:
 - What the dashboard's TEST URL button sends. It may show an error for a notice that isn't about a payment.
 - Whether Clover sends a notice again after an error.
 
+### Shipping
+
+Shoppers pay for shipping in Clover. The store buys the label later in Pirate Ship, which has
+[no API](https://support.pirateship.com/en/articles/2309246-does-pirate-ship-have-an-api), so nothing links
+the two prices. The site works out postage from weights it already has:
+
+1. Each book or shirt size has a weight, and for books whether USPS takes it as Media Mail.
+2. The site picks the first package in `PACKAGES` that holds the cart and adds that package's weight.
+3. Each shipping option in `FULFILLMENT` has a price list by weight. The shopper sees the options that fit.
+
+Anything unknown stops shipping for that cart, and checkout names the item. It never charges $0.00 for it.
+The server works the price out again when the shopper pays.
+
+- **Media Mail** costs the same across the country, and Pirate Ship charges USPS's own price. If the packed
+  weight is right, the shopper pays exactly what the label costs. `MEDIA_MAIL_RATES` has the prices from
+  [Notice 123](https://pe.usps.com/text/dmm300/Notice123.htm), 1 to 20 pounds. **Check them on January 17,
+  2027, when USPS changes its prices**, and after each later change.
+- One shirt, journal or unchecked book takes Media Mail away from the whole cart.
+  [USPS's rules](https://pe.usps.com/text/dmm300/173.htm) want books of 8 or more printed pages, with no ads.
+  [Crosswords and pattern or cut-out books don't count](https://pe.usps.com/text/csr/PS-064.htm).
+- **Ground Advantage** depends on distance too, so the store's price by weight is an average. Some labels
+  will cost more than the shopper paid and some less.
+
+A weight comes from one of two places:
+
+| Where | Used at checkout |
+|---|---|
+| The `measurements` table, filled in by the store at `/owner/weights` | Always. Nothing else writes to it. |
+| `measurements` on a book in `lib/catalog.ts`, with its `source` | Only with `verified: true`, and only where the store entered nothing |
+
+Open Library lists a weight for about a third of these books. Most have no unit or are placeholders, so none
+were imported.
+
+### The store's pages
+
+`/owner` asks for `OWNER_CODE` and stays open for 12 hours. Ten wrong codes lock that visitor out for 15 minutes.
+
+- **Orders:** paid orders with addresses, charges, the estimated parcel, packed weight, status and tracking.
+  It makes one spreadsheet per service and package type, in
+  [Pirate Ship's layout](https://support.pirateship.com/en/articles/2797613-how-do-i-upload-a-spreadsheet-with-different-weights-and-dimensions).
+  Refunded orders drop off the list.
+- **Weights:** every book and shirt size, with the missing ones first.
+
 ### Turn on real payments
 
 1. The store's Clover account has online payments active. Clover support can confirm.
 2. A **Hosted checkout** token from the store's real dashboard. An account has one Ecommerce token pair, so
    check that nothing else uses the existing one before replacing it.
-3. Approved options in `FULFILLMENT` (`lib/checkout/fulfillment.ts`): shipping price, pickup place and
-   time, delivery ZIP codes and price.
+3. Approved options in `FULFILLMENT` (`lib/checkout/fulfillment.ts`): shipping services and prices, pickup
+   place and time, delivery ZIP codes and price. Shipping also needs the store's boxes and mailers in
+   `PACKAGES`, and weights at `/owner/weights`.
 4. Approved states and rates in `SALES_TAX` (`lib/checkout/tax.ts`). **Clover's Hosted Checkout ignores the
    store's default taxes**, so the site has to send them. Each rate needs the ID of the matching tax rate in
    Clover, from [`GET /v3/merchants/{mId}/tax_rates`](https://docs.clover.com/reference/taxrategettaxrates).
@@ -284,8 +329,10 @@ Clover's sandbox agrees. Outside Vercel, `CLOVER_API_BASE` points the site at a 
 
 ## Limits
 
-- No admin page. Orders and customer details are in Clover and the `orders` table.
-- No order emails from this site. The shopper gets a receipt page with an order number.
+- `/owner` covers orders and weights. Prices, stock and descriptions are still edited in `lib/catalog.ts`.
+- No order emails from this site. The shopper gets a receipt page with an order number. Pirate Ship can
+  email tracking, and the spreadsheet includes the address for it.
+- One parcel per order. A cart that fits no package can't ship.
 - Refunds are made in Clover. Putting the book back in stock takes the SQL under "Refunds".
 - Ships to US addresses only.
 - Clover can't cancel an open payment page. A shopper who starts over could still pay the old one, and

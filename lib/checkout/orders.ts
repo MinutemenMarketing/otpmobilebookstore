@@ -127,8 +127,9 @@ export async function openOrder(mode: PaymentMode, order: NewOrder, replaces: st
   return transaction(async (client) => {
     const { rows: opened } = await client.query(
       `INSERT INTO orders (id, mode, reference, status, subtotal_cents, shipping_cents, tax_cents, total_cents,
-         customer_name, customer_email, shipping_address, fulfillment_id, fulfillment_label, fingerprint, shopper_key, expires_at)
-       VALUES ($1, $2, $3, 'pending', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, now() + interval '${SETUP_WINDOW}')
+         customer_name, customer_email, shipping_address, fulfillment_id, fulfillment_label, fingerprint, shopper_key,
+         fulfillment_kind, shipping_service, parcel, expires_at)
+       VALUES ($1, $2, $3, 'pending', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, now() + interval '${SETUP_WINDOW}')
        ON CONFLICT (id) DO NOTHING RETURNING reference`,
       [id, mode, newReference(), totals.subtotalCents, totals.shippingCents, totals.taxCents, totals.totalCents,
         `${contact.firstName} ${contact.lastName}`, contact.email,
@@ -138,7 +139,8 @@ export async function openOrder(mode: PaymentMode, order: NewOrder, replaces: st
               postal_code: contact.zip, country: "US",
             })
           : null,
-        method.id, method.label, order.fingerprint, order.shopperKey],
+        method.id, method.label, order.fingerprint, order.shopperKey, method.kind,
+        method.kind === "shipping" ? method.service : null, method.kind === "shipping" ? JSON.stringify(method.parcel) : null],
     );
     if (opened.length === 0) return null;
     if (replaces) await closeUnpaid(client, replaces, "canceled");

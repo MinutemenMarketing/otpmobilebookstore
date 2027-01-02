@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { startCheckout, type CheckoutStart } from "@/lib/checkout/checkout";
 import { missingCheckoutSettings } from "@/lib/checkout/config";
 import { parseContact } from "@/lib/checkout/contact";
-import { deliversTo, needsAddress } from "@/lib/checkout/fulfillment";
+import { deliversTo, needsAddress, type FulfillmentMethod } from "@/lib/checkout/fulfillment";
+import { quoteCart } from "@/lib/checkout/measurements";
 import { StockError } from "@/lib/checkout/orders";
 import { parseRequestedLines, priceLines, type LineIssue } from "@/lib/checkout/pricing";
 import { rememberedOrderId, rememberOrder } from "@/lib/checkout/shopper";
@@ -40,18 +41,28 @@ export async function POST(request: NextRequest) {
 
   const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const requested = parseRequestedLines(body.lines);
-  const method = config.fulfillment.find((m) => m.id === body.methodId);
-  const contact = method ? parseContact(body.contact, needsAddress(method)) : null;
   const { orderId } = body;
   if (
-    !requested || !method || !contact || !deliversTo(method, contact.zip) ||
-    typeof orderId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(orderId)
+    !requested || typeof orderId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(orderId)
   ) {
     return respond({ status: "invalid" });
   }
 
   const { lines, issues } = priceLines(requested);
   if (issues.length > 0) return respond({ status: "cart_changed", issues });
+
+  let methods: FulfillmentMethod[];
+  try {
+    ({ methods } = await quoteCart(config, lines));
+  } catch (err) {
+    console.error("[checkout] no shipping price", err);
+    return respond({ status: "unavailable" });
+  }
+  const method = methods.find((m) => m.id === body.methodId);
+  // It was offered a moment ago, so a weight or price changed since.
+  if (!method && config.fulfillment.some((rule) => rule.id === body.methodId)) return respond({ status: "total_changed" });
+  const contact = method ? parseContact(body.contact, needsAddress(method)) : null;
+  if (!method || !contact || !deliversTo(method, contact.zip)) return respond({ status: "invalid" });
 
   const totals = orderTotals(lines, method, contact.state, config.salesTax);
   // Never ask for an amount the shopper didn't see.

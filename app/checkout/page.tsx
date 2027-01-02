@@ -42,7 +42,6 @@ export default async function CheckoutPage() {
           config && {
             testMode: config.mode === "test",
             privateTest: config.testersOnly,
-            fulfillment: config.fulfillment,
             salesTax: config.salesTax.map(({ state, percent, taxesShipping }) => ({ state, percent, taxesShipping })),
           }
         }

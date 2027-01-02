@@ -24,6 +24,23 @@ export type Availability = "in-stock" | "limited" | "preorder" | "out-of-stock";
  */
 export type CatalogStatus = "published" | "review";
 
+/** Postage facts about one edition or one shirt size. Ounces and inches. */
+export interface Measurements {
+  weightOz?: number;
+  lengthIn?: number;
+  widthIn?: number;
+  heightIn?: number;
+  /** USPS takes it as Media Mail: a book of 8 or more printed pages to read, with no ads. Undefined = not checked. */
+  mediaMail?: boolean;
+}
+
+/** Found in a publisher's or library's record for the exact ISBN. Ignored at checkout until someone checks it. */
+export interface ImportedMeasurements extends Measurements {
+  /** Where it came from, such as a link. */
+  source: string;
+  verified: boolean;
+}
+
 export interface Book {
   kind: "book";
   id: string;
@@ -48,6 +65,7 @@ export interface Book {
    * original demo book). See `lib/stock.ts` for how this derives `availability` and caps cart
    * quantity. Never a supplier's "quantity ordered" — only what was actually received. */
   stockCount?: number;
+  measurements?: ImportedMeasurements;
   demoPricing: boolean;
   status: CatalogStatus;
 }
@@ -58,6 +76,7 @@ export interface ApparelVariant {
   inStock: boolean;
   /** Confirmed units of this size. Until it is set, the size can't be sold online. */
   stockCount?: number;
+  measurements?: ImportedMeasurements;
 }
 
 export interface ApparelProduct {

@@ -21,8 +21,11 @@ import { getOrder, getOrderItems, noteReturn, readInventory, recordNotice, settl
 import { parseRequestedLines, priceLines, type PricedLine } from "@/lib/checkout/pricing";
 import { passMatches, testerPass } from "@/lib/checkout/tester";
 import { orderTotals } from "@/lib/checkout/totals";
+import { quoteCart, readMeasured, saveMeasured } from "@/lib/checkout/measurements";
 import { isFromClover, readNotice } from "@/lib/checkout/webhook";
 import { commerce } from "@/lib/commerce";
+import { ownerCode, ownerPass, ownerPassValid } from "@/lib/owner/access";
+import { listOwnerOrders, pirateShipCsv, updateFulfillment } from "@/lib/owner/orders";
 
 const env = process.env as Record<string, string | undefined>;
 const SECRET = "signing-secret-test";
@@ -87,7 +90,11 @@ const priced = (...lines: ReturnType<typeof request>[]): PricedLine[] => {
 const contact = {
   firstName: "Test", lastName: "Reader", email: "reader@example.com", address1: "1 Test St", address2: "", city: "Testville", state: "NY", zip: "10001",
 };
-const [shipping, pickup, delivery] = TEST_FULFILLMENT;
+const [pickup, delivery] = TEST_FULFILLMENT.filter((rule) => rule.kind !== "shipping");
+const shipping: FulfillmentMethod = {
+  kind: "shipping", id: "test-ground", label: "Shipping (sample price)", service: "ground-advantage", amountCents: 500,
+  parcel: { packageName: "Sample mailer", packageKind: "mailer", weightOz: 14, lengthIn: 12, widthIn: 10, heightIn: 2 },
+};
 const purchase = (lines: PricedLine[], overrides: Partial<Purchase> = {}): Purchase => {
   const p = { contact, method: shipping, ...overrides };
   return {
@@ -138,7 +145,7 @@ before(async () => {
   assert.ok(config);
 });
 beforeEach(async () => {
-  await query("TRUNCATE orders, order_items, inventory");
+  await query("TRUNCATE orders, order_items, inventory, measurements, owner_failed_sign_ins");
   sessions = [];
   cloverAnswer = "ok";
 });
@@ -501,7 +508,7 @@ test("tax follows where the order goes, rounds once like Clover does, and other 
   assert.equal(orderTotals(lines, shipping, "CA", rules).totalCents, 4797 + 500);
   // Clover's own example: 10% of $18.70 is $1.87, where rounding each line would give $1.88.
   const clover = [{ unitPriceCents: 1105, quantity: 1 }, { unitPriceCents: 765, quantity: 1 }];
-  const free: FulfillmentMethod = { kind: "shipping", id: "s", label: "Shipping", amountCents: 0 };
+  const free: FulfillmentMethod = { ...shipping, amountCents: 0 };
   assert.equal(orderTotals(clover, free, "NY", [{ state: "NY", percent: 10, taxesShipping: false }]).taxCents, 187);
   assert.equal(orderTotals([{ unitPriceCents: 5, quantity: 1 }], free, "NY", [{ state: "NY", percent: 10, taxesShipping: false }]).taxCents, 1, "half a cent rounds up");
 });
@@ -524,6 +531,85 @@ test("local delivery only reaches its own ZIP codes", async () => {
   assert.equal(deliversTo(delivery, "10002"), false);
   assert.ok(deliversTo(shipping, "99999"));
   assert.equal(await deliver(await open(purchase(priced(request(several)), { method: delivery }))), "paid");
+});
+
+test("a cart is priced from the weights the store saved, and a correction changes the price at once", async () => {
+  const cart = priced(request(several));
+  const shippingFor = async (lines = cart) =>
+    (await quoteCart(config, lines)).methods.flatMap((m) => (m.kind === "shipping" ? [[m.id, m.amountCents]] : []));
+  assert.deepEqual(await shippingFor(), [], "not weighed yet");
+  await saveMeasured(several.isbn!, { weightOz: 15, mediaMail: true });
+  assert.deepEqual(await shippingFor(), [["test-media", 439], ["test-ground", 1200]]);
+  // An import can't undo what the store typed, even one marked as checked.
+  const imported = { weightOz: 1, mediaMail: false, source: "Publisher", verified: true };
+  assert.deepEqual(await shippingFor([{ ...cart[0], imported }]), [["test-media", 439], ["test-ground", 1200]]);
+  await saveMeasured(several.isbn!, { weightOz: 30.25, lengthIn: 9.25, widthIn: 6, heightIn: 1.5, mediaMail: false });
+  assert.deepEqual(await shippingFor(), [["test-ground", 1200]]);
+  assert.deepEqual((await readMeasured([several.isbn!])).get(several.isbn!), { weightOz: 30.25, lengthIn: 9.25, widthIn: 6, heightIn: 1.5, mediaMail: false });
+  await saveMeasured(several.isbn!, {});
+  assert.deepEqual(await shippingFor(), [], "cleared");
+  assert.equal((await readMeasured()).size, 1, "one row per product");
+});
+
+test("a paid order keeps its charges and parcel, goes to Pirate Ship, and can be marked shipped", async () => {
+  const p = purchase(priced(request(several, 2)), { contact: { ...contact, firstName: "=Test", lastName: 'O"Reader', zip: "01001" } });
+  const unpaid = purchase(priced(request(single)));
+  const session = await open(p);
+  await open(unpaid);
+  const reference = async (orderId: string) => (await getOrder(orderId))!.reference;
+  assert.deepEqual(await listOwnerOrders("test"), [], "unpaid orders stay out");
+  assert.equal(await updateFulfillment("test", await reference(unpaid.orderId), { status: "done", trackingNumber: null, packedOz: null }), false);
+
+  assert.equal(await deliver(session), "paid");
+  const ref = await reference(p.orderId);
+  const [order] = await listOwnerOrders("test");
+  assert.equal(order.reference, ref);
+  assert.deepEqual([order.fulfillment_kind, order.shipping_service, order.fulfillment_status], ["shipping", "ground-advantage", "to_pack"]);
+  assert.deepEqual([order.subtotal_cents, order.shipping_cents, order.tax_cents, order.total_cents],
+    [p.totals.subtotalCents, 500, p.totals.taxCents, p.totals.totalCents]);
+  assert.deepEqual(order.parcel, shipping.kind === "shipping" && shipping.parcel);
+  assert.deepEqual(order.items.map((i) => [i.sku, i.quantity]), [[several.isbn, 2]]);
+
+  const csv = () => listOwnerOrders("test").then(pirateShipCsv);
+  const [header, row, end] = (await csv()).split("\r\n");
+  assert.match(header, /^"Name","Address","Address Line 2","City","State","Zipcode","Country","Email","Order ID","Weight \(oz\)"/);
+  assert.ok(row.startsWith(`"'=Test O""Reader","1 Test St","","Testville","NY","01001","US","reader@example.com","${ref}","14","12","10","2","2 x `), row);
+  assert.equal(end, "");
+
+  assert.ok(await updateFulfillment("test", ref, { status: "to_pack", trackingNumber: null, packedOz: 15.5 }));
+  assert.match(await csv(), /"15\.5","12","10","2"/, "the scale beats the estimate");
+  assert.equal(await updateFulfillment("live", ref, { status: "done", trackingNumber: null, packedOz: null }), false, "test and live never mix");
+  assert.ok(await updateFulfillment("test", ref, { status: "done", trackingNumber: "9400100000000000000000", packedOz: 15.5 }));
+  const [shipped] = await listOwnerOrders("test");
+  assert.deepEqual([shipped.fulfillment_status, shipped.tracking_number, shipped.packed_oz], ["done", "9400100000000000000000", "15.50"]);
+  assert.ok(shipped.fulfilled_at);
+  assert.equal((await csv()).split("\r\n").length, 2, "only the header is left");
+});
+
+test("the owner pages need a long code and a database, and a sign-in ends by itself", () => {
+  const code = "a-long-made-up-owner-code";
+  const saved = env.OWNER_CODE;
+  try {
+    for (const bad of [undefined, "", "too-short"]) {
+      if (bad === undefined) delete env.OWNER_CODE;
+      else env.OWNER_CODE = bad;
+      assert.equal(ownerCode(), null);
+    }
+    env.OWNER_CODE = code;
+    assert.equal(ownerCode(), code);
+  } finally {
+    if (saved === undefined) delete env.OWNER_CODE;
+    else env.OWNER_CODE = saved;
+  }
+  const now = Date.now();
+  const pass = ownerPass(code, now + 1000);
+  assert.ok(ownerPassValid(code, pass, now));
+  assert.ok(!pass.includes(code));
+  assert.equal(ownerPassValid(code, pass, now + 1000), false, "expired");
+  assert.equal(ownerPassValid(code, pass.replace(/^\d+/, String(now + 9e9)), now), false, "a longer end time isn't signed");
+  assert.equal(ownerPassValid("another-long-owner-code", pass, now), false, "the code changed");
+  assert.equal(ownerPassValid(null, pass, now), false);
+  for (const junk of [undefined, "", ".", "a.b.c", `${pass}.x`]) assert.equal(ownerPassValid(code, junk, now), false);
 });
 
 test("without a tax rate in the test merchant, sandbox orders are sent without tax", async () => {

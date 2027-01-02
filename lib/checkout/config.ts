@@ -9,9 +9,11 @@
  *                            from everyone. Anything else keeps checkout closed.
  *   CHECKOUT_TEST_CODE       For "testers". The code to enter at /checkout/test, 16 characters or more.
  *   CLOVER_TEST_TAX_RATE_ID  Optional, sandbox only. Id of a 10% tax rate in the test merchant.
+ *   OWNER_CODE               Opens /owner, where the store sees orders and enters weights. 20 characters or more.
  *   DATABASE_URL             Postgres connection string (POSTGRES_URL also works)
  */
-import { FULFILLMENT, TEST_FULFILLMENT, type FulfillmentMethod } from "./fulfillment";
+import { FULFILLMENT, PACKAGES, TEST_FULFILLMENT, TEST_PACKAGES, type FulfillmentRule } from "./fulfillment";
+import type { Package } from "./shipping";
 import { SALES_TAX, testSalesTax, type SalesTaxRule } from "./tax";
 
 export type PaymentMode = "test" | "live";
@@ -21,7 +23,8 @@ export interface CheckoutConfig {
   merchantId: string;
   privateToken: string;
   apiBase: string;
-  fulfillment: FulfillmentMethod[];
+  fulfillment: FulfillmentRule[];
+  packages: Package[];
   salesTax: SalesTaxRule[];
   /** Real payments, but only from browsers that entered the test code. Use `openCheckout` to respect it. */
   testersOnly: boolean;
@@ -79,6 +82,9 @@ export function missingCheckoutSettings(): string[] {
       if (!testerCode()) missing.push("CHECKOUT_TEST_CODE (16 characters or more)");
     } else if (process.env.CLOVER_LIVE_PAYMENTS !== "on") missing.push("CLOVER_LIVE_PAYMENTS");
     if (FULFILLMENT.length === 0) missing.push("shipping, pickup or delivery rules (lib/checkout/fulfillment.ts)");
+    if (FULFILLMENT.some((rule) => rule.kind === "shipping") && PACKAGES.length === 0) {
+      missing.push("package sizes and weights (lib/checkout/fulfillment.ts)");
+    }
     if (SALES_TAX === null) missing.push("sales tax (lib/checkout/tax.ts)");
   }
   return missing;
@@ -98,6 +104,7 @@ export function getCheckoutConfig(): CheckoutConfig | null {
     // Points local tests at a stand-in for Clover. Ignored on Vercel.
     apiBase: (!process.env.VERCEL && process.env.CLOVER_API_BASE) || API_BASE[mode],
     fulfillment: FULFILLMENT.length > 0 ? FULFILLMENT : mode === "test" ? TEST_FULFILLMENT : [],
+    packages: PACKAGES.length > 0 ? PACKAGES : mode === "test" ? TEST_PACKAGES : [],
     salesTax: SALES_TAX ?? (mode === "test" ? testSalesTax() : []),
     testersOnly: mode === "live" && process.env.CLOVER_LIVE_PAYMENTS !== "on",
   };

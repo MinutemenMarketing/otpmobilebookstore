@@ -49,7 +49,15 @@ const SCHEMA = `
     ADD COLUMN IF NOT EXISTS fulfillment_label text,
     ADD COLUMN IF NOT EXISTS fingerprint text,
     ADD COLUMN IF NOT EXISTS shopper_key text,
-    ADD COLUMN IF NOT EXISTS review_reason text;
+    ADD COLUMN IF NOT EXISTS review_reason text,
+    ADD COLUMN IF NOT EXISTS fulfillment_kind text,
+    ADD COLUMN IF NOT EXISTS shipping_service text,
+    ADD COLUMN IF NOT EXISTS parcel jsonb,
+    ADD COLUMN IF NOT EXISTS packed_oz numeric(7, 2),
+    ADD COLUMN IF NOT EXISTS fulfillment_status text NOT NULL DEFAULT 'to_pack'
+      CHECK (fulfillment_status IN ('to_pack', 'ready', 'done')),
+    ADD COLUMN IF NOT EXISTS tracking_number text,
+    ADD COLUMN IF NOT EXISTS fulfilled_at timestamptz;
   CREATE UNIQUE INDEX IF NOT EXISTS orders_clover_session ON orders (clover_session_id);
   CREATE INDEX IF NOT EXISTS orders_pending_expiry ON orders (expires_at) WHERE status = 'pending';
   CREATE INDEX IF NOT EXISTS orders_shopper ON orders (shopper_key, created_at);
@@ -61,6 +69,19 @@ const SCHEMA = `
     unit_price_cents integer NOT NULL,
     quantity integer NOT NULL CHECK (quantity > 0),
     PRIMARY KEY (order_id, sku)
+  );
+  CREATE TABLE IF NOT EXISTS measurements (
+    sku text PRIMARY KEY,
+    weight_oz numeric(7, 2) CHECK (weight_oz > 0),
+    length_in numeric(5, 2) CHECK (length_in > 0),
+    width_in numeric(5, 2) CHECK (width_in > 0),
+    height_in numeric(5, 2) CHECK (height_in > 0),
+    media_mail boolean,
+    updated_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE IF NOT EXISTS owner_failed_sign_ins (
+    visitor_key text NOT NULL,
+    at timestamptz NOT NULL DEFAULT now()
   );
 `;
 

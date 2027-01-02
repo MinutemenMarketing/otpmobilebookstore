@@ -1,5 +1,5 @@
 import { getAllBooks, getTee } from "../catalog";
-import type { Cents } from "../types";
+import type { Cents, ImportedMeasurements } from "../types";
 
 /** What the browser may send. Prices are only compared, never trusted. */
 export interface RequestedLine {
@@ -17,6 +17,7 @@ export interface PricedLine {
   quantity: number;
   /** Units ever received, from the catalog. Seeds the live count in the database. */
   received: number;
+  imported?: ImportedMeasurements;
 }
 
 export interface LineIssue {
@@ -63,6 +64,7 @@ function resolveLine(lineId: string): Omit<PricedLine, "quantity"> | null {
       variant: format.label,
       unitPriceCents: format.priceCents,
       received: book.stockCount,
+      imported: book.measurements,
     };
   }
 
@@ -77,6 +79,7 @@ function resolveLine(lineId: string): Omit<PricedLine, "quantity"> | null {
       variant: `Size ${variant.size}`,
       unitPriceCents: tee.priceCents,
       received: variant.stockCount,
+      imported: variant.measurements,
     };
   }
 

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { OptionsResponse } from "@/app/api/checkout/options/route";
 import type { CheckoutResponse, CheckoutStatus } from "@/app/api/checkout/route";
 import { useCart } from "@/lib/cart-context";
 import { contactError, contactErrors, contactFields, EMPTY_CONTACT, type Contact, type ContactErrors } from "@/lib/checkout/contact";
-import { deliversTo, needsAddress, type FulfillmentMethod } from "@/lib/checkout/fulfillment";
+import { deliversTo, needsAddress } from "@/lib/checkout/fulfillment";
 import type { LineIssue } from "@/lib/checkout/pricing";
 import type { PaymentState } from "@/lib/checkout/shopper";
 import { orderTotals, type TaxRate } from "@/lib/checkout/totals";
@@ -19,7 +20,6 @@ interface CheckoutSettings {
   testMode: boolean;
   /** Live checkout, opened only for this browser. */
   privateTest: boolean;
-  fulfillment: FulfillmentMethod[];
   salesTax: TaxRate[];
 }
 
@@ -39,6 +39,7 @@ const MESSAGES: Partial<Record<CheckoutStatus, string>> = {
   closed: "Online checkout just closed. You haven't been charged.",
 };
 const NO_PAGE = "We couldn't open Clover's payment page. You haven't been charged. Please try again in a minute.";
+const NO_OPTIONS = "We couldn't work out shipping just now.";
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -61,12 +62,15 @@ export function CheckoutFlow({
   const { lines, subtotalCents, hydrated, applyIssues } = useCart();
   const [contact, setContact] = useState<Contact>(lastOrder?.unfinished?.contact ?? EMPTY_CONTACT);
   const [fieldErrors, setFieldErrors] = useState<ContactErrors>({});
-  const [methodId, setMethodId] = useState(lastOrder?.unfinished?.methodId ?? settings?.fulfillment[0].id);
+  const [methodId, setMethodId] = useState(lastOrder?.unfinished?.methodId ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [issues, setIssues] = useState<LineIssue[]>([]);
   // The same purchase keeps its order id across retries. A different cart or address gets a new one.
   const order = useRef<{ id: string; contents: string } | null>(null);
+  // Shipping depends on what's in the cart, so the answer is kept with the cart it's for.
+  const [options, setOptions] = useState<{ cart: string; answer: OptionsResponse } | null>(null);
+  const [lookups, setLookups] = useState(0);
 
   // They paid, but closed the tab before seeing the receipt. Show it before they buy the same cart again.
   const unseenReceipt = lastOrder?.state === "paid" ? lastOrder.reference : null;
@@ -80,6 +84,24 @@ export function CheckoutFlow({
     window.addEventListener("pageshow", wake);
     return () => window.removeEventListener("pageshow", wake);
   }, []);
+
+  const checkoutOpen = settings !== null;
+  const cart = JSON.stringify(lines.map(({ lineId, quantity, unitPriceCents }) => ({ lineId, quantity, unitPriceCents })));
+  useEffect(() => {
+    if (!checkoutOpen || !hydrated || cart === "[]") return;
+    let current = true;
+    fetch("/api/checkout/options", { method: "POST", headers: { "Content-Type": "application/json" }, body: `{"lines":${cart}}` })
+      .then((response) => response.json() as Promise<OptionsResponse>)
+      .catch((): OptionsResponse => ({ status: "unavailable" }))
+      .then((answer) => {
+        if (!current) return;
+        setOptions({ cart, answer });
+        if (answer.status === "cart_changed") setIssues(answer.issues);
+      });
+    return () => {
+      current = false;
+    };
+  }, [cart, checkoutOpen, hydrated, lookups]);
 
   if (!hydrated) return <div className="py-24" aria-busy="true" />;
 
@@ -98,13 +120,36 @@ export function CheckoutFlow({
     );
   }
 
-  const method = settings?.fulfillment.find((m) => m.id === methodId) ?? settings?.fulfillment[0];
+  const answer = options?.cart === cart ? options.answer : null;
+  const { methods, shippingProblem } = answer?.status === "ok" ? answer : { methods: [], shippingProblem: null };
+  const method = methods.find((m) => m.id === methodId) ?? methods[0];
   const withAddress = !method || needsAddress(method);
   const totals = settings && method ? orderTotals(lines, method, contact.state, settings.salesTax) : null;
   const changed = issues.flatMap((issue) => {
     const line = lines.find((l) => l.lineId === issue.lineId);
     return line ? [{ issue, title: line.title }] : [];
   });
+  const changes = changed.length > 0 && (
+    <div role="alert" className="flex flex-col gap-3 border border-tomato-red bg-cream-high px-4 py-3">
+      <ul className="flex flex-col gap-1 font-body text-sm text-ink">
+        {changed.map(({ issue, title }) => (
+          <li key={issue.lineId}>
+            <strong>{title}</strong> {describeIssue(issue)}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => {
+          applyIssues(issues);
+          setIssues([]);
+        }}
+        className="h-11 self-start border border-ink px-5 font-body text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
+      >
+        Update my cart
+      </button>
+    </div>
+  );
   const confirming = lastOrder?.state === "confirming";
 
   const fieldError = (field: keyof Contact, value: string) =>
@@ -146,7 +191,7 @@ export function CheckoutFlow({
     setBusy(true);
     const result = await submit(
       {
-        lines: lines.map(({ lineId, quantity, unitPriceCents }) => ({ lineId, quantity, unitPriceCents })),
+        lines: JSON.parse(cart),
         contact,
         methodId: method.id,
         totalCents: totals.totalCents,
@@ -198,12 +243,35 @@ export function CheckoutFlow({
         quote={totals && method ? { totals, method, taxKnown: !withAddress || contact.state !== "" } : null}
       />
 
-      {settings && method ? (
+      {shippingProblem && (
+        <p role="status" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">{shippingProblem}</p>
+      )}
+      {settings && !answer && <p role="status" className="font-body text-sm text-ink-soft">Working out shipping…</p>}
+      {answer?.status === "closed" && <p role="alert" className="font-body text-sm font-semibold text-tomato-red">{MESSAGES.closed}</p>}
+      {(answer?.status === "unavailable" || answer?.status === "invalid") && (
+        <div role="alert" className="flex flex-wrap items-center gap-4 border border-tomato-red bg-cream-high px-4 py-3 font-body text-sm text-ink">
+          {NO_OPTIONS}
+          <button
+            type="button"
+            onClick={() => {
+              setOptions(null);
+              setLookups((n) => n + 1);
+            }}
+            className="h-11 border border-ink px-5 font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!method && changes}
+
+      {settings && method && (
         <>
-          {settings.fulfillment.length > 1 && (
+          {(methods.length > 1 || shippingProblem) && (
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-3 font-display text-xl font-bold text-ink">How you&apos;ll get your books</legend>
-              {settings.fulfillment.map((m) => (
+              {methods.map((m) => (
                 <label key={m.id} className="flex min-h-12 items-center gap-3 border border-line bg-cream px-3 py-2 font-body text-sm text-ink">
                   <input
                     type="radio"
@@ -230,7 +298,7 @@ export function CheckoutFlow({
             <h2 id="contact-heading" className="font-display text-xl font-bold text-ink">
               {withAddress ? "Contact and shipping" : "Contact"}
             </h2>
-            {settings.fulfillment.length === 1 && method.details && (
+            {methods.length === 1 && !shippingProblem && method.details && (
               <p className="font-body text-sm text-ink-soft">{method.details}</p>
             )}
             <ContactForm
@@ -247,27 +315,7 @@ export function CheckoutFlow({
             />
           </section>
 
-          {changed.length > 0 && (
-            <div role="alert" className="flex flex-col gap-3 border border-tomato-red bg-cream-high px-4 py-3">
-              <ul className="flex flex-col gap-1 font-body text-sm text-ink">
-                {changed.map(({ issue, title }) => (
-                  <li key={issue.lineId}>
-                    <strong>{title}</strong> {describeIssue(issue)}
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => {
-                  applyIssues(issues);
-                  setIssues([]);
-                }}
-                className="h-11 self-start border border-ink px-5 font-body text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
-              >
-                Update my cart
-              </button>
-            </div>
-          )}
+          {changes}
 
           {error && (
             <p role="alert" className="font-body text-sm font-semibold text-tomato-red">
@@ -283,7 +331,8 @@ export function CheckoutFlow({
             {busy ? "Opening Clover…" : "Continue to payment"}
           </button>
         </>
-      ) : (
+      )}
+      {!settings && (
         <p role="status" className="border border-line bg-cream-high px-4 py-3 font-body text-sm text-ink">
           Online checkout isn&apos;t open yet. Your cart will stay saved on this device.
           {setupNeeded.length > 0 && (
