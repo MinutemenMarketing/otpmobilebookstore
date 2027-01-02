@@ -1,4 +1,6 @@
 import Image from "next/image";
+import type { FulfillmentMethod } from "@/lib/checkout/fulfillment";
+import type { OrderTotals } from "@/lib/checkout/totals";
 import type { CartLine } from "@/lib/types";
 import { formatCents } from "@/lib/money";
 import { RouteLine } from "../RouteLine";
@@ -6,12 +8,15 @@ import { RouteLine } from "../RouteLine";
 export function OrderSummary({
   lines,
   subtotalCents,
-  totalCents,
+  quote,
 }: {
   lines: CartLine[];
   subtotalCents: number;
-  totalCents: number;
+  /** Null while online checkout is closed, when there's no shipping price or tax to show. */
+  quote: { totals: OrderTotals; method: FulfillmentMethod; taxKnown: boolean } | null;
 }) {
+  const final = quote?.taxKnown;
+  const total = quote ? quote.totals.totalCents : subtotalCents;
   return (
     <div className="border border-line bg-cream-high p-5">
       <ul>
@@ -35,18 +40,22 @@ export function OrderSummary({
       </ul>
 
       <div className="mt-4 flex flex-col gap-1.5 border-t border-line pt-4">
-        <div className="flex justify-between font-body text-sm text-ink-soft">
-          <span>Subtotal</span>
-          <span className="tabular">{formatCents(subtotalCents)}</span>
-        </div>
-        <div className="flex justify-between font-body text-sm text-ink-soft">
-          <span>Shipping &amp; tax</span>
-          <span>Calculated once checkout is connected</span>
-        </div>
+        {quote && (
+          <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 font-body text-sm text-ink-soft">
+            <dt>Subtotal</dt>
+            <dd className="tabular text-right">{formatCents(subtotalCents)}</dd>
+            <dt>{quote.method.label}</dt>
+            <dd className="tabular text-right">{formatCents(quote.totals.shippingCents)}</dd>
+            <dt>Tax</dt>
+            <dd className="tabular text-right">{final ? formatCents(quote.totals.taxCents) : "Choose your state below"}</dd>
+          </dl>
+        )}
         <RouteLine width={44} className="my-2" />
         <div className="flex items-baseline justify-between">
-          <span className="font-body text-sm font-semibold uppercase tracking-wide text-ink">Total</span>
-          <span className="tabular font-display text-2xl font-bold text-ink">{formatCents(totalCents)}</span>
+          <span className="font-body text-sm font-semibold uppercase tracking-wide text-ink">
+            {final ? "Total" : quote ? "Total before tax" : "Before shipping & tax"}
+          </span>
+          <span className="tabular font-display text-2xl font-bold text-ink">{formatCents(total)}</span>
         </div>
       </div>
     </div>

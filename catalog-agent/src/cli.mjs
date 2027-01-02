@@ -85,7 +85,7 @@ async function main() {
   }
 
   // ---- Connected mode: Drive + Sheet + GitHub ----
-  if (cmd === "undo") return undo(args._[1]);
+  if (cmd === "undo") return undo(args._[1], args);
   const keyJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
   if (!keyJson) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is not set (see catalog-agent/README.md → Setup).");
   if (!config.google.spreadsheetId) throw new Error("No review sheet configured (OTP_SHEET_ID).");
@@ -139,9 +139,13 @@ async function retry(store, ref) {
   log.info(`Marked ${n} upload(s)/item(s) to retry on the next run.`);
 }
 
-async function undo(changeId) {
+async function undo(changeId, args) {
   if (!changeId) throw new Error("Usage: undo <changeId>  (find it in data/catalog-changes.jsonl or the PR)");
   const site = await openSite(repoDir);
+  const ch = site.changes.find((c) => c.changeId === changeId);
+  if (ch?.kind !== "add" && (ch?.after?.stockCount ?? 0) > (ch?.before?.stockCount ?? 0) && !args["never-sold-online"]) {
+    throw new Error("This would lower a count. The store ignores that once the book has sold online, and the next restock would go missing. Use the SQL under \"Correcting stock\" in the website's README. If the SQL changes 0 rows, the book has never sold online: run this again with --never-sold-online.");
+  }
   const res = site.revert(changeId, { reason: "undone by Noah" });
   if (res.skipped) { log.info("That change was already undone."); return; }
   await site.save();

@@ -1,6 +1,6 @@
 // Looks up real metadata + a cover (when available) for one or more ISBNs via the Open Library
 // API, and saves any found cover into tools/originals/catalog/<isbn>.jpg. Prints a result you
-// can hand-copy into lib/catalog.ts (see CATALOG_REVIEW.md for the full workflow).
+// can hand-copy into data/books.json (see CATALOG_REVIEW.md for the full workflow).
 //
 // Usage: node tools/lookup-isbn.mjs 9780000000000 9780000000001
 import { mkdir, writeFile } from "node:fs/promises";

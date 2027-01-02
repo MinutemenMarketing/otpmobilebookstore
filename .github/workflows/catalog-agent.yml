@@ -1,5 +1,5 @@
 # Off the Page catalog agent: Drive uploads -> review sheet -> catalog-updates PR with a Vercel preview.
-# It never merges anything. Publishing stays a human click: merging the PR into the live branch.
+# It never merges anything. Publishing stays a human click: merging the PR, then the production deploy in Vercel.
 #
 # SCHEDULE IS OFF. To turn it on, uncomment `schedule:` below after the timezone and frequency
 # are confirmed. GitHub cron runs in UTC; write the times in UTC.
@@ -33,7 +33,7 @@ concurrency:
 permissions:
   contents: write       # push the catalog-updates branch
   pull-requests: write  # open / update / close its PR
-  deployments: read     # read the Vercel preview + production deploy status
+  statuses: read        # read whether the Vercel preview built
 
 jobs:
   agent:

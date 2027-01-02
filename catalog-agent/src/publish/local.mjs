@@ -1,6 +1,6 @@
 // Publisher for dry runs and tests: a "live" folder and a "branch" folder instead of git.
 // prepareBranch() copies live -> branch (same rebuild-from-live semantics as the git publisher).
-import { cp, mkdir, rm, symlink, unlink } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, symlink, unlink } from "node:fs/promises";
 import path from "node:path";
 import { openSite } from "../site/catalog.mjs";
 
@@ -27,9 +27,13 @@ async function copyDir(from, to, repoDir) {
 /** Copies just the parts of the website the agent reads/writes into a sandbox folder. */
 export async function copySiteParts(fromRepo, toDir) {
   await removeDir(toDir);
+  // Covers of books that already have one are never read or rewritten, so leave those hundreds of files behind.
+  const books = JSON.parse(await readFile(path.join(fromRepo, "data", "books.json"), "utf8"));
+  const covered = new Set(books.filter((b) => b.isbn && b.cover).map((b) => b.isbn));
+  const needed = (src) => !covered.has(path.basename(src).slice(0, 13));
   for (const p of PARTS) {
     await mkdir(path.dirname(path.join(toDir, p)), { recursive: true });
-    await cp(path.join(fromRepo, p), path.join(toDir, p), { recursive: true }).catch(() => {});
+    await cp(path.join(fromRepo, p), path.join(toDir, p), { recursive: true, filter: needed }).catch(() => {});
   }
   await linkModules(fromRepo, toDir);
   return toDir;

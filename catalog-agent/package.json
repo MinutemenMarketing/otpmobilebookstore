@@ -5,7 +5,7 @@
   "description": "Turns uploaded book orders into reviewed catalog updates for the Off the Page storefront.",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
+    "test": "node --test \"test/*.test.mjs\"",
     "agent": "node src/cli.mjs"
   },
   "dependencies": {

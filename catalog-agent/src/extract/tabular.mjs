@@ -28,6 +28,9 @@ export function parseCsv(text) {
 // (often supplier cost), so it maps to unitCost and is never used as a selling price.
 const HEADER_RULES = [
   ["isbn", /^(isbn|isbn ?-?1[03]|ean|ean ?13|upc|isbn\/ean|product code isbn)$/],
+  ["orderNumber", /^(order|po|invoice) ?(#|no|num|number|id)$|^purchase order( number)?$/],
+  ["orderDate", /^(order|invoice|ship|shipped|placed|delivery) ?(date|on)$|^date$|^order placed( at)?$/],
+  ["supplier", /^(supplier|vendor|brand|brand name|publisher\/supplier)$/],
   ["sku", /(sku|item ?#|item no|item number|supplier code|product id|catalog ?#)/],
   ["title", /^(title|book title|product|product name|item|item name|description|name)$/],
   ["author", /(author|contributor|writer)/],
@@ -79,7 +82,9 @@ export function linesFromRows(rows, sheetLabel = "row") {
     };
     if (!raw.title && !raw.isbn) continue;
     // A UPC/EAN column sometimes carries a non-ISBN code: finalizeLine flags it instead of trusting it.
-    lines.push(finalizeLine(raw, { label: `${sheetLabel} ${r + 1}` }));
+    const text = (f) => String(get(f) instanceof Date ? get(f).toISOString().slice(0, 10) : get(f) ?? "").trim().slice(0, 60) || null;
+    // One export can hold several orders, so the order belongs to the row, not the file.
+    lines.push({ ...finalizeLine(raw, { label: `${sheetLabel} ${r + 1}` }), orderNumber: text("orderNumber"), orderDate: text("orderDate"), supplier: text("supplier") });
   }
   return { lines, problems: [] };
 }

@@ -90,6 +90,7 @@ export function toPlainText(s, max = 1500) {
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
+    .replace(/\s*\u2014\s*/g, ", ") // the site's rule: no em dashes in book text
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);

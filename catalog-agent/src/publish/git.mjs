@@ -2,8 +2,8 @@
 // - Rebuilds the review branch from the live branch every run (so retries can't double-apply,
 //   and skipping an item simply leaves it out).
 // - Vercel builds a preview for the branch automatically; its status is read from GitHub.
-// - "Published" requires: the change is merged, the production deployment includes it, and
-//   the live product page shows it.
+// - "Published" requires: the change is merged, the live site lists it in /catalog-updates.json, and
+//   the live product page shows the book.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { access } from "node:fs/promises";
@@ -33,14 +33,14 @@ export function gitPublisher({ repoDir, baseBranch, workBranch, repo, token, liv
         remoteWorkSha = await git("rev-parse", `origin/${workBranch}`);
       } catch { remoteWorkSha = null; }
       await git("checkout", "--quiet", "-B", workBranch, `origin/${baseBranch}`);
-      await git("clean", "-fdq", "--", "data", "tools/originals/catalog", "public/images/catalog");
+      await git("clean", "-fdq", "--", "data", "tools/originals/catalog", "public/images/catalog", "public/catalog-updates.json");
       return repoDir;
     },
 
     async publishBranch({ site, adds, updates, dryRun }) {
       await site.save();
       const isbns = [...adds, ...updates].map((a) => a.change.isbn).filter(Boolean);
-      const paths = ["data/books.json", "data/catalog-changes.jsonl"];
+      const paths = ["data/books.json", "data/catalog-changes.jsonl", "public/catalog-updates.json"];
       for (const isbn of new Set(isbns)) {
         for (const p of [`tools/originals/catalog/${isbn}.jpg`, `public/images/catalog/${isbn}-350.webp`, `public/images/catalog/${isbn}-525.webp`, `public/images/catalog/${isbn}-700.webp`]) {
           try { await access(path.join(repoDir, p)); paths.push(p); } catch { /* not created */ }
@@ -82,39 +82,27 @@ export function gitPublisher({ repoDir, baseBranch, workBranch, repo, token, liv
       return { preview: { sha: head, url: previewUrl, prUrl, state: "pending" } };
     },
 
-    /** Vercel reports preview builds as GitHub deployments for the commit. */
+    /** Vercel reports each build as a "Vercel" status on the commit. */
     async previewState(preview) {
       if (!preview?.sha) return null;
-      const deps = (await gh("GET", `/deployments?sha=${preview.sha}&per_page=10`)) || [];
-      for (const d of deps) {
-        if (/production/i.test(d.environment)) continue;
-        const st = ((await gh("GET", `/deployments/${d.id}/statuses?per_page=1`)) || [])[0];
-        if (!st) continue;
-        return { state: st.state === "success" ? "success" : ["failure", "error"].includes(st.state) ? "failure" : "pending", deploymentUrl: st.environment_url || null };
-      }
-      return { state: "pending" };
+      const res = await gh("GET", `/commits/${preview.sha}/status`);
+      const st = res?.statuses?.find((s) => /vercel/i.test(s.context));
+      return { state: st?.state === "success" ? "success" : ["failure", "error"].includes(st?.state) ? "failure" : "pending" };
     },
 
     async verifyLive(item, site) {
       const changeId = item.merged?.changeId;
       if (!changeId) return { ok: false };
-      // 1. Which commit on the live branch introduced this change?
-      const shas = (await git("log", `origin/${baseBranch}`, "--format=%H", "-S", changeId, "--", "data/catalog-changes.jsonl")).split("\n").filter(Boolean);
-      const changeSha = shas[shas.length - 1];
-      if (!changeSha) return { ok: false };
-      // 2. Is it in the latest successful production deployment?
-      const deps = (await gh("GET", `/deployments?environment=Production&per_page=10`)) || [];
-      let prodSha = null, failed = false;
-      for (const d of deps) {
-        const st = ((await gh("GET", `/deployments/${d.id}/statuses?per_page=1`)) || [])[0];
-        if (st?.state === "success") { prodSha = d.sha; break; }
-        if (["failure", "error"].includes(st?.state) && !failed) failed = d.sha;
+      // 1. Merging isn't publishing: does the build on the live address contain this change?
+      try {
+        const res = await fetchFn(`${liveUrl}/catalog-updates.json`, { headers: { "User-Agent": "otp-catalog-agent", "Cache-Control": "no-cache" }, signal: AbortSignal.timeout(20_000) });
+        const ids = res.ok ? await res.json() : [];
+        if (!Array.isArray(ids) || !ids.includes(changeId)) return { ok: false, note: "Waiting for Noah to put it on the live site." };
+      } catch (err) {
+        log.warn("live check failed", { error: safeError(err) });
+        return { ok: false, note: "Couldn't reach the live site to confirm — will check again." };
       }
-      if (!prodSha) return { ok: false, note: failed ? "The live site update failed — Noah will look at it." : "Waiting for the live site to update." };
-      try { await git("fetch", "--quiet", "origin", prodSha); } catch { /* usually already present */ }
-      const included = await git("merge-base", "--is-ancestor", changeSha, prodSha).then(() => true, () => false);
-      if (!included) return { ok: false, note: failed ? "The live site update failed — Noah will look at it." : "Waiting for the live site to update." };
-      // 3. Does the live page actually show it?
+      // 2. Does the live page actually show it?
       const ch = site.changes.find((c) => c.changeId === changeId);
       const book = ch && site.find(ch.bookId);
       if (!book) return { ok: false, note: "Merged, but the book isn't in the live catalog." };
@@ -144,7 +132,7 @@ export function prBody({ adds, updates, site, previewUrl }) {
     "",
     `**Preview:** ${previewUrl || "(see the Vercel check below)"}`,
     "",
-    "Merging publishes these to the live site. To leave something out, set its Decision to **Skip** in the sheet and the next run removes it from this PR. Don't edit this branch by hand — it's rebuilt every run.",
+    "Merging adds these to `preview`. They go live with the next production deploy in Vercel. To leave something out, set its Decision to **Skip** in the sheet and the next run removes it from this PR. Don't edit this branch by hand — it's rebuilt every run.",
     "",
     `### New books (${adds.length})`,
   ];
@@ -160,8 +148,8 @@ export function prBody({ adds, updates, site, previewUrl }) {
     lines.push("| Book | What changes |", "|---|---|");
     for (const { change: c } of updates) {
       const b = site.find(c.bookId);
-      const parts = Object.keys(c.after).filter((k) => k !== "availability" && k !== "demoPricing").map((k) => {
-        if (k === "stockCount") return `copies ${c.before[k] ?? 0} → ${c.after[k]}`;
+      const parts = Object.keys(c.after).filter((k) => !["availability", "demoPricing", "binding"].includes(k)).map((k) => {
+        if (k === "stockCount") return `${c.after[k] - (c.before[k] ?? 0) >= 0 ? "adds" : "removes"} ${Math.abs(c.after[k] - (c.before[k] ?? 0))} copies (received so far: ${c.after[k]})`;
         if (k === "formats") return `price ${money(c.before[k]?.[0]?.priceCents)} → ${money(c.after[k][0].priceCents)}`;
         if (k === "synopsis") return "new description";
         if (k === "cover") return "adds cover";

@@ -60,7 +60,7 @@ export async function runPipeline({ source, checkupSource = null, store, ai, con
         const data = await src.download(file);
         const extraction = await extractFile({ name: file.name, mimeType: file.mimeType, data }, { ai });
         rec.contentHash = sha256(data).slice(0, 24);
-        const merged = mergeExtraction({ items, file: { ...file, contentHash: rec.contentHash }, extraction, mode: ingestMode });
+        const merged = mergeExtraction({ items, file: { ...file, contentHash: rec.contentHash }, extraction, mode: ingestMode, stock: config.stock });
         const found = merged.created.length + merged.updated.length + merged.corrections.length;
         const parts = [];
         if (merged.ignored) parts.push(`${merged.ignored} already counted from another upload`);
@@ -238,7 +238,7 @@ async function enrich(item, { site, ai, cacheDir }) {
   const targetsExisting = item.kind === "correction" || ["existing-edition", "fill-isbn"].includes(item.match?.type);
   const book = item.kind === "description" ? site.find(item.bookId) : null;
 
-  if (!isbn || (targetsExisting && item.kind !== "description" && item.match?.type === "existing-edition")) {
+  if (!isbn || (item.kind !== "description" && item.match?.type === "existing-edition" && site.find(item.match.bookId)?.cover)) {
     item.metadata = item.metadata || null;
     item.enrich.pending = false;
     return; // restocks of an existing edition keep the site's own data; nothing to look up
@@ -256,7 +256,7 @@ async function enrich(item, { site, ai, cacheDir }) {
     : { isbn, status: md.status, fields: null, genres: [], sources: md.sources, warnings: md.warnings };
   if (md.status === "not-found") item.flags.push("We couldn't find this ISBN in the book databases. Double-check it, or fill in the details yourself.");
 
-  const needsCover = item.kind === "description" ? !book?.cover : !targetsExisting;
+  const needsCover = item.kind === "description" ? !book?.cover : !targetsExisting || !site.find(item.match?.bookId)?.cover;
   if (needsCover && !item.cover) {
     const title = md.fields?.title || book?.title || L.title;
     const author = md.fields?.authors?.[0] || book?.author || L.author;

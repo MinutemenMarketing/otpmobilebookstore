@@ -1,8 +1,9 @@
-// End-to-end scenarios against a sandbox copy of the REAL catalog (212 books), with fictional
+// End-to-end scenarios against a sandbox copy of the REAL catalog (every book on the site), with fictional
 // "FIXTURE" books, mocked AI, and mocked book-database/cover requests.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, access } from "node:fs/promises";
+import { readFile, access, writeFile } from "node:fs/promises";
+import sharp from "sharp";
 import path from "node:path";
 import { sandbox, installNetworkMocks, network, FX, line, orderDoc, makePdf, screenshot } from "./helpers.mjs";
 import { openSite } from "../src/site/catalog.mjs";
@@ -68,7 +69,7 @@ test("2: restock of an existing edition adds received copies exactly once, then 
     await sb.run();
     const row = await sb.row((r) => r.isbn === FX.lionPb);
     assert.equal(row.status, "Ready for review");
-    assert.equal(row.action, "Add 2 copies (3 → 5)");
+    assert.equal(row.action, "Add 2 copies");
     assert.equal(row.price, "$18.99", "existing price shown, not the cost");
     await sb.edit((r) => r.isbn === FX.lionPb, { decision: "Approve" });
     await sb.run();
@@ -190,7 +191,7 @@ test("8: unreadable, damaged, and unsupported files are reported plainly; missin
   } finally { await sb.cleanup(); }
 });
 
-test("9: missing and too-small covers fall back to the site's placeholder (never a blurry upscale)", async () => {
+test("9: a book with no usable cover waits for one; a cover added by hand lets it through", async () => {
   const sb = await sandbox();
   try {
     await sb.put("covers.csv", csv([["ISBN", "Title", "Binding", "Qty Shipped", "Selling Price"], [FX.noCover, "FIXTURE A Book Without Pictures", "PB", 1, "15.00"], [FX.smallCover, "FIXTURE Tiny Cover Tales", "PB", 1, "12.00"]]));
@@ -198,15 +199,20 @@ test("9: missing and too-small covers fall back to the site's placeholder (never
     for (const isbn of [FX.noCover, FX.smallCover]) {
       const row = await sb.row((r) => r.isbn === isbn);
       assert.equal(row.cover, "");
-      assert.match(row.needs, /placeholder/);
+      assert.equal(row.status, "Needs information");
+      assert.match(row.needs, /A cover picture/);
       assert.equal(row.price, isbn === FX.noCover ? "$15.00" : "$12.00", "explicit selling-price column is used");
-      await sb.edit((r) => r.isbn === isbn, { decision: "Approve" });
     }
+    const photo = await sharp({ create: { width: 800, height: 1200, channels: 3, noise: { type: "gaussian", mean: 128, sigma: 50 } } }).jpeg().toBuffer();
+    await writeFile(path.join(sb.dirs.live, "tools/originals/catalog", `${FX.smallCover}.jpg`), photo);
+    await sb.run();
+    await sb.edit((r) => r.isbn === FX.smallCover, { decision: "Approve" });
+    await sb.edit((r) => r.isbn === FX.noCover, { decision: "Approve" });
     await sb.run();
     const added = (await sb.branchBooks()).filter((b) => [FX.noCover, FX.smallCover].includes(b.isbn));
-    assert.equal(added.length, 2);
-    assert.ok(added.every((b) => !b.cover), "no cover field -> BookCoverPlaceholder renders");
-    assert.deepEqual(added.find((b) => b.isbn === FX.smallCover).genres, ["Children's"]);
+    assert.deepEqual(added.map((b) => b.isbn), [FX.smallCover]);
+    assert.equal(added[0].cover.src, `/images/catalog/${FX.smallCover}-700.webp`);
+    assert.deepEqual(added[0].genres, ["Children's"]);
   } finally { await sb.cleanup(); }
 });
 
@@ -271,7 +277,7 @@ test("13: historical check-up reports matches and gaps without touching stock", 
     assert.match(missing.needs, /How many do you have right now/);
     assert.equal((await sb.row((r) => r.isbn === FX.lionPb)).status, "No change needed");
     assert.equal((await sb.branchBooks()).find((b) => b.isbn === FX.lionPb).stockCount, 3);
-    assert.equal((await sb.branchBooks()).length, 212, "nothing added or removed");
+    assert.equal((await sb.branchBooks()).length, (await sb.liveBooks()).length, "nothing added or removed");
   } finally { await sb.cleanup(); }
 });
 
@@ -354,7 +360,7 @@ test("Corrected order after publishing proposes only the difference", async () =
     await sb.put("order-5005-corrected.png", v2);
     await sb.run();
     const fix = await sb.row((r) => r.isbn === FX.lionPb && r.status === "Ready for review");
-    assert.equal(fix.action, "Add 1 copy (5 → 6)");
+    assert.equal(fix.action, "Add 1 copy");
     assert.match(fix.needs, /newer upload of this order changes the count by \+1/);
   } finally { await sb.cleanup(); }
 });
@@ -362,11 +368,17 @@ test("Corrected order after publishing proposes only the difference", async () =
 test("Description backfill: thin descriptions on live books get drafts; nothing changes until approved", async () => {
   const sb = await sandbox();
   try {
+    const books = await sb.liveBooks();
+    books.find((b) => b.isbn === FX.lionPb).synopsis = "A novel by Marjan Kamali.";
+    await writeFile(path.join(sb.dirs.live, "data/books.json"), JSON.stringify(books));
     const res = await sb.run("descriptions");
     const descItems = [...res.items.values()].filter((i) => i.kind === "description");
     assert.ok(descItems.length > 0 && descItems.length <= 15);
     assert.ok(descItems.every((i) => i.status === "Needs information"), "real ISBNs aren't in the test mocks, so no source -> asks instead of inventing");
     const before = JSON.stringify(await sb.liveBooks());
     assert.equal(JSON.stringify(await sb.branchBooks()), before);
+    await sb.edit((r) => r.isbn === FX.lionPb, { description: "Two girls in 1950s Tehran become friends — then a choice pulls them apart.", decision: "Approve" });
+    await sb.run();
+    assert.equal((await sb.branchBooks()).find((b) => b.isbn === FX.lionPb).synopsis, "Two girls in 1950s Tehran become friends, then a choice pulls them apart.");
   } finally { await sb.cleanup(); }
 });

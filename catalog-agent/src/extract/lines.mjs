@@ -3,7 +3,7 @@
 import { normalizeIsbn } from "../isbn.mjs";
 import { parseMoneyToCents, parseQuantity, toPlainText } from "../text.mjs";
 
-export const FORMATS = ["paperback", "hardcover", "mass-market", "board-book", "spiral", "ebook", "audiobook", "other"];
+export const FORMATS = ["paperback", "hardcover", "mass-market", "board-book", "spiral", "flexibound", "boxed-set", "ebook", "audiobook", "other"];
 export const LINE_STATUSES = ["ordered", "shipped", "received", "cancelled", "returned", "backordered", "unknown"];
 
 const NON_BOOK = /\b(shipping|freight|postage|delivery|handling|sales tax|tax|vat|discount|coupon|promo|credit|subtotal|sub-total|total|balance|payment|deposit|fee|gift card|gift wrap|tote|bag|mug|t-?shirt|tee|hoodie|candle|sticker|pin|poster|bookmark|bookend|display|rack|shelf|box)\b/i;
@@ -16,6 +16,8 @@ export function normalizeFormat(raw) {
   if (/board/.test(s)) return "board-book";
   if (/mass|mmpb|\bmm\b/.test(s)) return "mass-market";
   if (/spiral/.test(s)) return "spiral";
+  if (/flexi/.test(s)) return "flexibound";
+  if (/box(ed)? ?-?set/.test(s)) return "boxed-set";
   if (/hard|\bhc\b|cloth|\bhb\b|library binding/.test(s)) return "hardcover";
   if (/paper|\bpb\b|soft|trade|\btp\b|\bpbk\b/.test(s)) return "paperback";
   return "other";

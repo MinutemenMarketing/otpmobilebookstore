@@ -3,6 +3,7 @@
 // Every change is appended to data/catalog-changes.jsonl with before/after values so it can be
 // traced to the order line that caused it and reversed exactly. No order documents, costs, or
 // order numbers are ever written here — this repository is public.
+import { existsSync } from "node:fs";
 import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -12,7 +13,8 @@ import { slugify, stableId, titleKey } from "../text.mjs";
 import { SITE_GENRES } from "../metadata/index.mjs";
 import { coverBytes } from "../covers.mjs";
 
-export const FORMAT_LABELS = { paperback: "Paperback", hardcover: "Hardcover", "mass-market": "Mass Market Paperback", "board-book": "Board Book", spiral: "Spiral-bound" };
+export const FORMAT_LABELS = { paperback: "Paperback", hardcover: "Hardcover", "mass-market": "Mass market paperback", "board-book": "Board book", spiral: "Spiral-bound", flexibound: "Flexibound", "boxed-set": "Boxed set" };
+const formatId = (f) => (f === "mass-market" ? "mass-market-paperback" : f); // the ids the site already uses
 const LEAK = /catalog_review|bookdepot|per the client|line ?key|item_[0-9a-f]{6}|order (no\.?|number|#) ?\d|unit cost|wholesale/i;
 
 export class ApplyError extends Error {}
@@ -37,6 +39,9 @@ export async function openSite(repoDir) {
     changes,
     newChanges: [],
     availabilityForStock: stock.availabilityForStock,
+
+    /** A cover someone added by hand as tools/originals/catalog/<isbn>.jpg. */
+    hasCoverFile(isbn) { return Boolean(isbn) && existsSync(coverFile(isbn)); },
 
     /** Changes currently in effect for an item (applied and not reverted). */
     activeChangesFor(itemId) {
@@ -73,18 +78,11 @@ export async function openSite(repoDir) {
           genres: p.genres,
           synopsis: p.synopsis,
         };
-        if (item.cover && ["ok", "low-res"].includes(item.cover.status) && p.useCover !== false) {
-          const bytes = await coverBytes(item.cover);
-          if (bytes) {
-            const orig = path.join(repoDir, "tools", "originals", "catalog", `${p.isbn}.jpg`);
-            await mkdir(path.dirname(orig), { recursive: true });
-            await writeFile(orig, bytes);
-            const built = await coverTool.buildCatalogCover(orig, p.isbn, path.join(repoDir, "public", "images"));
-            book.cover = { src: built.src, width: built.width, height: built.height, alt: `${p.title} by ${book.author}` };
-          }
-        }
+        const cover = await buildCover(item, p.isbn, `${p.title} by ${book.author}`);
+        if (!cover) throw new ApplyError("A cover picture is needed before this book can go in the shop.");
+        book.cover = cover;
         Object.assign(book, {
-          formats: [{ id: p.format, label: FORMAT_LABELS[p.format], priceCents: p.priceCents }],
+          formats: [{ id: formatId(p.format), label: FORMAT_LABELS[p.format], priceCents: p.priceCents }],
           isbn: p.isbn,
           stockCount: qty,
           ...(p.publisher ? { publisher: p.publisher } : {}),
@@ -119,26 +117,24 @@ export async function openSite(repoDir) {
           set("availability", stock.availabilityForStock(newStock));
         }
         if (p.priceCents && (!book.formats.length || book.formats[0].priceCents !== p.priceCents)) {
-          const fmt = book.formats[0]?.id || p.format;
-          if (!FORMAT_LABELS[fmt]) throw new ApplyError("Format is needed to set a price on this book.");
-          set("formats", [{ id: fmt, label: FORMAT_LABELS[fmt], priceCents: p.priceCents }, ...book.formats.slice(1)]);
+          const current = book.formats[0];
+          if (!current && !FORMAT_LABELS[p.format]) throw new ApplyError("Format is needed to set a price on this book.");
+          set("formats", [{ ...(current || { id: formatId(p.format), label: FORMAT_LABELS[p.format] }), priceCents: p.priceCents }, ...book.formats.slice(1)]);
+          if (book.binding) set("binding", null); // only drafts carry it
           set("demoPricing", false);
         }
         if (p.synopsis && p.synopsis !== book.synopsis) set("synopsis", p.synopsis);
         if (p.genres?.length && !isDeepStrictEqual(p.genres, book.genres)) set("genres", p.genres);
         if (p.fillIsbn && !book.isbn) set("isbn", p.fillIsbn);
-        if (!book.cover && item.cover && ["ok", "low-res"].includes(item.cover.status) && book.isbn && p.useCover !== false) {
-          const bytes = await coverBytes(item.cover);
-          if (bytes) {
-            const orig = path.join(repoDir, "tools", "originals", "catalog", `${book.isbn}.jpg`);
-            await mkdir(path.dirname(orig), { recursive: true });
-            await writeFile(orig, bytes);
-            const built = await coverTool.buildCatalogCover(orig, book.isbn, path.join(repoDir, "public", "images"));
-            set("cover", { src: built.src, width: built.width, height: built.height, alt: `${book.title} by ${book.author}` });
-          }
+        if (!book.cover && book.isbn) {
+          const cover = await buildCover(item, book.isbn, `${book.title} by ${book.author}`);
+          if (cover) set("cover", cover);
         }
         const sellable = book.formats.length > 0 && book.formats[0].priceCents > 0 && (book.stockCount ?? 0) > 0;
-        if (book.status === "review" && sellable && p.publish) set("status", "published");
+        if (book.status === "review" && sellable && p.publish) {
+          if (!book.cover) throw new ApplyError("A cover picture is needed before this book can go in the shop.");
+          set("status", "published");
+        }
         if (!Object.keys(after).length) return { skipped: true, change: null, noop: true };
         return record({ ...base, kind: p.action, bookId: book.id, isbn: book.isbn || null, before, after });
       }
@@ -186,8 +182,25 @@ export async function openSite(repoDir) {
         const existing = await readFile(changesPath, "utf8").catch(() => "");
         await writeFile(changesPath, existing + site.newChanges.map((c) => JSON.stringify(c)).join("\n") + "\n");
       }
+      // Served by the website, so anyone can ask a deployed build which changes it contains.
+      const undone = new Set(site.changes.filter((c) => c.kind === "revert").map((c) => c.reverts));
+      const ids = site.changes.filter((c) => c.kind !== "revert" && !undone.has(c.changeId)).map((c) => c.changeId);
+      if (site.newChanges.length) await writeFile(path.join(repoDir, "public", "catalog-updates.json"), JSON.stringify(ids, null, 1) + "\n");
     },
   };
+
+  function coverFile(isbn) { return path.join(repoDir, "tools", "originals", "catalog", `${isbn}.jpg`); }
+
+  /** Builds the site's cover sizes from the found cover, or from one added by hand. Null if there is neither. */
+  async function buildCover(item, isbn, alt) {
+    const bytes = ["ok", "low-res"].includes(item.cover?.status) ? await coverBytes(item.cover) : null;
+    if (bytes) {
+      await mkdir(path.dirname(coverFile(isbn)), { recursive: true });
+      await writeFile(coverFile(isbn), bytes);
+    } else if (!site.hasCoverFile(isbn)) return null;
+    const built = await coverTool.buildCatalogCover(coverFile(isbn), isbn, path.join(repoDir, "public", "images"));
+    return { src: built.src, width: built.width, height: built.height, alt };
+  }
 
   function record(change) {
     const c = { changeId: stableId("chg", change.itemId, change.kind, change.appliedAt, site.changes.length), ...change };
@@ -215,6 +228,8 @@ export function validateBooks(books, _repoDir, stock) {
     if (b.status === "published" && !(b.formats?.length && b.formats.every((f) => Number.isInteger(f.priceCents) && f.priceCents > 0))) {
       problems.push({ key: `price:${b.id}`, message: `${b.title}: published without a price` });
     }
+    if (b.status === "published" && !b.cover) problems.push({ key: `nocover:${b.id}`, message: `${b.title}: published without a cover` });
+    if (b.status === "review" && b.formats?.length) problems.push({ key: `draftprice:${b.id}`, message: `${b.title}: a draft can't have a price` });
     if (b.stockCount !== undefined) {
       if (!Number.isInteger(b.stockCount) || b.stockCount < 0) problems.push({ key: `stock:${b.id}`, message: `${b.title}: bad stock count` });
       else if (stock && b.availability !== stock.availabilityForStock(b.stockCount)) problems.push({ key: `avail:${b.id}`, message: `${b.title}: availability doesn't match stock` });
@@ -224,6 +239,7 @@ export function validateBooks(books, _repoDir, stock) {
       if (/[<>]/.test(b.synopsis) || b.synopsis.length > 1500) problems.push({ key: `synfmt:${b.id}`, message: `${b.title}: description has HTML or is too long` });
       if (LEAK.test(b.synopsis)) problems.push({ key: `synleak:${b.id}`, message: `${b.title}: description mentions internal/order details` });
     }
+    if (JSON.stringify(b).includes("\u2014")) problems.push({ key: `dash:${b.id}`, message: `${b.title}: has an em dash` });
     for (const g of b.genres || []) if (!SITE_GENRES.includes(g)) problems.push({ key: `genre:${b.id}:${g}`, message: `${b.title}: unknown category "${g}"` });
   }
   return problems;

@@ -59,7 +59,7 @@ export function ProductCard({ book }: { book: Book }) {
           </span>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+        <div className="mt-auto flex flex-col gap-3 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col">
             <span className="tabular font-display text-lg font-bold text-ink">
               {formatCents(defaultFormat.priceCents)}

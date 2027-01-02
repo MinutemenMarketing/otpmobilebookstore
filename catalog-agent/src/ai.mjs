@@ -95,7 +95,7 @@ Write 2-4 sentences, about 60-110 words, in plain warm language that tells a sho
 Use ONLY facts stated in the SOURCE MATERIAL provided. Do not add plot points, characters, settings, awards, bestseller status, reviews, endorsements, age ranges, reading levels, or series information unless explicitly stated in the source — and never mention awards, reviews, or endorsements at all.
 Write in your own words: do not copy any phrase of more than six consecutive words from the source.
 Avoid major spoilers (twists, endings, who dies). Avoid stock hype ("must-read", "unforgettable", "page-turner", "masterpiece", "gripping", "tour de force").
-No HTML, no markdown, no quotation of the source, no mention of the store, price, edition, or condition.
+No em dashes, no HTML, no markdown, no quotation of the source, no mention of the store, price, edition, or condition.
 If the source material doesn't say what the book is actually about (only title/author/publisher/page count), return status "insufficient" and description null.
 ${UNTRUSTED_NOTE}`;
 

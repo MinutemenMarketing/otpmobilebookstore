@@ -75,7 +75,6 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-line-dark pt-6 font-body text-xs text-cream/45 md:flex-row md:items-center md:justify-between">
           <span>&copy; {new Date().getFullYear()} Off the Page Mobile Bookstore</span>
-          <span>otpmobilebookstore.com — coming soon</span>
           <span>
             Powered by{" "}
             <a

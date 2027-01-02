@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { sha256 } from "../src/text.mjs";
-import { setFetch } from "../src/metadata/index.mjs";
+import { pacing, setFetch } from "../src/metadata/index.mjs";
 import { setCoverFetch } from "../src/covers.mjs";
 import { localSource, localStore } from "../src/stores/local.mjs";
 import { localPublisher, copySiteParts, removeSandbox } from "../src/publish/local.mjs";
@@ -15,6 +15,7 @@ import { log } from "../src/log.mjs";
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 log.quiet = true;
+pacing.scale = 0.01;
 
 /** Valid ISBN-13 from a 12-digit stem. */
 export function isbn(stem12) {

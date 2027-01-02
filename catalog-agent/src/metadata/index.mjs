@@ -17,7 +17,8 @@ export class TransientError extends Error {}
 let fetchImpl = (...a) => fetch(...a);
 export function setFetch(fn) { fetchImpl = fn; }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const pacing = { scale: 1 }; // tests shorten the waits between retries
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms * pacing.scale));
 
 /** GET JSON with timeout, retries on 429/5xx/network (respecting Retry-After). 404 -> null. */
 export async function getJson(url, { attempts = 4, headers = {} } = {}) {

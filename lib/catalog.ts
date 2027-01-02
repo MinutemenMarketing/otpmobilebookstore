@@ -2,18 +2,21 @@ import type { ApparelProduct, Book } from "./types";
 import booksData from "../data/books.json";
 
 /**
- * Single structured source of truth for the catalog. No page or component reads catalog data
- * directly — everything goes through `lib/commerce` (see `lib/commerce/types.ts`).
+ * Single structured source of truth for the demo catalog. The live build replaces this file
+ * with calls into `lib/commerce` (see `lib/commerce/types.ts`) — no page or component reads
+ * catalog data directly, they all go through `lib/commerce`.
  *
- * Book entries live in `data/books.json` so the catalog agent (`catalog-agent/`) can make
- * small, reviewable, deterministic edits to them without rewriting TypeScript. Every automated
- * change is also recorded in `data/catalog-changes.jsonl` so it can be traced and reversed.
+ * `demoPricing: true` marks fields that are sample values pending client/POS confirmation.
+ * `status: "review"` marks a book with real, verified bibliographic data (title/author/ISBN/
+ * cover) but no confirmed retail price or stock — these are never shown on the storefront.
+ * See CATALOG_REVIEW.md for how each entry below was sourced and what's still needed to
+ * publish it.
  *
- * `status: "review"` marks a book with real bibliographic data but no confirmed retail price or
- * stock — never shown on the storefront. See CATALOG_REVIEW.md for how entries were sourced.
+ * The entries live in `data/books.json` so the catalog agent can update them safely. Changes it
+ * makes are recorded in `data/catalog-changes.jsonl`.
  *
- * Never add a field that was not supplied by the client, verified against a real source, or
- * explicitly marked as a sample.
+ * Never add a field here that was not supplied by the client, verified against a real source,
+ * or explicitly marked as a sample.
  */
 
 export const books: Book[] = booksData as Book[];
@@ -31,14 +34,14 @@ export const apparel: ApparelProduct[] = [
       front: {
         src: "/images/tee-front-1408.webp",
         width: 704,
-        height: 982,
-        alt: "Off the Page tee, front — small road-and-pages logo on the left chest of a black tee",
+        height: 933,
+        alt: "Off the Page tee, front: small road-and-pages logo on the left chest of a black tee",
       },
       back: {
         src: "/images/tee-back-1408.webp",
         width: 708,
-        height: 982,
-        alt: "Off the Page tee, back — full trailer illustration with checkerboard details across a black tee",
+        height: 933,
+        alt: "Off the Page tee, back: full trailer illustration with checkerboard details across a black tee",
       },
     },
     variants: [

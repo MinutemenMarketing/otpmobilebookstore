@@ -26,8 +26,10 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/90">
-      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 md:h-[84px] md:px-12">
-        <Link href="/" className="min-w-0 shrink-0 transition-opacity hover:opacity-80">
+      {/* From md up, equal outer columns keep the links on the page's midpoint. On the narrowest tablets
+          the links move over a few pixels instead of crowding or shrinking the logo. */}
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 md:grid md:h-[84px] md:grid-cols-[minmax(max-content,1fr)_auto_1fr] md:gap-7 md:px-12">
+        <Link href="/" className="min-w-0 shrink-0 justify-self-start transition-opacity hover:opacity-80">
           <Image
             src="/images/logo-horizontal-900.webp"
             alt="Off the Page Mobile Bookstore"

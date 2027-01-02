@@ -8,10 +8,30 @@ Drive "Book uploads" folder ──► agent (GitHub Actions) ──► Google Sh
                                         │
                                         └──► branch catalog-updates ──► PR into preview ──► Vercel preview
                                                                              │
-                                                         Noah merges ◄───────┘  (the only step that publishes)
+                                    Noah merges, then deploys production in Vercel ◄─┘
 ```
 
-Nothing reaches the live site until a person merges the pull request. The agent never merges.
+Nothing reaches the live site until a person merges the pull request and deploys production. The agent does neither.
+
+## How stock stays right
+
+`stockCount` in `data/books.json` is every copy **received so far**, not what's on the shelf. The store's database
+subtracts online sales. So the agent only ever adds: a restock raises the number, and the store adds the difference.
+
+| Situation | What happens |
+|---|---|
+| A past order is uploaded again | Nothing is added. Those orders are in `countedOrders` in `config.json`. |
+| An order dated on or before `countedThrough`, or with no date | It waits. Someone types how many copies are new, or chooses Skip. |
+| The October 19 Book Depot order (`heldOrders`) | It waits, because it shows nothing shipped and may have been replaced. |
+| One order as a PDF, a screenshot and a spreadsheet | Counted once, by order number and ISBN. |
+| The same book and count under two different order numbers | Both show, and the second says it may be the same delivery. |
+| A corrected order with fewer copies | Never applied. The store ignores a lower number once a book has sold online, and the next restock would go missing. Noah runs the SQL under "Correcting stock" in the website's README. |
+| A delivered draft that only lacks a price | Mandy types the price. It goes in the shop with its count unchanged. |
+| **A book sold in person** | **Not handled.** Register sales don't reach the website yet ("Clover register stock" in the website's README). |
+
+A new book needs a checked cover before it can go in the shop. If none is found, add one to the live branch as
+`tools/originals/catalog/<isbn>.jpg` and the next run uses it. It also needs a weight on the store's Weights page
+before it can be shipped.
 
 ---
 
@@ -44,14 +64,14 @@ Mandy never needs GitHub, Vercel, Claude Code, JSON, prompts or passwords.
 1. Open the **Catalog updates** pull request (`catalog-updates` → `preview`). It has two tables,
    **New books** and **Changes** (restocks, ISBN fixes, descriptions), each with before → after.
 2. Click through the Vercel preview link in the PR. Check covers, prices, descriptions.
-3. **Merge** the PR to publish. That is the only publishing step. The next agent run checks the
-   live site and only then marks rows **Published** (all three must hold: the change's commit is
-   in the latest successful Production deployment, the product page loads, and it shows the title).
+3. **Merge** the PR, then **deploy production** in Vercel. Merging alone doesn't change the live site. The next agent
+   run marks rows **Published** once the live site lists the change in `/catalog-updates.json` and the book's page
+   shows its title.
 4. If something is wrong *before* merging: change or *Skip* the row in the sheet. The next run
    rebuilds the branch from the live branch and re-applies only what is still approved.
 5. If something is wrong *after* merging: `node src/cli.mjs undo <changeId>` (the change id is in
    the PR and in `data/catalog-changes.jsonl`), commit, PR, merge. Undo is exact and refuses if a
-   later change touched the same fields.
+   later change touched the same fields. It also refuses to lower a count, and says what to do instead.
 
 ## What is automatic and what is manual
 
@@ -61,8 +81,8 @@ Mandy never needs GitHub, Vercel, Claude Code, JSON, prompts or passwords.
 | Validate ISBNs (check digits, keeps leading zeros; supplier SKUs never become ISBNs) | Set **Your price** and **Copies** when asked (Mandy) |
 | Skip fees, tax, totals and non-book merchandise; cancelled/backordered/returned lines add 0 copies | **Approve / Skip** each row (Mandy or Noah) |
 | Match to the catalog by ISBN + format; other editions/formats are new listings; unsure matches go to review | Review the PR and preview (Noah) |
-| Look up details in Open Library / Google Books (cached 30 days); record the source | **Merge** to publish (Noah) |
-| Find and check covers; site placeholder if no good one; never replace a good cover with worse | Undo a published change (Noah) |
+| Look up details in Open Library / Google Books (cached 30 days); record the source | **Merge**, then deploy production (Noah) |
+| Find and check covers; ask for one if none is good; never replace a good cover with worse | Undo a published change (Noah) |
 | Draft an original, spoiler-free description only from real source text; otherwise ask | Turning the schedule on (Noah, once) |
 | Build the PR + preview; verify publication before saying Published | |
 
@@ -125,7 +145,7 @@ Google, once:
 4. Run the workflow with `setup-sheet`.
 
 Least access: Drive scope is read-only; the GitHub token is the workflow's own short-lived token,
-limited to this repo (`contents`, `pull-requests` write; `deployments` read).
+limited to this repo (`contents`, `pull-requests` write; `statuses` read).
 
 ## Privacy and safety
 
@@ -157,7 +177,7 @@ No paid service is turned on by this code.
 
 ## Tests
 
-`npm test`: 27 tests, including 14 end-to-end scenarios (new book from a PDF, restock once,
+`npm test`: 34 tests, including 14 end-to-end scenarios (new book from a PDF, restock once,
 duplicate uploads, PDF + overlapping screenshots, formats/editions, missing price, invalid ISBN,
 bad files, missing covers, lookup outages, failed push, historical check-up, failed live deploy,
 approval binding, undo, corrected orders, description backfill). Network and AI are mocked; the

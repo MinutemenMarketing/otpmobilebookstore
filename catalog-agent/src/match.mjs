@@ -11,7 +11,7 @@ export function editionFlags(...texts) {
 }
 
 export function bookFormat(book) {
-  return book.formats?.[0]?.id || null;
+  return book.formats?.[0]?.id || book.binding?.toLowerCase() || null;
 }
 
 /**

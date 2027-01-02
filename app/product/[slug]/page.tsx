@@ -7,6 +7,9 @@ import { BookPurchasePanel } from "@/components/BookPurchasePanel";
 import { CollapsibleDetails } from "@/components/CollapsibleDetails";
 import { BookCoverPlaceholder } from "@/components/BookCoverPlaceholder";
 
+/** Stock changes refresh this page straight away; this is the fallback. */
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const books = await commerce.listBooks();
   return books.map((b) => ({ slug: b.slug }));
@@ -33,6 +36,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!book) notFound();
 
   const detailRows: Array<[string, string]> = [];
+  if (book.formats.length === 1) detailRows.push(["Format", book.formats[0].label]);
   if (book.publisher) detailRows.push(["Publisher", book.publisher]);
   if (book.publicationDate) detailRows.push(["Publication date", book.publicationDate]);
   if (book.pageCount) detailRows.push(["Pages", String(book.pageCount)]);

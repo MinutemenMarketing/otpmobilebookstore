@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from "react";
+import type { LineIssue } from "./checkout/pricing";
 import type { CartLine } from "./types";
 
 interface CartState {
@@ -12,9 +13,14 @@ type CartAction =
   | { type: "ADD"; line: CartLine }
   | { type: "SET_QUANTITY"; lineId: string; quantity: number }
   | { type: "REMOVE"; lineId: string }
+  | { type: "APPLY_ISSUES"; issues: LineIssue[] }
   | { type: "CLEAR" };
 
 const STORAGE_KEY = "otp-cart-v1";
+
+function capped(quantity: number, max: number | undefined): number {
+  return max === undefined ? quantity : Math.min(quantity, max);
+}
 
 function reducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -26,7 +32,11 @@ function reducer(state: CartState, action: CartAction): CartState {
         return {
           lines: state.lines.map((l) =>
             l.lineId === action.line.lineId
-              ? { ...l, quantity: l.quantity + action.line.quantity }
+              ? {
+                  ...l,
+                  maxQuantity: action.line.maxQuantity,
+                  quantity: capped(l.quantity + action.line.quantity, action.line.maxQuantity),
+                }
               : l,
           ),
         };
@@ -36,11 +46,25 @@ function reducer(state: CartState, action: CartAction): CartState {
     case "SET_QUANTITY":
       return {
         lines: state.lines
-          .map((l) => (l.lineId === action.lineId ? { ...l, quantity: action.quantity } : l))
+          .map((l) => (l.lineId === action.lineId ? { ...l, quantity: capped(action.quantity, l.maxQuantity) } : l))
           .filter((l) => l.quantity > 0),
       };
     case "REMOVE":
       return { lines: state.lines.filter((l) => l.lineId !== action.lineId) };
+    case "APPLY_ISSUES":
+      return {
+        lines: state.lines.flatMap((line) => {
+          const next = { ...line };
+          for (const issue of action.issues.filter((i) => i.lineId === line.lineId)) {
+            if (issue.available !== undefined) {
+              next.maxQuantity = issue.available;
+              next.quantity = Math.min(next.quantity, issue.available);
+            }
+            if (issue.unitPriceCents !== undefined) next.unitPriceCents = issue.unitPriceCents;
+          }
+          return next.quantity > 0 ? [next] : [];
+        }),
+      };
     case "CLEAR":
       return { lines: [] };
     default:
@@ -49,12 +73,16 @@ function reducer(state: CartState, action: CartAction): CartState {
 }
 
 interface CartContextValue {
+  /** False until the saved cart has been read from this device. */
+  hydrated: boolean;
   lines: CartLine[];
   itemCount: number;
   subtotalCents: number;
   addLine: (line: CartLine) => void;
   setQuantity: (lineId: string, quantity: number) => void;
   removeLine: (lineId: string) => void;
+  /** Brings the cart in line with the prices and stock the server reported. */
+  applyIssues: (issues: LineIssue[]) => void;
   clear: () => void;
   isDrawerOpen: boolean;
   openDrawer: () => void;
@@ -102,19 +130,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
 
     return {
+      hydrated,
       lines: state.lines,
       itemCount: state.lines.reduce((n, l) => n + l.quantity, 0),
       subtotalCents: state.lines.reduce((sum, l) => sum + l.unitPriceCents * l.quantity, 0),
       addLine,
       setQuantity: (lineId, quantity) => dispatch({ type: "SET_QUANTITY", lineId, quantity }),
       removeLine: (lineId) => dispatch({ type: "REMOVE", lineId }),
+      applyIssues: (issues) => dispatch({ type: "APPLY_ISSUES", issues }),
       clear: () => dispatch({ type: "CLEAR" }),
       isDrawerOpen,
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
       lastAddedLineId,
     };
-  }, [state.lines, isDrawerOpen, lastAddedLineId]);
+  }, [state.lines, hydrated, isDrawerOpen, lastAddedLineId]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

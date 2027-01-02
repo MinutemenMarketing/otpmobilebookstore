@@ -9,6 +9,11 @@
     "checkupFolderId": "",
     "spreadsheetId": ""
   },
+  "stock": {
+    "countedThrough": "2026-12-30",
+    "countedOrders": ["66FC233S8TZ36Y8", "8A9CGBZC33", "8ZJUG6F5QP", "68SGJE4QPW", "Y2D876UY5M", "3JX9ETV26G"],
+    "heldOrders": ["Z9775SNW855333S"]
+  },
   "pricing": {
     "useSuggestedRetail": false
   },
